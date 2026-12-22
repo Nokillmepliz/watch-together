@@ -25,27 +25,37 @@ export const catalog = [
       {
         "url": "./assets/62357-still-1.webp",
         "full": "./assets/62357-still-1.webp",
-        "caption": "Кадр из серии 1"
+        "caption": "Кадр из серии 1",
+        "nativeWidth": 448,
+        "nativeHeight": 252
       },
       {
         "url": "./assets/62357-still-2.webp",
         "full": "./assets/62357-still-2.webp",
-        "caption": "Кадр из серии 2"
+        "caption": "Кадр из серии 2",
+        "nativeWidth": 448,
+        "nativeHeight": 252
       },
       {
         "url": "./assets/62357-still-3.webp",
         "full": "./assets/62357-still-3.webp",
-        "caption": "Кадр из серии 3"
+        "caption": "Кадр из серии 3",
+        "nativeWidth": 448,
+        "nativeHeight": 252
       },
       {
         "url": "./assets/62357-still-4.webp",
         "full": "./assets/62357-still-4.webp",
-        "caption": "Кадр из серии 4"
+        "caption": "Кадр из серии 4",
+        "nativeWidth": 448,
+        "nativeHeight": 252
       },
       {
         "url": "./assets/62357-still-5.webp",
         "full": "./assets/62357-still-5.webp",
-        "caption": "Кадр из серии 5"
+        "caption": "Кадр из серии 5",
+        "nativeWidth": 448,
+        "nativeHeight": 252
       }
     ],
     "source": "https://www.tvmaze.com/shows/62357/extraordinary-attorney-woo",
@@ -60,8 +70,12 @@ export const catalog = [
         "https://static.tvmaze.com/uploads/images/original_untouched/418/1047418.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/418/1047419.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/418/1047421.jpg"
-      ]
-    }
+      ],
+      "backdropLarge": "https://static.tvmaze.com/uploads/images/original_untouched/414/1036004.jpg",
+      "backdropUhd": "https://static.tvmaze.com/uploads/images/original_untouched/414/1036004.jpg"
+    },
+    "backdropLarge": "./assets/62357-backdrop-large.webp",
+    "backdropUhd": "./assets/62357-backdrop-uhd.webp"
   },
   {
     "id": "42756",
@@ -90,31 +104,41 @@ export const catalog = [
         "url": "./assets/42756-still-1.webp",
         "full": "./assets/42756-still-1-full.webp",
         "caption": "Кадр из серии 1",
-        "large": "./assets/42756-still-1-large.webp"
+        "large": "./assets/42756-still-1-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/42756-still-2.webp",
         "full": "./assets/42756-still-2-full.webp",
         "caption": "Кадр из серии 2",
-        "large": "./assets/42756-still-2-large.webp"
+        "large": "./assets/42756-still-2-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/42756-still-3.webp",
         "full": "./assets/42756-still-3-full.webp",
         "caption": "Кадр из серии 3",
-        "large": "./assets/42756-still-3-large.webp"
+        "large": "./assets/42756-still-3-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/42756-still-4.webp",
         "full": "./assets/42756-still-4-full.webp",
         "caption": "Кадр из серии 4",
-        "large": "./assets/42756-still-4-large.webp"
+        "large": "./assets/42756-still-4-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/42756-still-5.webp",
         "full": "./assets/42756-still-5-full.webp",
         "caption": "Кадр из серии 5",
-        "large": "./assets/42756-still-5-large.webp"
+        "large": "./assets/42756-still-5-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       }
     ],
     "source": "https://www.tvmaze.com/shows/42756/crash-landing-on-you",
@@ -159,31 +183,41 @@ export const catalog = [
         "url": "./assets/75084-still-1.webp",
         "full": "./assets/75084-still-1-full.webp",
         "caption": "Кадр из серии 1",
-        "large": "./assets/75084-still-1-large.webp"
+        "large": "./assets/75084-still-1-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 816
       },
       {
         "url": "./assets/75084-still-2.webp",
         "full": "./assets/75084-still-2-full.webp",
         "caption": "Кадр из серии 2",
-        "large": "./assets/75084-still-2-large.webp"
+        "large": "./assets/75084-still-2-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 816
       },
       {
         "url": "./assets/75084-still-3.webp",
         "full": "./assets/75084-still-3-full.webp",
         "caption": "Кадр из серии 3",
-        "large": "./assets/75084-still-3-large.webp"
+        "large": "./assets/75084-still-3-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 816
       },
       {
         "url": "./assets/75084-still-4.webp",
         "full": "./assets/75084-still-4-full.webp",
         "caption": "Кадр из серии 4",
-        "large": "./assets/75084-still-4-large.webp"
+        "large": "./assets/75084-still-4-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 816
       },
       {
         "url": "./assets/75084-still-5.webp",
         "full": "./assets/75084-still-5-full.webp",
         "caption": "Кадр из серии 5",
-        "large": "./assets/75084-still-5-large.webp"
+        "large": "./assets/75084-still-5-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 816
       }
     ],
     "source": "https://www.tvmaze.com/shows/75084/lovely-runner",
@@ -198,8 +232,10 @@ export const catalog = [
         "https://static.tvmaze.com/uploads/images/original_untouched/550/1375091.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/550/1375399.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/550/1375400.jpg"
-      ]
-    }
+      ],
+      "backdropLarge": "https://static.tvmaze.com/uploads/images/original_untouched/550/1375089.jpg"
+    },
+    "backdropLarge": "./assets/75084-backdrop-large.webp"
   },
   {
     "id": "64111",
@@ -228,31 +264,41 @@ export const catalog = [
         "url": "./assets/64111-still-1.webp",
         "full": "./assets/64111-still-1-full.webp",
         "caption": "Кадр из серии 1",
-        "large": "./assets/64111-still-1-large.webp"
+        "large": "./assets/64111-still-1-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/64111-still-2.webp",
         "full": "./assets/64111-still-2-full.webp",
         "caption": "Кадр из серии 2",
-        "large": "./assets/64111-still-2-large.webp"
+        "large": "./assets/64111-still-2-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/64111-still-3.webp",
         "full": "./assets/64111-still-3-full.webp",
         "caption": "Кадр из серии 3",
-        "large": "./assets/64111-still-3-large.webp"
+        "large": "./assets/64111-still-3-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/64111-still-4.webp",
         "full": "./assets/64111-still-4-full.webp",
         "caption": "Кадр из серии 4",
-        "large": "./assets/64111-still-4-large.webp"
+        "large": "./assets/64111-still-4-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/64111-still-5.webp",
         "full": "./assets/64111-still-5-full.webp",
         "caption": "Кадр из серии 5",
-        "large": "./assets/64111-still-5-large.webp"
+        "large": "./assets/64111-still-5-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       }
     ],
     "source": "https://www.tvmaze.com/shows/64111/moving",
@@ -267,8 +313,10 @@ export const catalog = [
         "https://static.tvmaze.com/uploads/images/original_untouched/490/1226312.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/490/1226313.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/490/1226314.jpg"
-      ]
-    }
+      ],
+      "backdropLarge": "https://static.tvmaze.com/uploads/images/original_untouched/490/1226310.jpg"
+    },
+    "backdropLarge": "./assets/64111-backdrop-large.webp"
   },
   {
     "id": "46260",
@@ -297,27 +345,42 @@ export const catalog = [
       {
         "url": "./assets/46260-still-1.webp",
         "full": "./assets/46260-still-1-full.webp",
-        "caption": "Кадр из серии 1"
+        "caption": "Кадр из серии 1",
+        "large": "./assets/46260-still-1-large.webp",
+        "nativeWidth": 1263,
+        "nativeHeight": 533
       },
       {
         "url": "./assets/46260-still-2.webp",
         "full": "./assets/46260-still-2-full.webp",
-        "caption": "Кадр из серии 2"
+        "caption": "Кадр из серии 6",
+        "large": "./assets/46260-still-2-large.webp",
+        "nativeWidth": 1280,
+        "nativeHeight": 720
       },
       {
         "url": "./assets/46260-still-3.webp",
         "full": "./assets/46260-still-3-full.webp",
-        "caption": "Кадр из серии 3"
+        "caption": "Кадр из серии 3",
+        "large": "./assets/46260-still-3-large.webp",
+        "nativeWidth": 1260,
+        "nativeHeight": 534
       },
       {
         "url": "./assets/46260-still-4.webp",
         "full": "./assets/46260-still-4-full.webp",
-        "caption": "Кадр из серии 4"
+        "caption": "Кадр из серии 7",
+        "large": "./assets/46260-still-4-large.webp",
+        "nativeWidth": 1280,
+        "nativeHeight": 720
       },
       {
         "url": "./assets/46260-still-5.webp",
         "full": "./assets/46260-still-5-full.webp",
-        "caption": "Кадр из серии 5"
+        "caption": "Кадр из серии 5",
+        "large": "./assets/46260-still-5-large.webp",
+        "nativeWidth": 1258,
+        "nativeHeight": 546
       }
     ],
     "source": "https://www.tvmaze.com/shows/46260/hospital-playlist",
@@ -328,12 +391,14 @@ export const catalog = [
       "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/242/606970.jpg",
       "stills": [
         "https://static.tvmaze.com/uploads/images/original_untouched/250/626581.jpg",
-        "https://static.tvmaze.com/uploads/images/original_untouched/250/626579.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/259/649110.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/250/626580.jpg",
-        "https://static.tvmaze.com/uploads/images/original_untouched/250/626578.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/259/649111.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/252/631443.jpg"
-      ]
-    }
+      ],
+      "backdropLarge": "https://static.tvmaze.com/uploads/images/original_untouched/242/606970.jpg"
+    },
+    "backdropLarge": "./assets/46260-backdrop-large.webp"
   },
   {
     "id": "33840",
@@ -359,31 +424,42 @@ export const catalog = [
       {
         "url": "./assets/33840-still-1.webp",
         "full": "./assets/33840-still-1-full.webp",
-        "caption": "Кадр из серии 1"
+        "caption": "Кадр из серии 6",
+        "large": "./assets/33840-still-1-large.webp",
+        "nativeWidth": 1892,
+        "nativeHeight": 1006
       },
       {
         "url": "./assets/33840-still-2.webp",
         "full": "./assets/33840-still-2-full.webp",
         "caption": "Кадр из серии 2",
-        "large": "./assets/33840-still-2-large.webp"
+        "large": "./assets/33840-still-2-large.webp",
+        "nativeWidth": 1913,
+        "nativeHeight": 1035
       },
       {
         "url": "./assets/33840-still-3.webp",
         "full": "./assets/33840-still-3-full.webp",
         "caption": "Кадр из серии 3",
-        "large": "./assets/33840-still-3-large.webp"
+        "large": "./assets/33840-still-3-large.webp",
+        "nativeWidth": 1911,
+        "nativeHeight": 1033
       },
       {
         "url": "./assets/33840-still-4.webp",
         "full": "./assets/33840-still-4-full.webp",
         "caption": "Кадр из серии 4",
-        "large": "./assets/33840-still-4-large.webp"
+        "large": "./assets/33840-still-4-large.webp",
+        "nativeWidth": 1819,
+        "nativeHeight": 983
       },
       {
         "url": "./assets/33840-still-5.webp",
         "full": "./assets/33840-still-5-full.webp",
         "caption": "Кадр из серии 5",
-        "large": "./assets/33840-still-5-large.webp"
+        "large": "./assets/33840-still-5-large.webp",
+        "nativeWidth": 1824,
+        "nativeHeight": 851
       }
     ],
     "source": "https://www.tvmaze.com/shows/33840/my-mister",
@@ -393,13 +469,15 @@ export const catalog = [
       "poster": "https://static.tvmaze.com/uploads/images/medium_portrait/150/375701.jpg",
       "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/219/549898.jpg",
       "stills": [
-        "https://static.tvmaze.com/uploads/images/original_untouched/217/544869.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/219/548243.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/218/546699.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/218/546776.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/218/547059.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/219/548139.jpg"
-      ]
-    }
+      ],
+      "backdropLarge": "https://static.tvmaze.com/uploads/images/original_untouched/219/549898.jpg"
+    },
+    "backdropLarge": "./assets/33840-backdrop-large.webp"
   },
   {
     "id": "62248",
@@ -429,31 +507,41 @@ export const catalog = [
         "url": "./assets/62248-still-1.webp",
         "full": "./assets/62248-still-1-full.webp",
         "caption": "Кадр из серии 1",
-        "large": "./assets/62248-still-1-large.webp"
+        "large": "./assets/62248-still-1-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 840
       },
       {
         "url": "./assets/62248-still-2.webp",
         "full": "./assets/62248-still-2-full.webp",
         "caption": "Кадр из серии 2",
-        "large": "./assets/62248-still-2-large.webp"
+        "large": "./assets/62248-still-2-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 840
       },
       {
         "url": "./assets/62248-still-3.webp",
         "full": "./assets/62248-still-3-full.webp",
         "caption": "Кадр из серии 3",
-        "large": "./assets/62248-still-3-large.webp"
+        "large": "./assets/62248-still-3-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 840
       },
       {
         "url": "./assets/62248-still-4.webp",
         "full": "./assets/62248-still-4-full.webp",
         "caption": "Кадр из серии 4",
-        "large": "./assets/62248-still-4-large.webp"
+        "large": "./assets/62248-still-4-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 840
       },
       {
         "url": "./assets/62248-still-5.webp",
         "full": "./assets/62248-still-5-full.webp",
         "caption": "Кадр из серии 5",
-        "large": "./assets/62248-still-5-large.webp"
+        "large": "./assets/62248-still-5-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 840
       }
     ],
     "source": "https://www.tvmaze.com/shows/62248/alchemy-of-souls",
@@ -467,8 +555,12 @@ export const catalog = [
         "https://static.tvmaze.com/uploads/images/original_untouched/517/1292549.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/517/1292627.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/517/1292707.jpg"
-      ]
-    }
+      ],
+      "backdropLarge": "https://static.tvmaze.com/uploads/images/original_untouched/430/1076979.jpg",
+      "backdropUhd": "https://static.tvmaze.com/uploads/images/original_untouched/430/1076979.jpg"
+    },
+    "backdropLarge": "./assets/62248-backdrop-large.webp",
+    "backdropUhd": "./assets/62248-backdrop-uhd.webp"
   },
   {
     "id": "36183",
@@ -497,31 +589,41 @@ export const catalog = [
         "url": "./assets/36183-still-1.webp",
         "full": "./assets/36183-still-1-full.webp",
         "caption": "Кадр из серии 1",
-        "large": "./assets/36183-still-1-large.webp"
+        "large": "./assets/36183-still-1-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/36183-still-2.webp",
         "full": "./assets/36183-still-2-full.webp",
         "caption": "Кадр из серии 2",
-        "large": "./assets/36183-still-2-large.webp"
+        "large": "./assets/36183-still-2-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/36183-still-3.webp",
         "full": "./assets/36183-still-3-full.webp",
         "caption": "Кадр из серии 3",
-        "large": "./assets/36183-still-3-large.webp"
+        "large": "./assets/36183-still-3-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/36183-still-4.webp",
         "full": "./assets/36183-still-4-full.webp",
         "caption": "Кадр из серии 4",
-        "large": "./assets/36183-still-4-large.webp"
+        "large": "./assets/36183-still-4-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/36183-still-5.webp",
         "full": "./assets/36183-still-5-full.webp",
         "caption": "Кадр из серии 5",
-        "large": "./assets/36183-still-5-large.webp"
+        "large": "./assets/36183-still-5-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       }
     ],
     "source": "https://www.tvmaze.com/shows/36183/whats-wrong-with-secretary-kim",
@@ -535,8 +637,10 @@ export const catalog = [
         "https://static.tvmaze.com/uploads/images/original_untouched/453/1133124.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/453/1133142.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/453/1133424.jpg"
-      ]
-    }
+      ],
+      "backdropLarge": "https://static.tvmaze.com/uploads/images/original_untouched/226/565714.jpg"
+    },
+    "backdropLarge": "./assets/36183-backdrop-large.webp"
   },
   {
     "id": "16150",
@@ -566,31 +670,41 @@ export const catalog = [
         "url": "./assets/16150-still-1.webp",
         "full": "./assets/16150-still-1-full.webp",
         "caption": "Кадр из серии 1",
-        "large": "./assets/16150-still-1-large.webp"
+        "large": "./assets/16150-still-1-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/16150-still-2.webp",
         "full": "./assets/16150-still-2-full.webp",
         "caption": "Кадр из серии 2",
-        "large": "./assets/16150-still-2-large.webp"
+        "large": "./assets/16150-still-2-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/16150-still-3.webp",
         "full": "./assets/16150-still-3-full.webp",
         "caption": "Кадр из серии 3",
-        "large": "./assets/16150-still-3-large.webp"
+        "large": "./assets/16150-still-3-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/16150-still-4.webp",
         "full": "./assets/16150-still-4-full.webp",
         "caption": "Кадр из серии 4",
-        "large": "./assets/16150-still-4-large.webp"
+        "large": "./assets/16150-still-4-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/16150-still-5.webp",
         "full": "./assets/16150-still-5-full.webp",
         "caption": "Кадр из серии 5",
-        "large": "./assets/16150-still-5-large.webp"
+        "large": "./assets/16150-still-5-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       }
     ],
     "source": "https://www.tvmaze.com/shows/16150/guardian-the-lonely-and-great-god",
@@ -604,8 +718,10 @@ export const catalog = [
         "https://static.tvmaze.com/uploads/images/original_untouched/526/1315198.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/526/1315252.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/526/1315404.jpg"
-      ]
-    }
+      ],
+      "backdropLarge": "https://static.tvmaze.com/uploads/images/original_untouched/226/566129.jpg"
+    },
+    "backdropLarge": "./assets/16150-backdrop-large.webp"
   },
   {
     "id": "67633",
@@ -634,31 +750,41 @@ export const catalog = [
         "url": "./assets/67633-still-1.webp",
         "full": "./assets/67633-still-1-full.webp",
         "caption": "Кадр из серии 1",
-        "large": "./assets/67633-still-1-large.webp"
+        "large": "./assets/67633-still-1-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/67633-still-2.webp",
         "full": "./assets/67633-still-2-full.webp",
         "caption": "Кадр из серии 2",
-        "large": "./assets/67633-still-2-large.webp"
+        "large": "./assets/67633-still-2-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/67633-still-3.webp",
         "full": "./assets/67633-still-3-full.webp",
         "caption": "Кадр из серии 3",
-        "large": "./assets/67633-still-3-large.webp"
+        "large": "./assets/67633-still-3-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/67633-still-4.webp",
         "full": "./assets/67633-still-4-full.webp",
         "caption": "Кадр из серии 4",
-        "large": "./assets/67633-still-4-large.webp"
+        "large": "./assets/67633-still-4-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/67633-still-5.webp",
         "full": "./assets/67633-still-5-full.webp",
         "caption": "Кадр из серии 5",
-        "large": "./assets/67633-still-5-large.webp"
+        "large": "./assets/67633-still-5-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       }
     ],
     "source": "https://www.tvmaze.com/shows/67633/queen-of-tears",
@@ -672,8 +798,10 @@ export const catalog = [
         "https://static.tvmaze.com/uploads/images/original_untouched/509/1272939.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/509/1272940.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/510/1275409.jpg"
-      ]
-    }
+      ],
+      "backdropLarge": "https://static.tvmaze.com/uploads/images/original_untouched/508/1270130.jpg"
+    },
+    "backdropLarge": "./assets/67633-backdrop-large.webp"
   },
   {
     "id": "7269",
@@ -702,27 +830,37 @@ export const catalog = [
       {
         "url": "./assets/7269-still-1.webp",
         "full": "./assets/7269-still-1-full.webp",
-        "caption": "Кадр из серии 1"
+        "caption": "Кадр из серии 1",
+        "nativeWidth": 1024,
+        "nativeHeight": 576
       },
       {
         "url": "./assets/7269-still-2.webp",
         "full": "./assets/7269-still-2-full.webp",
-        "caption": "Кадр из серии 2"
+        "caption": "Кадр из серии 2",
+        "nativeWidth": 1024,
+        "nativeHeight": 576
       },
       {
         "url": "./assets/7269-still-3.webp",
         "full": "./assets/7269-still-3-full.webp",
-        "caption": "Кадр из серии 3"
+        "caption": "Кадр из серии 3",
+        "nativeWidth": 1024,
+        "nativeHeight": 576
       },
       {
         "url": "./assets/7269-still-4.webp",
         "full": "./assets/7269-still-4-full.webp",
-        "caption": "Кадр из серии 4"
+        "caption": "Кадр из серии 4",
+        "nativeWidth": 1024,
+        "nativeHeight": 576
       },
       {
         "url": "./assets/7269-still-5.webp",
         "full": "./assets/7269-still-5-full.webp",
-        "caption": "Кадр из серии 5"
+        "caption": "Кадр из серии 5",
+        "nativeWidth": 1024,
+        "nativeHeight": 576
       }
     ],
     "source": "https://www.tvmaze.com/shows/7269/answer-me-1988",
@@ -736,8 +874,10 @@ export const catalog = [
         "https://static.tvmaze.com/uploads/images/original_untouched/181/454994.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/181/454995.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/181/454996.jpg"
-      ]
-    }
+      ],
+      "backdropLarge": "https://static.tvmaze.com/uploads/images/original_untouched/221/554873.jpg"
+    },
+    "backdropLarge": "./assets/7269-backdrop-large.webp"
   },
   {
     "id": "52656",
@@ -766,31 +906,41 @@ export const catalog = [
         "url": "./assets/52656-still-1.webp",
         "full": "./assets/52656-still-1-full.webp",
         "caption": "Кадр из серии 1",
-        "large": "./assets/52656-still-1-large.webp"
+        "large": "./assets/52656-still-1-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 960
       },
       {
         "url": "./assets/52656-still-2.webp",
         "full": "./assets/52656-still-2-full.webp",
         "caption": "Кадр из серии 2",
-        "large": "./assets/52656-still-2-large.webp"
+        "large": "./assets/52656-still-2-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 960
       },
       {
         "url": "./assets/52656-still-3.webp",
         "full": "./assets/52656-still-3-full.webp",
         "caption": "Кадр из серии 3",
-        "large": "./assets/52656-still-3-large.webp"
+        "large": "./assets/52656-still-3-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 960
       },
       {
         "url": "./assets/52656-still-4.webp",
         "full": "./assets/52656-still-4-full.webp",
         "caption": "Кадр из серии 4",
-        "large": "./assets/52656-still-4-large.webp"
+        "large": "./assets/52656-still-4-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 960
       },
       {
         "url": "./assets/52656-still-5.webp",
         "full": "./assets/52656-still-5-full.webp",
         "caption": "Кадр из серии 5",
-        "large": "./assets/52656-still-5-large.webp"
+        "large": "./assets/52656-still-5-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 960
       }
     ],
     "source": "https://www.tvmaze.com/shows/52656/vincenzo",
@@ -804,8 +954,12 @@ export const catalog = [
         "https://static.tvmaze.com/uploads/images/original_untouched/455/1138527.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/455/1138542.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/455/1138616.jpg"
-      ]
-    }
+      ],
+      "backdropLarge": "https://static.tvmaze.com/uploads/images/original_untouched/324/810288.jpg",
+      "backdropUhd": "https://static.tvmaze.com/uploads/images/original_untouched/324/810288.jpg"
+    },
+    "backdropLarge": "./assets/52656-backdrop-large.webp",
+    "backdropUhd": "./assets/52656-backdrop-uhd.webp"
   },
   {
     "id": "42529",
@@ -832,29 +986,42 @@ export const catalog = [
       {
         "url": "./assets/42529-still-1.webp",
         "full": "./assets/42529-still-1-full.webp",
-        "caption": "Кадр из серии 1"
+        "caption": "Кадр из серии 6",
+        "large": "./assets/42529-still-1-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/42529-still-2.webp",
         "full": "./assets/42529-still-2-full.webp",
         "caption": "Кадр из серии 2",
-        "large": "./assets/42529-still-2-large.webp"
+        "large": "./assets/42529-still-2-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/42529-still-3.webp",
         "full": "./assets/42529-still-3-full.webp",
-        "caption": "Кадр из серии 3"
+        "caption": "Кадр из серии 7",
+        "large": "./assets/42529-still-3-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/42529-still-4.webp",
         "full": "./assets/42529-still-4-full.webp",
         "caption": "Кадр из серии 4",
-        "large": "./assets/42529-still-4-large.webp"
+        "large": "./assets/42529-still-4-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/42529-still-5.webp",
         "full": "./assets/42529-still-5-full.webp",
-        "caption": "Кадр из серии 5"
+        "caption": "Кадр из серии 8",
+        "large": "./assets/42529-still-5-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       }
     ],
     "source": "https://www.tvmaze.com/shows/42529/hotel-del-luna",
@@ -863,13 +1030,15 @@ export const catalog = [
       "poster": "https://static.tvmaze.com/uploads/images/original_untouched/204/510214.jpg",
       "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/224/562315.jpg",
       "stills": [
-        "https://static.tvmaze.com/uploads/images/original_untouched/205/513392.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/207/518188.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/205/514450.jpg",
-        "https://static.tvmaze.com/uploads/images/original_untouched/206/515144.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/207/519578.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/206/516292.jpg",
-        "https://static.tvmaze.com/uploads/images/original_untouched/208/521015.jpg"
-      ]
-    }
+        "https://static.tvmaze.com/uploads/images/original_untouched/207/519583.jpg"
+      ],
+      "backdropLarge": "https://static.tvmaze.com/uploads/images/original_untouched/224/562315.jpg"
+    },
+    "backdropLarge": "./assets/42529-backdrop-large.webp"
   },
   {
     "id": "65502",
@@ -899,31 +1068,41 @@ export const catalog = [
         "url": "./assets/65502-still-1.webp",
         "full": "./assets/65502-still-1-full.webp",
         "caption": "Кадр из серии 1",
-        "large": "./assets/65502-still-1-large.webp"
+        "large": "./assets/65502-still-1-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/65502-still-2.webp",
         "full": "./assets/65502-still-2-full.webp",
         "caption": "Кадр из серии 2",
-        "large": "./assets/65502-still-2-large.webp"
+        "large": "./assets/65502-still-2-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/65502-still-3.webp",
         "full": "./assets/65502-still-3-full.webp",
         "caption": "Кадр из серии 3",
-        "large": "./assets/65502-still-3-large.webp"
+        "large": "./assets/65502-still-3-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/65502-still-4.webp",
         "full": "./assets/65502-still-4-full.webp",
         "caption": "Кадр из серии 4",
-        "large": "./assets/65502-still-4-large.webp"
+        "large": "./assets/65502-still-4-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       },
       {
         "url": "./assets/65502-still-5.webp",
         "full": "./assets/65502-still-5-full.webp",
         "caption": "Кадр из серии 5",
-        "large": "./assets/65502-still-5-large.webp"
+        "large": "./assets/65502-still-5-large.webp",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
       }
     ],
     "source": "https://www.tvmaze.com/shows/65502/the-glory",
@@ -937,8 +1116,10 @@ export const catalog = [
         "https://static.tvmaze.com/uploads/images/original_untouched/438/1095446.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/438/1095447.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/438/1095448.jpg"
-      ]
-    }
+      ],
+      "backdropLarge": "https://static.tvmaze.com/uploads/images/original_untouched/438/1095443.jpg"
+    },
+    "backdropLarge": "./assets/65502-backdrop-large.webp"
   },
   {
     "id": "45540",
@@ -966,27 +1147,42 @@ export const catalog = [
       {
         "url": "./assets/45540-still-1.webp",
         "full": "./assets/45540-still-1-full.webp",
-        "caption": "Кадр из серии 1"
+        "caption": "Кадр из серии 1",
+        "large": "./assets/45540-still-1-large.webp",
+        "nativeWidth": 1280,
+        "nativeHeight": 720
       },
       {
         "url": "./assets/45540-still-2.webp",
         "full": "./assets/45540-still-2-full.webp",
-        "caption": "Кадр из серии 2"
+        "caption": "Кадр из серии 2",
+        "large": "./assets/45540-still-2-large.webp",
+        "nativeWidth": 1280,
+        "nativeHeight": 720
       },
       {
         "url": "./assets/45540-still-3.webp",
         "full": "./assets/45540-still-3-full.webp",
-        "caption": "Кадр из серии 3"
+        "caption": "Кадр из серии 3",
+        "large": "./assets/45540-still-3-large.webp",
+        "nativeWidth": 1280,
+        "nativeHeight": 720
       },
       {
         "url": "./assets/45540-still-4.webp",
         "full": "./assets/45540-still-4-full.webp",
-        "caption": "Кадр из серии 4"
+        "caption": "Кадр из серии 4",
+        "large": "./assets/45540-still-4-large.webp",
+        "nativeWidth": 1280,
+        "nativeHeight": 720
       },
       {
         "url": "./assets/45540-still-5.webp",
         "full": "./assets/45540-still-5-full.webp",
-        "caption": "Кадр из серии 5"
+        "caption": "Кадр из серии 5",
+        "large": "./assets/45540-still-5-large.webp",
+        "nativeWidth": 1280,
+        "nativeHeight": 720
       }
     ],
     "source": "https://www.tvmaze.com/shows/45540/itaewon-class",
@@ -1000,8 +1196,12 @@ export const catalog = [
         "https://static.tvmaze.com/uploads/images/original_untouched/242/607006.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/242/607007.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/242/607008.jpg"
-      ]
-    }
+      ],
+      "backdropLarge": "https://static.tvmaze.com/uploads/images/original_untouched/235/588164.jpg",
+      "backdropUhd": "https://static.tvmaze.com/uploads/images/original_untouched/235/588164.jpg"
+    },
+    "backdropLarge": "./assets/45540-backdrop-large.webp",
+    "backdropUhd": "./assets/45540-backdrop-uhd.webp"
   },
   {
     "id": "9440",
@@ -1029,27 +1229,37 @@ export const catalog = [
       {
         "url": "./assets/9440-still-1.webp",
         "full": "./assets/9440-still-1-full.webp",
-        "caption": "Кадр из серии 1"
+        "caption": "Кадр из серии 1",
+        "nativeWidth": 1024,
+        "nativeHeight": 576
       },
       {
         "url": "./assets/9440-still-2.webp",
         "full": "./assets/9440-still-2-full.webp",
-        "caption": "Кадр из серии 2"
+        "caption": "Кадр из серии 2",
+        "nativeWidth": 1024,
+        "nativeHeight": 463
       },
       {
         "url": "./assets/9440-still-3.webp",
         "full": "./assets/9440-still-3-full.webp",
-        "caption": "Кадр из серии 3"
+        "caption": "Кадр из серии 3",
+        "nativeWidth": 1024,
+        "nativeHeight": 576
       },
       {
         "url": "./assets/9440-still-4.webp",
         "full": "./assets/9440-still-4-full.webp",
-        "caption": "Кадр из серии 4"
+        "caption": "Кадр из серии 4",
+        "nativeWidth": 1024,
+        "nativeHeight": 576
       },
       {
         "url": "./assets/9440-still-5.webp",
         "full": "./assets/9440-still-5-full.webp",
-        "caption": "Кадр из серии 5"
+        "caption": "Кадр из серии 5",
+        "nativeWidth": 960,
+        "nativeHeight": 540
       }
     ],
     "source": "https://www.tvmaze.com/shows/9440/signal",
@@ -1063,7 +1273,9 @@ export const catalog = [
         "https://static.tvmaze.com/uploads/images/original_untouched/125/313345.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/125/314935.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/138/345116.jpg"
-      ]
-    }
+      ],
+      "backdropLarge": "https://static.tvmaze.com/uploads/images/original_untouched/220/551561.jpg"
+    },
+    "backdropLarge": "./assets/9440-backdrop-large.webp"
   }
 ];

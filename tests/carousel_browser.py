@@ -79,7 +79,7 @@ with sync_playwright() as p:
  page.keyboard.press('Escape')
  page.set_viewport_size({'width':3840,'height':2060})
  page.locator('.shot').first.click()
- page.wait_for_function("document.querySelector('#large-image').complete && document.querySelector('#large-image').currentSrc.includes('-large.webp')")
+ page.wait_for_function("document.querySelector('#large-image').complete && /-(large|uhd)\.webp$/.test(document.querySelector('#large-image').currentSrc)")
  page.keyboard.press('Escape')
  page.goto(URL+'#catalog')
  page.locator('[data-carousel]').dispatch_event('pointerdown',{'pointerType':'touch','pointerId':2,'clientX':320,'clientY':280})

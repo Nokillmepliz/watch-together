@@ -1,4 +1,6 @@
 import {catalog} from './catalog.js';
+import {trailers,trailerUrl,trailerEmbed} from './trailers.js';
+import {watchLinks} from './watch-links.js';
 import {profiles,labels,readState,saveState,setStatus,getStatus,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText, safeUrl,key} from './model.js';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
@@ -14,11 +16,13 @@ const drivePoller=createDrivePoller({refresh:()=>refreshShared(),getView:()=>rou
 
 let shared=false, me=null, busy=false, revision=0;
 const $=(s,el=document)=>el.querySelector(s);
-const main=$('#main'), modal=$('#modal'),lightbox=$('#lightbox');
+const main=$('#main'), modal=$('#modal'),lightbox=$('#lightbox'),trailerDialog=$('#trailer-dialog');
 let state=readState(localStorage), filters={query:'',status:'all',genre:'all'}, wishFilter='pending', toastTimer, lastFocus;
 const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
-const imageUrl=url=>typeof url==='string'&&/^\.\/assets\/\d+-(poster|backdrop|still-\d+(?:-full|-large)?)\.webp$/.test(url)?url:safeUrl(url);
+const imageUrl=url=>typeof url==='string'&&/^\.\/assets\/\d+-(poster(?:-large)?|backdrop(?:-large|-uhd)?|still-\d+(?:-full|-large|-uhd)?)\.webp$/.test(url)?url:safeUrl(url);
 const img=(url,alt,attrs='')=>imageUrl(url)?`<img src="${esc(imageUrl(url))}" alt="${esc(alt)}" ${attrs} draggable="false" referrerpolicy="no-referrer">`:'';
+const highDprMedia='(min-width:2200px), (min-width:1200px) and (min-resolution:1.5dppx)';
+function backdropImg(f,attrs=''){const u=imageUrl(f.backdropUhd||''),l=imageUrl(f.backdropLarge||'');return u||l?`<picture>${u?`<source media="${highDprMedia}" srcset="${esc(u)}">`:''}${l?`<source media="(min-width:1200px)" srcset="${esc(l)}">`:''}${img(f.backdrop,'',attrs)}</picture>`:img(f.backdrop,'',attrs)}
 const formatDate=t=>{try{return new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}catch{return ''}};
 const avatar=p=>`<span class="avatar ${p==='friend'?'friend':''}" aria-label="${esc(profiles[p].name)}">${profiles[p].letter}</span>`;
 const statusOptions=selected=>Object.entries(labels).map(([v,l])=>`<option value="${v}" ${v===selected?'selected':''}>${l}</option>`).join('');
@@ -81,7 +85,7 @@ function hero(){
   if(!films.some(f=>f.id===slideId))slideId=films[0].id;
   const slides=films.map((f,i)=>{
     const s=getStatus(state,f.id),active=f.id===slideId;
-    return `<div class="hero-slide ${active?'is-current':''}" data-carousel-slide="${esc(f.id)}" role="group" aria-roledescription="слайд" aria-label="${i+1} из ${films.length}: ${esc(f.title)}" aria-hidden="${!active}" ${active?'':'inert'}>${img(f.backdrop,'','class="hero-art" '+(active?'fetchpriority="high"':'loading="lazy"'))}
+    return `<div class="hero-slide ${active?'is-current':''}" data-carousel-slide="${esc(f.id)}" role="group" aria-roledescription="слайд" aria-label="${i+1} из ${films.length}: ${esc(f.title)}" aria-hidden="${!active}" ${active?'':'inert'}>${backdropImg(f,'class="hero-art" '+(active?'fetchpriority="high"':'loading="lazy"'))}
     <div class="hero-copy"><div class="eyebrow">◈ &nbsp; СЕГОДНЯ НА ПОЛКЕ</div><h1>${esc(f.title)}</h1><p class="sub">${f.year} · ${f.country} · ${f.episodes} серий</p><p>${esc(f.description)}</p><div class="hero-actions"><button class="primary" data-film="${f.id}">▶ &nbsp; Подробнее</button><button class="secondary ${s==='want'?'secondary-mode':''}" data-hero-want="${f.id}">${s==='want'?'✓ В моём списке':s==='none'?'+ Хочу посмотреть':labels[s]}</button></div></div></div>`
   }).join('');
   const controls=films.length>1?`<div class="carousel-controls"><button type="button" class="carousel-step" data-carousel-prev aria-label="Предыдущая карточка">‹</button><div class="carousel-dots" role="group" aria-label="Выбрать карточку">${films.map((f,i)=>`<button type="button" data-carousel-index="${i}" aria-label="${esc(f.title)}" aria-current="${f.id===slideId}"><span></span></button>`).join('')}</div><button type="button" class="carousel-step" data-carousel-next aria-label="Следующая карточка">›</button><button type="button" class="carousel-step carousel-toggle" data-carousel-toggle></button></div>`:'';
@@ -117,17 +121,22 @@ function renderGrid(){
     return `<article class="card"><button class="poster-link" data-film="${f.id}" aria-label="Открыть ${esc(f.title)}">${img(f.poster,f.title,'loading="lazy"')}${s==='none'?'':`<span class="badge ${s}">${esc(labels[s])}</span>`}</button><div class="card-body"><button class="card-title" data-film="${f.id}">${esc(f.title)}</button><div class="meta">${f.year} · ${f.episodes} сер. · ${esc(f.genres[0])}</div><div class="chatter"><span class="mini-avatars">${people.map(avatar).join('')}</span><span>${cs.length?'💬 '+cs.length:'Без обсуждения'}</span></div></div></article>`
   }).join(''):'<div class="empty"><h3>Ничего не нашли</h3><p>Попробуйте другое название или снимите фильтры.</p><button class="secondary" data-reset-filters>Сбросить фильтры</button></div>';
 }
-const russianWatch={"75084":[{"label":"Иви","url":"https://www.ivi.tv/watch/hvataj-son-dzhe-i-begi","note":"Русская озвучка SoftBox и субтитры указаны"}],"33840":[{"label":"Wink","url":"https://wink.ru/series/moy-mister-year-2018","note":"Озвучка не уточнена"},{"label":"Иви","url":"https://www.ivi.tv/watch/moj-mister","note":"Русская озвучка и субтитры указаны"}],"16150":[{"label":"Wink","url":"https://wink.ru/series/demon-year-2016","note":"Русская версия указана"},{"label":"Иви","url":"https://www.ivi.tv/watch/goblin-tokkebi","note":"Русская озвучка и субтитры указаны"}],"42529":[{"label":"Wink","url":"https://wink.ru/series/otel-del-luna-year-2019-111771860","note":"Озвучка не уточнена"},{"label":"Иви","url":"https://www.ivi.tv/watch/otel-del-luna","note":"Русская озвучка и субтитры указаны"},{"label":"Okko","url":"https://okko.tv/serial/hotel-delluna","note":"Озвучка не уточнена"}],"9440":[{"label":"Wink","url":"https://wink.ru/series/signal-year-2016","note":"Озвучка не уточнена"},{"label":"Иви","url":"https://www.ivi.tv/watch/signal","note":"Русская озвучка и субтитры указаны"}],"36183":[{"label":"Wink","url":"https://wink.ru/series/chto-sluchilos-s-sekretarem-kim-year-2018","note":"Озвучка не уточнена"},{"label":"Иви","url":"https://www.ivi.tv/watch/chto-sluchilos-s-sekretarem-kim","note":"Русская озвучка и субтитры указаны"}],"7269":[{"label":"Wink","url":"https://wink.ru/series/vernutsya-v-1988-year-2015","note":"Озвучка не уточнена"},{"label":"Иви","url":"https://www.ivi.tv/watch/vernutsya-v-1988","note":"Русская озвучка и субтитры указаны"}]};
-function watchOptions(f){
- const options=russianWatch[f.id]||[];
- return options.length?options.map(x=>`<div class="watch-option">${external(x.url,'Смотреть · '+x.label,'secondary')}<small>${esc(x.note)}</small></div>`).join(''):'<p class="hint">Подтверждённого российского сервиса пока не нашли.</p>';
+const providerIcons={'Кинопоиск':'К','Okko':'◉','Иви':'и','Wink':'W'};
+function providerButton(option,compact=false){
+ const href=safeUrl(option.url),label=option.label;if(!href)return '';
+ const name=compact?label:option.playable?'Смотреть · '+label:label;
+ return `<a href="${esc(href)}" class="secondary provider-button" target="_blank" rel="noopener noreferrer" title="${esc(option.note||'')}" aria-label="${esc(option.playable?'Смотреть · '+label:'Открыть страницу · '+label)}"><span class="provider-icon provider-${['Кинопоиск','Okko','Иви','Wink'].indexOf(label)}" aria-hidden="true">${esc(providerIcons[label]||'↗')}</span>${esc(name)} ↗</a>`
 }
-function quickWatch(f){const option=(russianWatch[f.id]||[])[0];return option?external(option.url,'Смотреть · '+option.label,'primary'):''}
+function watchOptions(f){
+ const options=watchLinks[f.id]||[];
+ return options.length?options.map(x=>`<div class="watch-option">${providerButton(x)}<small>${esc(x.note||'')}</small></div>`).join(''):'<p class="hint">Подтверждённого российского сервиса пока не нашли.</p>';
+}
+function quickWatch(f){return (watchLinks[f.id]||[]).map(x=>providerButton(x,true)).join('')+(trailers[f.id]?`<button type="button" class="primary trailer-button" data-trailer="${esc(f.id)}">▶ &nbsp; Трейлер</button>`:'')}
 function renderDetail(f){
   const s=getStatus(state,f.id);
   main.innerHTML=`<div class="detail-top"><button class="back" data-view="catalog">← &nbsp; В фильмотеку</button><span class="meta">Дорамы / ${esc(f.title)}</span></div>
-    <section class="hero detail-hero">${img(f.backdrop,'','class="hero-art" fetchpriority="high"')}<div class="detail-layout">${img(f.poster,f.title,'class="detail-poster"')}<div class="detail-summary"><div class="eyebrow">${esc(f.type)} · ${esc(f.country)}</div><h1>${esc(f.title)}</h1><p class="original">${esc(f.original)}</p><div class="fact-row">${[f.year,f.episodes+' серий','~'+f.runtime+' мин/серия',...f.genres].map(x=>`<span class="fact">${esc(x)}</span>`).join('')}</div><p class="description">${esc(f.description)}</p><div class="actor-line"><strong>В ролях:</strong> ${esc(f.cast.join(', '))}</div><div class="status-wrap"><label class="sr" for="my-status">Мой статус просмотра</label><select id="my-status" class="status-select" data-status-for="${f.id}">${statusOptions(s)}</select>${quickWatch(f)}</div></div></div></section>
-    <div class="detail-bottom"><div><section class="panel"><h2>Кадры</h2><div class="shots">${f.stills.map((im,i)=>`<button class="shot" data-shot="${i}" data-id="${f.id}" aria-label="${esc(im.caption)}">${img(im.url,im.caption,'loading="lazy"')}</button>`).join('')}</div><div class="source-links">${external(f.source,'Карточка и фотографии: TVmaze')}</div></section><section class="panel comments" id="comments"><h2>Обсуждение</h2><div id="comments-list"></div><form class="comment-form" id="comment-form" data-id="${f.id}"><label class="sr" for="comment-text">Комментарий</label><textarea class="field" id="comment-text" required maxlength="1500" placeholder="Что думаешь об этой дораме?"></textarea><div class="form-actions"><label class="check"><input type="checkbox" id="comment-spoiler"> Есть спойлер</label><button class="primary" type="submit">Отправить</button></div></form></section></div><aside><section class="panel"><h2>Наш круг</h2><div class="watch-list" id="watch-list"></div><p class="hint">Каждый отмечает свой просмотр. Статусы других участников видны отдельно.</p></section><section class="panel comments"><h2>Где смотреть</h2><div class="watch-options">${watchOptions(f)}</div><p class="hint">Доступность и озвучка могут измениться; подписка и регион проверяются на площадке. Сайт не хранит видео.</p>${f.watch?'<h3 class="international-label">Международная страница</h3>'+external(f.watch,f.watchLabel,'secondary')+'<p class="hint">Просмотр в России не подтверждён.</p>':''}${external(f.source,'Информация о дораме')}</section></aside></div>`;
+    <section class="hero detail-hero">${backdropImg(f,'class="hero-art" fetchpriority="high"')}<div class="detail-layout">${img(f.poster,f.title,'class="detail-poster"')}<div class="detail-summary"><div class="eyebrow">${esc(f.type)} · ${esc(f.country)}</div><h1>${esc(f.title)}</h1><p class="original">${esc(f.original)}</p><div class="fact-row">${[f.year,f.episodes+' серий','~'+f.runtime+' мин/серия',...f.genres].map(x=>`<span class="fact">${esc(x)}</span>`).join('')}</div><p class="description">${esc(f.description)}</p><div class="actor-line"><strong>В ролях:</strong> ${esc(f.cast.join(', '))}</div><div class="status-wrap"><label class="sr" for="my-status">Мой статус просмотра</label><select id="my-status" class="status-select" data-status-for="${f.id}">${statusOptions(s)}</select>${quickWatch(f)}</div></div></div></section>
+    <div class="detail-bottom"><div><section class="panel"><h2>Кадры</h2><div class="shots">${f.stills.map((im,i)=>`<button class="shot" data-shot="${i}" data-id="${f.id}" aria-label="${esc(im.caption)}">${img(im.url,im.caption,'loading="lazy"')}</button>`).join('')}</div><div class="source-links">${external(f.source,'Карточка и фотографии: TVmaze')}</div></section><section class="panel comments" id="comments"><h2>Обсуждение</h2><div id="comments-list"></div><form class="comment-form" id="comment-form" data-id="${f.id}"><label class="sr" for="comment-text">Комментарий</label><textarea class="field" id="comment-text" required maxlength="1500" placeholder="Что думаешь об этой дораме?"></textarea><div class="form-actions"><label class="check"><input type="checkbox" id="comment-spoiler"> Есть спойлер</label><button class="primary" type="submit">Отправить</button></div></form></section></div><aside><section class="panel"><h2>Наш круг</h2><div class="watch-list" id="watch-list"></div><p class="hint">Каждый отмечает свой просмотр. Статусы других участников видны отдельно.</p></section><section class="panel comments"><h2>Где смотреть</h2><div class="watch-options">${watchOptions(f)}</div><p class="hint">Доступность и озвучка могут измениться; подписка и регион проверяются на площадке. Сайт не хранит видео.</p>${external(f.source,'Информация о дораме')}</section></aside></div>`;
   renderComments(f.id);renderWatchers(f.id);
 }
 function renderWatchers(id){const el=$('#watch-list');if(el)el.innerHTML=Object.keys(profiles).map(p=>{const s=getStatus(state,id,p);return `<div class="watch-row">${avatar(p)}<span class="watch-name">${esc(profiles[p].name)}${p===state.profile?' (вы)':''}</span><span class="state-text ${s}">${esc(labels[s])}</span></div>`}).join('')}
@@ -174,7 +183,7 @@ function acceptDrive(){
   const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({name,chooseAccount,forcePicker}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.2 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.3 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if($('#drive-error'))$('#drive-error').textContent=error.message;if(driveMode){driveNeedsAuth=true;updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
@@ -215,6 +224,8 @@ document.addEventListener('click',e=>{
   const d=b.dataset;
   if('close' in d){dismissModal();return}
   if('closeImage' in d){lightbox.close();return}
+  if('closeTrailer' in d){trailerDialog.close();return}
+  if(d.trailer){openTrailer(filmById(d.trailer),b);return}
   if('galleryPrev' in d){moveGallery(-1);return}
   if('galleryNext' in d){moveGallery(1);return}
   if('refresh' in d){refreshShared(true);return}
@@ -262,20 +273,21 @@ main.addEventListener('submit',e=>{
   if(e.target.id==='comment-form'){const input=$('#comment-text'), spoiler=$('#comment-spoiler');if(addComment(state,e.target.dataset.id,input.value,spoiler.checked)){persist();input.value='';spoiler.checked=false;renderComments(e.target.dataset.id);toast('Комментарий добавлен')}else toast('Напишите комментарий')}
   if(e.target.id==='wish-form'){if(addWish(state,$('#wish-text').value)){persist();wishFilter='pending';renderWishlist();$('#wish-text').focus();toast('Пожелание в очереди')}else toast('Введите название или ссылку')}
 });
-window.addEventListener('hashchange',()=>{render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{if(trailerDialog.open)trailerDialog.close();render();window.scrollTo(0,0)});
 window.addEventListener('storage',e=>{if(!shared&&e.key===key){const selected=state.profile;state=readState(localStorage);state.profile=selected;render();toast('Данные обновлены из другой вкладки')}});
 modal.addEventListener('click',e=>{if(e.target===modal)dismissModal()});
 let galleryFilm=null,galleryIndex=0,frameTouch=null;
 function updateGallery(){
   const stills=galleryFilm?.stills||[],im=stills[galleryIndex];if(!im)return;
-  const image=$('#large-image'),source=$('#large-source'),full=imageUrl(im.full||im.url),large=imageUrl(im.large||'');
+  const image=$('#large-image'),source=$('#large-source'),uhdSource=$('#uhd-source'),full=imageUrl(im.full||im.url),large=imageUrl(im.large||''),uhd=imageUrl(im.uhd||'');
+  if(uhd)uhdSource.srcset=uhd;else uhdSource.removeAttribute('srcset');
   image.classList.remove('image-error');if(large)source.srcset=large;else source.removeAttribute('srcset');image.src=full||'';image.alt=im.caption;
-  $('#image-caption').textContent=im.caption+' · TVmaze';$('#image-count').textContent=(galleryIndex+1)+' / '+stills.length;
+  $('#image-caption').textContent=im.caption+' · '+(im.sourceLabel||'TVmaze');$('#image-count').textContent=(galleryIndex+1)+' / '+stills.length;
   lightbox.querySelectorAll('.gallery-arrow').forEach(b=>b.hidden=stills.length<2);
 }
 function openGallery(f,i,trigger){galleryFilm=f;galleryIndex=i;lastFocus=trigger;updateGallery();lightbox.showModal();lightbox.querySelector('[data-close-image]').focus()}
 function moveGallery(delta){if(!galleryFilm||!lightbox.open)return;const n=galleryFilm.stills.length;galleryIndex=(galleryIndex+delta+n)%n;updateGallery()}
-lightbox.addEventListener('close',()=>{galleryFilm=null;frameTouch=null;$('#large-source').removeAttribute('srcset');$('#large-image').removeAttribute('src');lastFocus?.focus?.()});
+lightbox.addEventListener('close',()=>{galleryFilm=null;frameTouch=null;$('#large-source').removeAttribute('srcset');$('#uhd-source').removeAttribute('srcset');$('#large-image').removeAttribute('src');lastFocus?.focus?.()});
 lightbox.addEventListener('click',e=>{if(e.target===lightbox)lightbox.close()});
 lightbox.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();moveGallery(e.key==='ArrowLeft'?-1:1)}});
 const stage=$('.gallery-stage',lightbox);
@@ -283,13 +295,28 @@ stage.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.pointerTy
 stage.addEventListener('pointerup',e=>{if(!frameTouch||frameTouch.id!==e.pointerId)return;const dx=e.clientX-frameTouch.x,dy=e.clientY-frameTouch.y;frameTouch=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.25)moveGallery(dx<0?1:-1)});
 stage.addEventListener('pointercancel',()=>{frameTouch=null});
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.classList.add('image-error')},true);
+let trailerTrigger=null;
+function openTrailer(f,trigger){
+ if(!f||!trailers[f.id])return;
+ const id=trailers[f.id],url=trailerEmbed(id);if(!url)return;
+ lastFocus=trigger;trailerTrigger=trigger;
+ $('#trailer-title').textContent=f.title+' · Трейлер';
+ $('#trailer-original').href=trailerUrl(id);
+ const frame=document.createElement('iframe');frame.title=f.title+' — официальный трейлер';
+ frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
+ frame.allowFullscreen=true;frame.referrerPolicy='strict-origin-when-cross-origin';frame.src=url;
+ $('#trailer-player').replaceChildren(frame);
+ trailerDialog.showModal();trailerDialog.querySelector('[data-close-trailer]').focus();
+}
+trailerDialog.addEventListener('close',()=>{$('#trailer-player').replaceChildren();$('#trailer-original').removeAttribute('href');trailerTrigger?.focus?.();trailerTrigger=null});
+trailerDialog.addEventListener('click',e=>{if(e.target===trailerDialog)trailerDialog.close()});
 async function boot(){
  try{
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.2 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.3 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }
 document.addEventListener('visibilitychange',()=>{if(!driveMode)refreshShared()});
-setInterval(()=>{if(!driveMode&&!document.activeElement?.matches('input,textarea,select')&&!modal.open&&!lightbox.open)refreshShared()},20000);
+setInterval(()=>{if(!driveMode&&!document.activeElement?.matches('input,textarea,select')&&!modal.open&&!lightbox.open&&!trailerDialog.open)refreshShared()},20000);
 boot();
