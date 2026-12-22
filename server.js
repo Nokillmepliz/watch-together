@@ -1,0 +1,123 @@
+/**
+ * Optional private-circle backend. Static GitHub Pages remains a clearly labeled demo.
+ * Node 22.13+; run locally, not publicly without TLS and operational setup.
+ */
+import http from 'node:http';
+import {DatabaseSync} from 'node:sqlite';
+import {randomBytes,randomUUID,scryptSync,timingSafeEqual,createHash} from 'node:crypto';
+import {readFileSync,statSync,mkdirSync} from 'node:fs';
+import {resolve,dirname,join} from 'node:path';
+import {fileURLToPath,pathToFileURL} from 'node:url';
+import {catalog} from './catalog.js';
+const root=dirname(fileURLToPath(import.meta.url));
+const validUser=/^[a-z0-9_-]{2,32}$/;
+const statuses=new Set(['none','want','watching','watched']);
+const hash=t=>createHash('sha256').update(t).digest('hex');
+const filmIds=new Set(catalog.map(x=>x.id));
+const sessionAge=7*24*60*60*1000;
+const staticFiles=new Set(['index.html','app.js','styles.css','catalog.js','model.js','icon.svg','shared.js']);
+const MIME={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp'};
+export function openDB(path){
+ if(path!==':memory:')mkdirSync(dirname(resolve(path)),{recursive:true,mode:0o700});
+ const db=new DatabaseSync(path);db.exec(`
+ PRAGMA foreign_keys=ON;
+ PRAGMA journal_mode=WAL;
+ CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, name TEXT NOT NULL, salt TEXT NOT NULL, pass TEXT NOT NULL, admin INTEGER NOT NULL DEFAULT 0);
+ CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires INTEGER NOT NULL);
+ CREATE TABLE IF NOT EXISTS statuses (user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, film TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('want','watching','watched')), PRIMARY KEY(user,film));
+ CREATE TABLE IF NOT EXISTS comments (id TEXT PRIMARY KEY, film TEXT NOT NULL, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL, spoiler INTEGER NOT NULL DEFAULT 0);
+ CREATE TABLE IF NOT EXISTS wishes (id TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('pending','done')));
+ `);return db;
+}
+export function createUser(db,id,name,password,admin=false){
+ if(!validUser.test(id)||Object.hasOwn(Object.prototype,id)||typeof name!=='string'||!name.trim()||name.trim().length>40||typeof password!=='string'||password.length<12||password.length>256)throw Error('Use account id (a-z,0-9,_,-), display name <= 40, password >=12 characters');
+ const salt=randomBytes(16).toString('hex'),pass=scryptSync(password,salt,64).toString('hex');
+ db.prepare('INSERT INTO users (id,name,salt,pass,admin) VALUES (?,?,?,?,?)').run(id,name.trim(),salt,pass,admin?1:0);
+}
+function getUser(db,req){
+ const token=(req.headers.cookie||'').split(';').map(x=>x.trim()).find(x=>x.startsWith('wt_session='))?.slice(11);
+ if(!token||!/^[a-f0-9]{64}$/.test(token))return null;
+ return db.prepare('SELECT users.id,users.name,users.admin FROM sessions JOIN users ON sessions.user=users.id WHERE token_hash=? AND expires>?').get(hash(token),Date.now())||null;
+}
+function sharedData(db,user){
+ const people=db.prepare('SELECT id,name,admin FROM users ORDER BY id').all(), profiles=Object.fromEntries(people.map(p=>[p.id,{name:p.name,letter:Array.from(p.name)[0].toUpperCase(),admin:!!p.admin}]));
+ const status=Object.fromEntries(people.map(p=>[p.id,{}]));
+ for(const row of db.prepare('SELECT user,film,status FROM statuses').all())if(filmIds.has(row.film))status[row.user][row.film]=row.status;
+ const comments=db.prepare('SELECT * FROM comments ORDER BY time,id').all().filter(c=>filmIds.has(c.film)).map(c=>({...c,spoiler:!!c.spoiler}));
+ const wishes=db.prepare('SELECT * FROM wishes ORDER BY time DESC,id DESC').all();
+ return {mode:'shared',user:{id:user.id,name:user.name,admin:!!user.admin},profiles,state:{version:1,profile:user.id,status,comments,wishes}};
+}
+function json(res,code,body,headers={}){res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(body))}
+function readJSON(req){return new Promise((ok,fail)=>{let buf=[];let n=0;req.on('data',c=>{n+=c.length;if(n>16000){fail(Error('request too large'));req.destroy()}else buf.push(c)});req.on('end',()=>{try{ok(JSON.parse(Buffer.concat(buf).toString('utf8')))}catch{fail(Error('invalid JSON'))}});req.on('error',fail)})}
+function applyAction(db,user,body){
+ const {type,film,id}=body||{},text=typeof body?.text==='string'?body.text.trim():'',now=new Date().toISOString();
+ if(type==='status'&&filmIds.has(film)&&statuses.has(body.status)){
+   if(body.status==='none')db.prepare('DELETE FROM statuses WHERE user=? AND film=?').run(user.id,film);
+   else db.prepare('INSERT INTO statuses(user,film,status) VALUES(?,?,?) ON CONFLICT(user,film) DO UPDATE SET status=excluded.status').run(user.id,film,body.status);
+ }else if(type==='comment'&&filmIds.has(film)&&text&&text.length<=1500){
+   db.prepare('INSERT INTO comments VALUES(?,?,?,?,?,?)').run(randomUUID(),film,user.id,text,now,body.spoiler===true?1:0);
+ }else if(type==='wish'&&text&&text.length<=2000){
+   db.prepare('INSERT INTO wishes VALUES(?,?,?,?,?)').run(randomUUID(),user.id,text,now,'pending');
+ }else if(type==='delete-comment'&&typeof id==='string'){
+   return !!db.prepare('DELETE FROM comments WHERE id=? AND user=?').run(id,user.id).changes;
+ }else if(type==='delete-wish'&&typeof id==='string'){
+   return !!db.prepare('DELETE FROM wishes WHERE id=? AND user=?').run(id,user.id).changes;
+ }else if(type==='wish-state'&&user.admin&&typeof id==='string'&&['pending','done'].includes(body.state)){
+   return !!db.prepare('UPDATE wishes SET state=? WHERE id=?').run(body.state,id).changes;
+ }else return false;
+ return true;
+}
+export function createServer({db,secure=false,origin=null}){
+ const failures=new Map();
+ // Prevent unbounded memory on a long-running small-circle host.
+ function allowLogin(key){const now=Date.now();if(failures.size>1000)for(const [k,v] of failures)if(v.until<now)failures.delete(k);const v=failures.get(key);return !v||v.until<now||v.count<8}
+ function recordFailure(key){const now=Date.now();let v=failures.get(key);if(!v||v.until<now)v={count:0,until:now+10*60*1000};v.count++;failures.set(key,v)}
+ return http.createServer(async(req,res)=>{
+  try{
+   const url=new URL(req.url,'http://localhost'),path=url.pathname,method=req.method;
+   if(path.startsWith('/api/')){
+    if(method==='POST'){
+      const expected=origin||(secure?'https://':'http://')+req.headers.host;
+      if(req.headers.origin!==expected||!req.headers['content-type']?.startsWith('application/json'))return json(res,403,{error:'Запрос не разрешён'});
+    }
+    const user=getUser(db,req);
+    if(path==='/api/session'&&method==='GET')return json(res,200,user?sharedData(db,user):{mode:'shared',user:null});
+    if(path==='/api/login'&&method==='POST'){
+      const addr=req.socket.remoteAddress||'unknown';if(!allowLogin(addr))return json(res,429,{error:'Слишком много попыток. Попробуйте позже.'});
+      const {username,password}=await readJSON(req);
+      const row=typeof username==='string'&&validUser.test(username)?db.prepare('SELECT * FROM users WHERE id=?').get(username):null;
+      const valid=typeof password==='string'&&password.length<=256;const computed=scryptSync(valid?password:'invalid',row?.salt||'0'.repeat(32),64);
+      if(!row||!valid||!timingSafeEqual(computed,Buffer.from(row.pass,'hex'))){recordFailure(addr);return json(res,401,{error:'Неверные данные входа'})}
+      failures.delete(addr);const token=randomBytes(32).toString('hex');db.prepare('DELETE FROM sessions WHERE expires<=?').run(Date.now());db.prepare('INSERT INTO sessions VALUES(?,?,?)').run(hash(token),row.id,Date.now()+sessionAge);
+      return json(res,200,sharedData(db,row),{'Set-Cookie':'wt_session='+token+'; Path=/; HttpOnly; SameSite=Strict; Max-Age='+Math.floor(sessionAge/1000)+(secure?'; Secure':'')});
+    }
+    if(!user)return json(res,401,{error:'Войдите в аккаунт'});
+    if(path==='/api/logout'&&method==='POST'){
+      const token=(req.headers.cookie||'').match(/(?:^|;\s*)wt_session=([a-f0-9]{64})(?:;|$)/)?.[1];if(token)db.prepare('DELETE FROM sessions WHERE token_hash=?').run(hash(token));
+      return json(res,200,{mode:'shared',user:null},{'Set-Cookie':'wt_session=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0'+(secure?'; Secure':'')});
+    }
+    if(path==='/api/action'&&method==='POST'){
+      const body=await readJSON(req);
+      if(!applyAction(db,user,body))return json(res,403,{error:'Недопустимое действие или нет прав'});
+      return json(res,200,sharedData(db,user));
+    }
+    return json(res,404,{error:'Нет такого адреса'});
+   }
+   if(!['GET','HEAD'].includes(method)){res.writeHead(405);res.end();return}
+   const file=path==='/'?'index.html':path.slice(1);
+   if(!staticFiles.has(file)&&!/^assets\/\d+-(poster|backdrop|still-\d+)\.webp$/.test(file)){res.writeHead(404);res.end('Not found');return}
+   const full=join(root,file),data=readFileSync(full);res.writeHead(200,{'Content-Type':MIME[file.split('.').at(-1)],'Content-Length':statSync(full).size,'Cache-Control':file.startsWith('assets/')?'public, max-age=86400':'no-cache','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; img-src 'self' https: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",'Referrer-Policy':'no-referrer'});res.end(method==='HEAD'?undefined:data);
+  }catch(error){if(!res.headersSent&&!res.destroyed)json(res,400,{error:'Не удалось обработать запрос'});else res.end()}
+ });
+}
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
+ const db=openDB(process.env.WATCH_DB||join(root,'private','watch.sqlite'));
+ if(process.argv[2]==='add-user'){
+  createUser(db,process.argv[3],process.argv[4],process.env.WATCH_USER_PASSWORD,process.argv[5]==='--admin');
+  console.log('User created:',process.argv[3]);db.close();
+ }else{
+  const host=process.env.WATCH_HOST||'127.0.0.1',port=Number(process.env.PORT||8000),secure=process.env.WATCH_SECURE_COOKIE==='1',origin=process.env.WATCH_ORIGIN||null;
+  if(host!=='127.0.0.1'&&host!=='localhost'&&(!secure||!origin?.startsWith('https://')))throw Error('Remote binding requires HTTPS reverse proxy, WATCH_SECURE_COOKIE=1 and a fixed HTTPS WATCH_ORIGIN');
+  createServer({db,secure,origin}).listen(port,host,()=>console.log('Watch Together listening on '+host+':'+port));
+ }
+}

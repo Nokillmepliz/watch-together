@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14161d">
+  <meta name="description" content="Смотрим вместе — небольшая фильмотека для друзей.">
+  <title>Смотрим вместе · кино для своих</title>
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="top-inner">
+      <a class="brand" href="#catalog" aria-label="Смотрим вместе, главная"><span class="logo">▶</span><span>смотрим<span class="brand-accent">вместе.</span><small>КИНО ДЛЯ СВОИХ</small></span></a>
+      <nav aria-label="Основное меню"><button type="button" class="nav-link" data-view="catalog">Фильмотека</button><button type="button" class="nav-link" data-view="wishlist">Пожелания <span class="nav-count" id="wish-count">0</span></button></nav>
+      <div class="profile"><span class="avatar" id="profile-avatar">А</span><label class="sr" for="profile">Демо-профиль</label><select id="profile"><option value="alex">Алекс</option><option value="friend">Друг</option></select><span id="shared-name" hidden></span><button type="button" class="text-btn" id="logout" hidden>Выйти</button></div>
+    </div>
+  </header>
+  <main id="main" class="shell"></main>
+  <footer class="footer"><div><strong>Смотрим вместе.</strong> <span>Маленькая фильмотека для большого удовольствия.</span></div><div><span id="footer-version">Прототип 0.1</span> · <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener noreferrer">Данные и фото: TVmaze, CC BY-SA</a> · <button type="button" class="text-btn" id="demo-info">О деморежиме</button></div></footer>
+  <dialog id="modal" aria-labelledby="modal-title"><div class="dialog-inner"><button class="close" type="button" aria-label="Закрыть" data-close>×</button><div id="modal-body"></div></div></dialog>
+  <dialog id="lightbox" aria-label="Просмотр кадра"><button type="button" class="close" aria-label="Закрыть кадр" data-close-image>×</button><img id="large-image" alt=""><p id="image-caption"></p></dialog>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

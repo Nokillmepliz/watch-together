@@ -1,0 +1,34 @@
+export const profiles = {alex:{name:'Алекс',letter:'А'},friend:{name:'Друг',letter:'Д'}};
+export const labels = {none:'Без отметки',want:'Хочу посмотреть',watching:'Смотрю',watched:'Посмотрено'};
+export const key='watch-together-demo-v1';
+export const isStatus = value => Object.hasOwn(labels,value);
+export function createState(){
+  return {version:1,profile:'alex',status:{alex:{'62357':'want','42756':'watched','64111':'want'},friend:{'62357':'watching','42756':'want','33840':'watched'}},comments:[
+    {id:'demo-a',film:'62357',user:'friend',text:'Мне нравится, что здесь не только про судебные дела. Хочу досмотреть!',time:'2026-12-20T14:00:00Z',spoiler:false},
+    {id:'demo-b',film:'42756',user:'alex',text:'Прекрасный вариант на длинные зимние вечера.',time:'2026-12-21T17:00:00Z',spoiler:false}
+  ], wishes:[{id:'demo-w',user:'friend',text:'Хочу посмотреть «Алхимию душ». Добавьте, пожалуйста, информацию о дораме.',time:'2026-12-21T17:00:00Z',state:'pending'}]};
+}
+export function normalizeState(raw){
+  if(!raw||raw.version!==1||!Object.hasOwn(profiles,raw.profile)||!raw.status||!Array.isArray(raw.comments)||!Array.isArray(raw.wishes))return createState();
+  const status={};for(const p of Object.keys(profiles)){status[p]={};for(const [id,value] of Object.entries(raw.status[p]||{}))if(isStatus(value)&&value!=='none'&&/^\d+$/.test(id))status[p][id]=value}
+  return {version:1,profile:raw.profile,status,comments:raw.comments.filter(c=>c&&typeof c.id==='string'&&typeof c.film==='string'&&Object.hasOwn(profiles,c.user)&&typeof c.text==='string'&&typeof c.time==='string').map(c=>({...c,spoiler:!!c.spoiler})),wishes:raw.wishes.filter(w=>w&&typeof w.id==='string'&&Object.hasOwn(profiles,w.user)&&typeof w.text==='string'&&typeof w.time==='string'&&['pending','done'].includes(w.state))};
+}
+export function readState(storage){try{return normalizeState(JSON.parse(storage.getItem(key)))}catch{return createState()}}
+export function saveState(storage,state){try{storage.setItem(key,JSON.stringify(state));return true}catch{return false}}
+export function setStatus(state,film,status){if(!isStatus(status))return false;if(status==='none')delete state.status[state.profile][film];else state.status[state.profile][film]=status;return true}
+export const getStatus=(state,film,profile=state.profile)=>state.status[profile]?.[film]||'none';
+export const cleanText=(text,max=2000)=>typeof text==='string'?text.trim().slice(0,max):'';
+export function addComment(state,film,text,spoiler=false,id=crypto.randomUUID(),time=new Date().toISOString()){
+  text=cleanText(text,1500);if(!text)return false;
+  state.comments.push({id,film,user:state.profile,text,time,spoiler:!!spoiler});return true;
+}
+export function addWish(state,text,id=crypto.randomUUID(),time=new Date().toISOString()){
+  text=cleanText(text);if(!text)return false;state.wishes.unshift({id,user:state.profile,text,time,state:'pending'});return true;
+}
+export function removeOwn(state,collection,id){if(!['comments','wishes'].includes(collection))return false;let i=state[collection].findIndex(x=>x.id===id&&x.user===state.profile);if(i===-1)return false;state[collection].splice(i,1);return true}
+export function filterCatalog(catalog,state,{query='',status='all',genre='all'}={}){
+  const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
+  return catalog.filter(f=>{const hay=[f.title,f.original,f.year,f.country,f.type,...f.genres,...f.cast].join(' ').toLowerCase();const matches=words.some(w=>w.length===1)?hay.includes(words.join(' ')):words.every(w=>hay.includes(w));return matches&&(status==='all'||getStatus(state,f.id)===status)&&(genre==='all'||f.genres.includes(genre))});
+}
+export function pendingText(state){return state.wishes.filter(w=>w.state==='pending').map(w=>profiles[w.user].name+': '+w.text).join('\n\n')}
+export function safeUrl(s){try{const u=new URL(s);return u.protocol==='https:'?u.href:null}catch{return null}}
