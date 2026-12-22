@@ -12,13 +12,13 @@ with sync_playwright() as p:
     errors=[]
     page.on('pageerror',lambda error: errors.append(str(error)))
     page.goto(URL,wait_until='domcontentloaded')
-    expect(page.locator('.card')).to_have_count(6)
+    expect(page.locator('.card')).to_have_count(16)
     page.locator('#search').fill('Hospital Playlist')
     expect(page.locator('.card')).to_have_count(1)
     page.locator('#search').fill('Не существует')
     expect(page.get_by_text('Ничего не нашли')).to_be_visible()
     page.get_by_role('button',name='Сбросить фильтры').click()
-    expect(page.locator('.card')).to_have_count(6)
+    expect(page.locator('.card')).to_have_count(16)
     page.get_by_role('button',name='Подробнее').click()
     expect(page.get_by_role('heading',name='Необычный адвокат У Ён У')).to_be_visible()
     page.locator('#my-status').select_option('watched')
@@ -65,7 +65,8 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'),f'overflow at {width}'
     page.set_viewport_size({'width':1440,'height':1000})
     page.wait_for_timeout(1500)
-    images=page.locator('main img').evaluate_all('(imgs)=>imgs.map(i=>[i.complete,i.naturalWidth])'); print('Images',images); assert all(complete and width>0 for complete,width in images),images
+    page.locator('.card').last.scroll_into_view_if_needed(); page.wait_for_timeout(800); page.locator('.hero').scroll_into_view_if_needed()
+    images=page.locator('.card img').evaluate_all('(imgs)=>imgs.map(i=>[i.complete,i.naturalWidth])'); print('Images',images); assert all(complete and width>0 for complete,width in images),images
     page.screenshot(path='/tmp/watch-catalog.png',full_page=True)
     page.goto(URL+'#film/62357',wait_until='domcontentloaded')
     page.wait_for_timeout(1200)

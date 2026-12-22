@@ -14,13 +14,13 @@
     <div class="top-inner">
       <a class="brand" href="#catalog" aria-label="Смотрим вместе, главная"><span class="logo">▶</span><span>смотрим<span class="brand-accent">вместе.</span><small>КИНО ДЛЯ СВОИХ</small></span></a>
       <nav aria-label="Основное меню"><button type="button" class="nav-link" data-view="catalog">Фильмотека</button><button type="button" class="nav-link" data-view="wishlist">Пожелания <span class="nav-count" id="wish-count">0</span></button></nav>
-      <div class="profile"><span class="avatar" id="profile-avatar">А</span><label class="sr" for="profile">Демо-профиль</label><select id="profile"><option value="alex">Алекс</option><option value="friend">Друг</option></select><span id="shared-name" hidden></span><button type="button" class="text-btn" id="logout" hidden>Выйти</button></div>
+      <div class="profile"><span class="avatar" id="profile-avatar">А</span><label class="sr" for="profile">Демо-профиль</label><select id="profile"><option value="alex">Алекс</option><option value="friend">Друг</option></select><span id="shared-name" hidden></span><button type="button" class="text-btn" id="drive-button" data-drive-open>Google Drive</button><button type="button" class="text-btn" id="logout" hidden>Выйти</button></div>
     </div>
   </header>
   <main id="main" class="shell"></main>
-  <footer class="footer"><div><strong>Смотрим вместе.</strong> <span>Маленькая фильмотека для большого удовольствия.</span></div><div><span id="footer-version">Прототип 0.1</span> · <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener noreferrer">Данные и фото: TVmaze, CC BY-SA</a> · <button type="button" class="text-btn" id="demo-info">О деморежиме</button></div></footer>
+  <footer class="footer"><div><strong>Смотрим вместе.</strong> <span>Маленькая фильмотека для большого удовольствия.</span></div><div><span id="footer-version">Прототип 0.2</span> · <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener noreferrer">Данные и фото: TVmaze, CC BY-SA</a> · <button type="button" class="text-btn" id="demo-info">О деморежиме</button></div></footer>
   <dialog id="modal" aria-labelledby="modal-title"><div class="dialog-inner"><button class="close" type="button" aria-label="Закрыть" data-close>×</button><div id="modal-body"></div></div></dialog>
-  <dialog id="lightbox" aria-label="Просмотр кадра"><button type="button" class="close" aria-label="Закрыть кадр" data-close-image>×</button><img id="large-image" alt=""><p id="image-caption"></p></dialog>
+  <dialog id="lightbox" aria-label="Просмотр кадров"><button type="button" class="close" aria-label="Закрыть кадр" data-close-image>×</button><div class="gallery-stage"><picture><source id="large-source" media="(min-width:1200px)"><img id="large-image" alt="" draggable="false"></picture><button type="button" class="gallery-arrow prev" data-gallery-prev aria-label="Предыдущий кадр">‹</button><button type="button" class="gallery-arrow next" data-gallery-next aria-label="Следующий кадр">›</button></div><div class="gallery-footer"><p id="image-caption" aria-live="polite"></p><span id="image-count"></span></div></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <script type="module" src="app.js"></script>
 </body>

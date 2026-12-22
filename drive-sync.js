@@ -1,0 +1,288 @@
+// Browser-only private shared mode. Google Drive ACLs restrict the spreadsheet
+// to trusted participants; the event log is not a security boundary between editors.
+export const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
+export const DRIVE_HEADER=Object.freeze(['watch-together-v1','actor','time','event']);
+const SHEET_RANGE="'WatchTogether'!A:D";
+const REMEMBERED='watch-together-drive-v1';
+const STATUSES=new Set(['none','want','watching','watched']);
+const ID=/^[A-Za-z0-9_-]{1,128}$/;
+const ACTOR=/^g_[A-Za-z0-9_-]{1,128}$/;
+const FILM=/^\d{1,20}$/;
+const EVENT_ID=/^[A-Za-z0-9_-]{1,128}$/;
+const sheetMime='application/vnd.google-apps.spreadsheet';
+
+export class DriveSyncError extends Error{
+  constructor(code,message,cause){super(message,{cause});this.name='DriveSyncError';this.code=code}
+}
+const problem=(code,message,cause)=>new DriveSyncError(code,message,cause);
+const textField=(v,max)=>typeof v==='string'&&v.trim()&&v.trim().length<=max?v.trim():null;
+const validTime=v=>typeof v==='string'&&Number.isFinite(Date.parse(v));
+const cleanAction=(body,filmIds)=>{
+  const film=typeof body?.film==='string'&&FILM.test(body.film)&&(!filmIds||filmIds.has(body.film))?body.film:null;
+  if(body?.type==='join'){const name=textField(body.name,40);return name?{type:'join',name}:null}
+  if(body?.type==='status'&&film&&STATUSES.has(body.status))return {type:'status',film,status:body.status};
+  if(body?.type==='comment'&&film){const text=textField(body.text,1500);return text?{type:'comment',film,text,spoiler:body.spoiler===true}:null}
+  if(body?.type==='wish'){const text=textField(body.text,2000);return text?{type:'wish',text}:null}
+  if(['delete-comment','delete-wish'].includes(body?.type)&&typeof body.id==='string'&&EVENT_ID.test(body.id))return {type:body.type,id:body.id};
+  if(body?.type==='wish-state'&&typeof body.id==='string'&&EVENT_ID.test(body.id)&&['pending','done'].includes(body.state))return {type:'wish-state',id:body.id,state:body.state};
+  return null;
+};
+function parseRow(row,filmIds){
+  if(!Array.isArray(row)||row.length!==4)return null;
+  const [id,actor,time,raw]=row;
+  if(typeof id!=='string'||!EVENT_ID.test(id)||typeof actor!=='string'||!ACTOR.test(actor)||!validTime(time)||typeof raw!=='string'||raw.length>14000)return null;
+  let action;try{action=cleanAction(JSON.parse(raw),filmIds)}catch{return null}
+  return action?{id,actor,time,action}:null;
+}
+function encodeEvent(op){return [op.id,op.actor,op.time,JSON.stringify(op.action)]}
+function matchingHeader(rows){return Array.isArray(rows?.[0])&&DRIVE_HEADER.every((value,index)=>rows[0][index]===value)}
+
+/** Deterministically replay append order, deduping duplicate operation IDs.
+ * Timestamps are for display only; they never decide operation order.
+ * Invalid data is ignored; the first two distinct joined accounts are members.
+ */
+export function replayDriveRows(rows,actor,filmIds=null){
+  if(!matchingHeader(rows))throw problem('WRONG_SHEET','Это не таблица «Смотрим вместе»: проверьте вкладку WatchTogether и первую строку.');
+  const profiles={},status={},comments=[],wishes=[],seen=new Set(),applied=new Set();
+  for(const row of rows.slice(1)){
+    const op=parseRow(row,filmIds);if(!op||seen.has(op.id))continue;
+    seen.add(op.id);
+    const {id,actor:who,time,action:a}=op;
+    if(a.type==='join'){
+      if(!Object.hasOwn(profiles,who)&&Object.keys(profiles).length<2){
+        profiles[who]={name:a.name,letter:Array.from(a.name)[0].toLocaleUpperCase('ru'),admin:Object.keys(profiles).length===0};
+        status[who]={};applied.add(id);
+      }
+      continue;
+    }
+    if(!Object.hasOwn(profiles,who))continue;
+    if(a.type==='status'){
+      if(a.status==='none')delete status[who][a.film];else status[who][a.film]=a.status;
+    }else if(a.type==='comment'){
+      comments.push({id,film:a.film,user:who,text:a.text,time,spoiler:a.spoiler});
+    }else if(a.type==='wish'){
+      wishes.unshift({id,user:who,text:a.text,time,state:'pending'});
+    }else if(a.type==='delete-comment'||a.type==='delete-wish'){
+      const list=a.type==='delete-comment'?comments:wishes;const i=list.findIndex(x=>x.id===a.id&&x.user===who);
+      if(i<0)continue;list.splice(i,1);
+    }else if(a.type==='wish-state'){
+      if(!profiles[who].admin)continue;const wish=wishes.find(x=>x.id===a.id);if(!wish)continue;wish.state=a.state;
+    }
+    applied.add(id);
+  }
+  const member=Object.hasOwn(profiles,actor)?profiles[actor]:null;
+  return {data:{mode:'shared',user:member?{id:actor,name:member.name,admin:member.admin}:null,profiles,state:{version:1,profile:actor,status,comments,wishes}},seen,applied};
+}
+function allowed(action,data){
+  if(!data.user||!action||action.type==='join')return false;
+  const {state,user}=data;
+  if(action.type==='delete-comment')return state.comments.some(c=>c.id===action.id&&c.user===user.id);
+  if(action.type==='delete-wish')return state.wishes.some(w=>w.id===action.id&&w.user===user.id);
+  if(action.type==='wish-state')return user.admin&&state.wishes.some(w=>w.id===action.id);
+  return true;
+}
+export function driveConfigured(config={}){
+  return typeof config.clientId==='string'&&/^[\w.-]+\.apps\.googleusercontent\.com$/.test(config.clientId)&&typeof config.apiKey==='string'&&config.apiKey.length>12&&/^\d+$/.test(String(config.appId||''));
+}
+function readRemembered(storage){try{return JSON.parse(storage?.getItem(REMEMBERED))||{}}catch{return {}}}
+function remember(storage,value){try{storage?.setItem(REMEMBERED,JSON.stringify(value))}catch{}}
+function script(url,available){
+  if(available())return Promise.resolve();
+  return new Promise((resolve,reject)=>{
+    const el=document.createElement('script');el.src=url;el.async=true;
+    el.onload=()=>available()?resolve():reject(problem('LIBRARY','Не удалось загрузить Google API.'));
+    el.onerror=()=>reject(problem('LIBRARY','Не удалось загрузить Google API. Проверьте подключение.'));
+    document.head.append(el);
+  });
+}
+let googleReady;
+export async function prepareGoogleDrive(){
+  if(!googleReady)googleReady=Promise.all([
+    script('https://accounts.google.com/gsi/client',()=>!!globalThis.google?.accounts?.oauth2),
+    script('https://apis.google.com/js/api.js',()=>!!globalThis.gapi)
+  ]).then(()=>new Promise((resolve,reject)=>{
+    globalThis.gapi.load('picker',{callback:resolve,onerror:()=>reject(problem('LIBRARY','Google Picker недоступен.')),timeout:15000,ontimeout:()=>reject(problem('LIBRARY','Google Picker не загрузился.'))});
+  })).catch(error=>{googleReady=null;throw error});
+  return googleReady;
+}
+function acquireToken(config,hint,chooseAccount){
+  // Call synchronously from a user-driven event; preload libraries with prepare().
+  return new Promise((resolve,reject)=>{
+    const oauth=globalThis.google?.accounts?.oauth2;
+    if(!oauth){reject(problem('LIBRARY','Сначала загрузите Google API.'));return}
+    const client=oauth.initTokenClient({
+      client_id:config.clientId,scope:'openid '+DRIVE_SCOPE,include_granted_scopes:false,
+      ...(hint&&!chooseAccount?{login_hint:hint}:{}),
+      callback:r=>{
+        if(r?.error||!r?.access_token){reject(problem('AUTH_REQUIRED','Не удалось войти в Google.'));return}
+        if(!oauth.hasGrantedAllScopes(r,DRIVE_SCOPE)){reject(problem('PERMISSION','Нужно разрешить доступ к выбранной таблице.'));return}
+        resolve({token:r.access_token,expiresIn:Number(r.expires_in)||3600});
+      },
+      error_callback:()=>reject(problem('AUTH_REQUIRED','Окно входа Google закрыто или не открылось.'))
+    });
+    client.requestAccessToken({prompt:chooseAccount||!hint?'select_account':''});
+  });
+}
+function pickSheet(config,token){
+  return new Promise((resolve,reject)=>{
+    const p=globalThis.google?.picker;if(!p){reject(problem('LIBRARY','Google Picker не загружен.'));return}
+    const view=new p.DocsView(p.ViewId.SPREADSHEETS);view.setMimeTypes(sheetMime);
+    const picker=new p.PickerBuilder().addView(view)
+      .setDeveloperKey(config.apiKey).setAppId(String(config.appId)).setOAuthToken(token)
+      .setCallback(data=>{
+        if(data.action===p.Action.PICKED){
+          const id=data.docs?.[0]?.id;if(typeof id==='string'&&ID.test(id)){resolve(id);return}
+          reject(problem('WRONG_SHEET','Не удалось определить выбранную таблицу.'));
+        }else if(data.action===p.Action.CANCEL)reject(problem('CANCELED','Выбор таблицы отменён.'));
+      }).build();
+    picker.setVisible(true);
+  });
+}
+function apiError(status){
+  if(status===401)return problem('AUTH_REQUIRED','Срок входа в Google истёк. Подключитесь снова.');
+  if(status===403)return problem('PERMISSION','Нет разрешения на таблицу или сохранение изменений.');
+  if(status===404)return problem('NOT_FOUND','Таблица не найдена или больше недоступна.');
+  if(status===429)return problem('RATE_LIMIT','Слишком много запросов к Google. Попробуйте чуть позже.');
+  if(status>=500)return problem('TEMPORARY','Google временно недоступен. Попробуйте чуть позже.');
+  return problem('API','Google не принял запрос ('+status+').');
+}
+const uncertain=error=>['NETWORK','TEMPORARY','RESPONSE'].includes(error?.code);
+
+export class DriveSyncClient{
+  constructor(config={},dependencies={}){
+    this.config=config;this.filmIds=config.filmIds?new Set(config.filmIds):null;
+    this.fetch=dependencies.fetch||globalThis.fetch?.bind(globalThis);
+    this.storage=dependencies.storage===undefined?globalThis.localStorage:dependencies.storage;
+    this.now=dependencies.now||Date.now;
+    this.uuid=dependencies.uuid||(()=>globalThis.crypto.randomUUID());
+    this.getToken=dependencies.getToken||acquireToken;this.chooseSheet=dependencies.chooseSheet||pickSheet;
+    this.connection=null;this.pending=null;this.busy=false;this.connecting=false;this.generation=0;this.last=null;
+  }
+  prepare(){return prepareGoogleDrive()}
+  get configured(){return driveConfigured(this.config)}
+  get connected(){return !!this.connection&&this.connection.expiresAt>this.now()+1000&&!!this.connection.fileId}
+  requireConnection(){
+    if(!this.connection||this.connection.expiresAt<=this.now()+1000)throw problem('AUTH_REQUIRED','Нужно снова войти в Google.');
+    if(!this.connection.fileId)throw problem('NOT_FOUND','Выберите общую таблицу.');
+    return this.connection;
+  }
+  async api(url,token,options={}){
+    let r;try{r=await this.fetch(url,{...options,cache:'no-store',headers:{Accept:'application/json',...(options.body?{'Content-Type':'application/json'}:{}),Authorization:'Bearer '+token},credentials:'omit',referrerPolicy:'no-referrer'})}
+    catch(cause){throw problem('NETWORK','Нет связи с Google. Проверьте подключение.',cause)}
+    if(!r.ok)throw apiError(r.status);
+    try{return await r.json()}catch(cause){throw problem('RESPONSE','Некорректный ответ Google.',cause)}
+  }
+  url(fileId){return 'https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(fileId)+'/values/'+encodeURIComponent(SHEET_RANGE)}
+  async read(c=this.requireConnection()){
+    return (await this.api(this.url(c.fileId)+'?valueRenderOption=UNFORMATTED_VALUE',c.token)).values||[];
+  }
+  async append(op,c=this.requireConnection()){
+    return this.api(this.url(c.fileId)+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',c.token,{method:'POST',body:JSON.stringify({majorDimension:'ROWS',values:[encodeEvent(op)]})});
+  }
+  replay(rows,c=this.requireConnection()){return replayDriveRows(rows,c.actor,this.filmIds)}
+  /**
+   * Connect/reauthorize from a click handler. No OAuth tokens are persisted.
+   * If no remembered file exists, Google Picker must be used for per-file access.
+   */
+  async connect({name='',forcePicker=false,chooseAccount=false}={}){
+    if(!this.configured)throw problem('NOT_CONFIGURED','Общий режим Google пока не настроен.');
+    if(this.connecting||this.busy)throw problem('BUSY','Подождите завершения текущего действия.');
+    this.connecting=true;const generation=++this.generation;this.connection=null;this.last=null;
+    try{
+      const remembered=readRemembered(this.storage);
+      // First await invokes getToken immediately from the click handler.
+      const granted=await this.getToken(this.config,remembered.lastSub,chooseAccount);
+      const identity=await this.api('https://openidconnect.googleapis.com/v1/userinfo',granted.token);
+      if(typeof identity.sub!=='string'||!ID.test(identity.sub))throw problem('IDENTITY','Не удалось подтвердить Google-аккаунт.');
+      const actor='g_'+identity.sub;
+      const expiresAt=this.now()+Math.max(1,granted.expiresIn)*1000;
+      const c={token:granted.token,expiresAt,actor,fileId:null};
+      let fileId=!forcePicker&&remembered.files?.[actor];
+      if(typeof fileId!=='string'||!ID.test(fileId))fileId=null;
+      let rows;
+      if(fileId){
+        c.fileId=fileId;
+        try{rows=await this.read(c)}catch(e){if(!['PERMISSION','NOT_FOUND'].includes(e.code))throw e;fileId=null}
+      }
+      if(!fileId){fileId=await this.chooseSheet(this.config,c.token);if(typeof fileId!=='string'||!ID.test(fileId))throw problem('WRONG_SHEET','Не удалось определить выбранную таблицу.');c.fileId=fileId;rows=await this.read(c)}
+      let state=this.replay(rows,c);
+      if(!state.data.user){
+        if(Object.keys(state.data.profiles).length>=2)throw problem('FULL','К этой фильмотеке уже подключены два участника.');
+        const displayName=textField(name,40);
+        if(!displayName)throw problem('NAME_REQUIRED','Введите имя для общей фильмотеки.');
+        if(generation!==this.generation)throw problem('CANCELED','Подключение отменено.');
+        const op={id:this.uuid(),actor,time:new Date(this.now()).toISOString(),action:{type:'join',name:displayName}};
+        // A lost response must not prevent a successfully appended join from being detected.
+        try{await this.append(op,c)}catch(e){if(!uncertain(e))throw e}
+        rows=await this.read(c);state=this.replay(rows,c);
+        if(!state.data.user)throw problem('JOIN_FAILED','Не удалось добавить участника. Попробуйте подключиться ещё раз.');
+      }
+      if(generation!==this.generation)throw problem('CANCELED','Подключение отменено.');
+      if(this.pending&&this.pending.key!==actor+'|'+fileId)this.pending=null;
+      this.connection=c;this.last=state;
+      remember(this.storage,{lastSub:identity.sub,files:{...(remembered.files||{}),[actor]:fileId}});
+      return state.data;
+    }finally{this.connecting=false}
+  }
+  async fetchSession(){
+    const c=this.requireConnection(),generation=this.generation;
+    const state=this.replay(await this.read(c),c);
+    if(c!==this.connection||generation!==this.generation)throw problem('CANCELED','Подключение изменилось.');
+    if(!state.data.user)throw problem('PERMISSION','Этот аккаунт больше не входит в общую фильмотеку.');
+    this.last=state;return state.data;
+  }
+  async action(body){
+    if(this.busy||this.connecting)throw problem('BUSY','Дождитесь сохранения предыдущего действия.');
+    this.busy=true;
+    try{
+      const c=this.requireConnection(),generation=this.generation,key=c.actor+'|'+c.fileId;
+      const action=cleanAction(body,this.filmIds);
+      const before=this.replay(await this.read(c),c);
+      if(c!==this.connection||generation!==this.generation)throw problem('CANCELED','Подключение изменилось.');
+      const signature=JSON.stringify(action);
+      if(this.pending?.key===key&&before.seen.has(this.pending.op.id)){
+        const prior=this.pending;this.pending=null;
+        if(prior.signature===signature){if(!before.applied.has(prior.op.id))throw problem('INVALID_ACTION','Предыдущее изменение не применено.');this.last=before;return before.data}
+      }
+      if(!allowed(action,before.data))throw problem('INVALID_ACTION','Недопустимое действие или нет прав.');
+      if(this.pending&&this.pending.key===key&&this.pending.signature!==signature)throw problem('PENDING','Предыдущее сохранение не подтверждено. Повторите прежнее действие.');
+      const op=this.pending?.key===key&&this.pending.signature===signature?this.pending.op:{id:this.uuid(),actor:c.actor,time:new Date(this.now()).toISOString(),action};
+      this.pending={key,signature,op};
+      let appendFailure;
+      try{await this.append(op,c)}catch(e){appendFailure=e;if(!uncertain(e)){this.pending=null;throw e}}
+      let result;
+      try{result=this.replay(await this.read(c),c)}catch(e){throw e}
+      if(c!==this.connection||generation!==this.generation)throw problem('CANCELED','Подключение изменилось.');
+      if(!result.seen.has(op.id))throw problem('PENDING','Сохранение не подтверждено. Повторите то же действие: дубликат не появится.',appendFailure);
+      this.pending=null;
+      if(!result.applied.has(op.id))throw problem('INVALID_ACTION','Изменение не применено: запись могла быть изменена другим участником.');
+      this.last=result;return result.data;
+    }finally{this.busy=false}
+  }
+  request(path,data){if(path==='action')return this.action(data);if(path==='logout')return Promise.resolve(this.disconnect());return Promise.reject(problem('INVALID_ACTION','Используйте вход через Google.'))}
+  disconnect(){this.generation++;this.connection=null;this.last=null;this.pending=null;return {mode:'shared',user:null}}
+}
+export const drivePollDelay=(view,hidden=false)=>hidden?null:view==='detail'?5000:30000;
+/** Polling has no overlapping requests, no traffic from hidden pages, and
+ * schedules a refresh immediately on return to a visible page. */
+export function createDrivePoller({refresh,getView,documentRef=globalThis.document,timers=globalThis,onError=()=>{}}){
+  let timer=null,active=false,running=false,immediate=false;
+  const hidden=()=>documentRef?.hidden===true;
+  const clear=()=>{if(timer!==null)timers.clearTimeout(timer);timer=null};
+  function schedule(now=false){
+    clear();if(!active||hidden())return;
+    if(running){immediate=immediate||now;return}
+    timer=timers.setTimeout(run,now?0:drivePollDelay(getView(),hidden()));
+  }
+  async function run(){
+    timer=null;if(!active||hidden()||running)return;running=true;
+    try{await refresh()}catch(e){try{onError(e)}catch{}}
+    finally{running=false;const now=immediate;immediate=false;schedule(now)}
+  }
+  const visibility=()=>{clear();if(!hidden())schedule(true)};
+  return {
+    start(){if(active)return;active=true;documentRef?.addEventListener('visibilitychange',visibility);schedule()},
+    stop(){active=false;immediate=false;clear();documentRef?.removeEventListener('visibilitychange',visibility)},
+    reschedule({refreshNow=false}={}){schedule(refreshNow)}
+  };
+}

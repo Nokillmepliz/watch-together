@@ -1,0 +1,91 @@
+from playwright.sync_api import sync_playwright,expect
+from pathlib import Path
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+import os,threading,functools
+ROOT=Path(__file__).resolve().parents[1]
+server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
+threading.Thread(target=server.serve_forever,daemon=True).start()
+URL=os.environ.get('WATCH_URL',f'http://127.0.0.1:{server.server_port}/')
+with sync_playwright() as p:
+ b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
+ page=b.new_page(viewport={'width':3840,'height':2060})
+ errs=[];page.on('pageerror',lambda e:errs.append(str(e)))
+ page.goto(URL)
+ expect(page.locator('.card')).to_have_count(16)
+ expect(page.locator('[data-carousel-slide]')).to_have_count(5)
+ expect(page.locator('.hero-slide.is-current h1')).to_have_text('Необычный адвокат У Ён У')
+ # The first full row and featured carousel fit within 4K viewport.
+ for width,height in [(3840,2060),(2560,1350),(1920,1000),(1600,900),(1280,800),(768,1024),(390,844),(360,800)]:
+  page.set_viewport_size({'width':width,'height':height})
+  info=page.evaluate("""()=>{let grid=document.querySelector('.grid'), cards=[...grid.children],top=cards[0].getBoundingClientRect().top,row=cards.filter(x=>Math.abs(x.getBoundingClientRect().top-top)<1);return {width:innerWidth,overflow:document.documentElement.scrollWidth>innerWidth,count:row.length,bottom:Math.max(...row.map(x=>x.getBoundingClientRect().bottom)),height:innerHeight,gridWidth:grid.getBoundingClientRect().width,heroHeight:document.querySelector('.carousel').getBoundingClientRect().height}}""")
+  print('Layout',info,flush=True)
+  assert not info['overflow'], info
+  if width>=1920:
+   assert info['bottom']<=height+1,info
+   assert info['gridWidth']>=width*.93,info
+  if width==3840:page.screenshot(path='/tmp/wt-layout-4k.png')
+  if width==390:page.screenshot(path='/tmp/wt-layout-phone.png')
+ page.set_viewport_size({'width':1440,'height':1000})
+ page.mouse.move(1,1)
+ page.wait_for_timeout(10500)
+ expect(page.locator('.hero-slide.is-current h1')).to_have_text('Движение')
+ page.get_by_role('button',name='Следующая карточка').click()
+ expect(page.get_by_role('button',name='Запустить карусель')).to_be_visible()
+ selected=page.locator('.hero-slide.is-current h1').inner_text()
+ page.wait_for_timeout(10300)
+ expect(page.locator('.hero-slide.is-current h1')).to_have_text(selected)
+ page.locator('#profile').select_option('friend')
+ expect(page.locator('.hero-slide.is-current h1')).to_have_text('Аварийная посадка любви')
+ page.locator('#profile').select_option('alex')
+ page.get_by_role('button',name='Подробнее').click()
+ expect(page.locator('.shot')).to_have_count(5)
+ page.get_by_role('button',name='Кадр из серии 1').click()
+ expect(page.locator('#lightbox')).to_be_visible()
+ expect(page.locator('#image-count')).to_have_text('1 / 5')
+ page.get_by_role('button',name='Следующий кадр').click()
+ expect(page.locator('#image-count')).to_have_text('2 / 5')
+ page.keyboard.press('ArrowLeft')
+ expect(page.locator('#image-count')).to_have_text('1 / 5')
+ page.keyboard.press('ArrowLeft')
+ expect(page.locator('#image-count')).to_have_text('5 / 5')
+ page.keyboard.press('Escape')
+ expect(page.locator('#lightbox')).not_to_be_visible()
+ page.set_viewport_size({'width':390,'height':844})
+ page.locator('.shot').first.click()
+ assert page.locator('#lightbox').evaluate('(el)=>el.getBoundingClientRect().width')>=388
+ page.screenshot(path='/tmp/wt-gallery-mobile.png')
+ page.keyboard.press('Escape')
+ page.set_viewport_size({'width':3840,'height':2060})
+ page.locator('.shot').first.click()
+ assert page.locator('#lightbox').evaluate('(el)=>el.getBoundingClientRect().width')>=3600
+ page.screenshot(path='/tmp/wt-gallery-4k.png')
+ page.keyboard.press('Escape')
+ page.get_by_role('button',name='Google Drive').click()
+ expect(page.get_by_text('Общий режим для двух человек подготовлен',exact=False)).to_be_visible()
+ page.get_by_role('button',name='Понятно').click()
+ page.goto(URL+'#film/75084')
+ expect(page.get_by_role('heading',name='Где смотреть')).to_be_visible()
+ expect(page.get_by_text('Русская озвучка SoftBox и субтитры указаны')).to_be_visible()
+ # Distinguish mobile viewer from desktop without fetching a desktop variant on phone.
+ page.goto(URL+'#film/42756')
+ page.set_viewport_size({'width':390,'height':844})
+ page.locator('.shot').first.click()
+ expect(page.locator('#image-count')).to_have_text('1 / 5')
+ page.wait_for_function("document.querySelector('#large-image').complete && document.querySelector('#large-image').currentSrc.includes('-full.webp')")
+ stage=page.locator('.gallery-stage')
+ stage.dispatch_event('pointerdown',{'pointerType':'touch','pointerId':1,'clientX':330,'clientY':300})
+ stage.dispatch_event('pointerup',{'pointerType':'touch','pointerId':1,'clientX':90,'clientY':301})
+ expect(page.locator('#image-count')).to_have_text('2 / 5')
+ page.keyboard.press('Escape')
+ page.set_viewport_size({'width':3840,'height':2060})
+ page.locator('.shot').first.click()
+ page.wait_for_function("document.querySelector('#large-image').complete && document.querySelector('#large-image').currentSrc.includes('-large.webp')")
+ page.keyboard.press('Escape')
+ page.goto(URL+'#catalog')
+ page.locator('[data-carousel]').dispatch_event('pointerdown',{'pointerType':'touch','pointerId':2,'clientX':320,'clientY':280})
+ selected=page.locator('.hero-slide.is-current h1').inner_text()
+ page.locator('[data-carousel]').dispatch_event('pointerup',{'pointerType':'touch','pointerId':2,'clientX':70,'clientY':280})
+ assert page.locator('.hero-slide.is-current h1').inner_text()!=selected
+ assert not errs,errs
+ print('Carousel, responsive layout, gallery, legal links and Google setup state passed.')
+ b.close()

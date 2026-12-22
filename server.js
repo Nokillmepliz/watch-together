@@ -15,7 +15,7 @@ const statuses=new Set(['none','want','watching','watched']);
 const hash=t=>createHash('sha256').update(t).digest('hex');
 const filmIds=new Set(catalog.map(x=>x.id));
 const sessionAge=7*24*60*60*1000;
-const staticFiles=new Set(['index.html','app.js','styles.css','catalog.js','model.js','icon.svg','shared.js']);
+const staticFiles=new Set(['index.html','app.js','styles.css','catalog.js','model.js','icon.svg','shared.js','drive-sync.js']);
 const MIME={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp'};
 export function openDB(path){
  if(path!==':memory:')mkdirSync(dirname(resolve(path)),{recursive:true,mode:0o700});
@@ -105,7 +105,7 @@ export function createServer({db,secure=false,origin=null}){
    }
    if(!['GET','HEAD'].includes(method)){res.writeHead(405);res.end();return}
    const file=path==='/'?'index.html':path.slice(1);
-   if(!staticFiles.has(file)&&!/^assets\/\d+-(poster|backdrop|still-\d+)\.webp$/.test(file)){res.writeHead(404);res.end('Not found');return}
+   if(!staticFiles.has(file)&&!/^assets\/\d+-(poster|backdrop|still-\d+(?:-full|-large)?)\.webp$/.test(file)){res.writeHead(404);res.end('Not found');return}
    const full=join(root,file),data=readFileSync(full);res.writeHead(200,{'Content-Type':MIME[file.split('.').at(-1)],'Content-Length':statSync(full).size,'Cache-Control':file.startsWith('assets/')?'public, max-age=86400':'no-cache','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; img-src 'self' https: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",'Referrer-Policy':'no-referrer'});res.end(method==='HEAD'?undefined:data);
   }catch(error){if(!res.headersSent&&!res.destroyed)json(res,400,{error:'Не удалось обработать запрос'});else res.end()}
  });

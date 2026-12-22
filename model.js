@@ -32,3 +32,10 @@ export function filterCatalog(catalog,state,{query='',status='all',genre='all'}=
 }
 export function pendingText(state){return state.wishes.filter(w=>w.state==='pending').map(w=>profiles[w.user].name+': '+w.text).join('\n\n')}
 export function safeUrl(s){try{const u=new URL(s);return u.protocol==='https:'?u.href:null}catch{return null}}
+
+// The watchlist takes priority; watched titles never fill spare slots.
+export function featuredCatalog(catalog,state,limit=5){
+  const want=catalog.filter(f=>getStatus(state,f.id)==='want');
+  const other=catalog.filter(f=>!['want','watched'].includes(getStatus(state,f.id)));
+  return [...want,...other].slice(0,Math.max(0,limit));
+}

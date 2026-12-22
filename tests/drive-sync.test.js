@@ -1,0 +1,108 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {DriveSyncClient,DRIVE_HEADER,replayDriveRows,driveConfigured,drivePollDelay,createDrivePoller} from '../drive-sync.js';
+
+const config={clientId:'testing.apps.googleusercontent.com',appId:'1234',apiKey:'testing-public-key',filmIds:['1','2']};
+const time='2026-12-22T12:00:00.000Z';
+const actor1='g_101',actor2='g_102';
+const row=(id,actor,action)=>[id,actor,time,JSON.stringify(action)];
+const seed=()=>[[...DRIVE_HEADER],row('j1',actor1,{type:'join',name:'Саня'}),row('j2',actor2,{type:'join',name:'Друг'})];
+
+test('append order and unique operation IDs preserve parallel comments and separate statuses',()=>{
+  const rows=seed();
+  rows.push(row('c1',actor1,{type:'comment',film:'1',text:'Первый',spoiler:false}),row('c2',actor2,{type:'comment',film:'1',text:'Второй',spoiler:true}),
+    row('c1',actor1,{type:'comment',film:'1',text:'Первый',spoiler:false}),row('s1',actor1,{type:'status',film:'1',status:'watched'}),
+    row('s2',actor2,{type:'status',film:'1',status:'want'}));
+  const {data}=replayDriveRows(rows,actor1,new Set(['1']));
+  assert.deepEqual(data.state.comments.map(x=>x.text),['Первый','Второй']);
+  assert.equal(data.state.status[actor1]['1'],'watched');assert.equal(data.state.status[actor2]['1'],'want');
+  assert.equal(data.user.admin,true);assert.equal(data.profiles[actor2].admin,false);
+});
+test('replay rejects third account, author impersonation through body, invalid actions, friend admin actions',()=>{
+  const rows=seed();
+  rows.push(row('j3','g_103',{type:'join',name:'Третий'}),row('c1',actor1,{type:'comment',film:'1',text:'Комментарий',user:actor2}),
+    row('d1',actor2,{type:'delete-comment',id:'c1'}),row('c3','g_103',{type:'comment',film:'1',text:'Чужой'}),
+    row('w1',actor2,{type:'wish',text:'Дорама'}),row('s1',actor2,{type:'wish-state',id:'w1',state:'done'}),
+    row('s2',actor1,{type:'status',film:'999',status:'watched'}),row('s3',actor1,{type:'status',film:'1',status:'bad'}));
+  const {data}=replayDriveRows(rows,actor2,new Set(['1']));
+  assert.equal(Object.keys(data.profiles).length,2);assert.equal(data.state.comments.length,1);assert.equal(data.state.comments[0].user,actor1);
+  assert.equal(data.state.wishes[0].state,'pending');assert.deepEqual(data.state.status[actor1],{});
+});
+test('only own deletion, admin wishlist transition and unmark are applied',()=>{
+  const rows=seed();
+  rows.push(row('c1',actor1,{type:'comment',film:'1',text:'Удалить'}),row('w1',actor2,{type:'wish',text:'Новый фильм'}),
+    row('s1',actor1,{type:'status',film:'1',status:'want'}),row('s2',actor1,{type:'status',film:'1',status:'none'}),
+    row('d1',actor1,{type:'delete-comment',id:'c1'}),row('w2',actor1,{type:'wish-state',id:'w1',state:'done'}));
+  const {data}=replayDriveRows(rows,actor1);
+  assert.equal(data.state.comments.length,0);assert.equal(data.state.wishes[0].state,'done');assert.deepEqual(data.state.status[actor1],{});
+});
+test('unknown or blank spreadsheet is refused',()=>{
+  assert.throws(()=>replayDriveRows([],actor1),{code:'WRONG_SHEET'});
+  assert.throws(()=>replayDriveRows([['id','actor','time','event']],actor1),{code:'WRONG_SHEET'});
+});
+function fakeGoogle(initialRows=[[...DRIVE_HEADER]]){
+  const rows=structuredClone(initialRows),calls=[];
+  let breakAppend=false,breakRead=false;
+  async function fetch(url,options){
+    calls.push({url,options});
+    const token=options.headers.Authorization;
+    if(url.includes('userinfo'))return {ok:true,json:async()=>({sub:token.split('-').at(-1)})};
+    if(url.includes(':append')){
+      const op=JSON.parse(options.body).values[0];rows.push(op);
+      if(breakAppend){breakAppend=false;breakRead=true;throw Error('lost response')}
+      return {ok:true,json:async()=>({updates:{updatedRows:1}})};
+    }
+    if(breakRead){breakRead=false;throw Error('lost read')}
+    return {ok:true,json:async()=>({values:structuredClone(rows)})};
+  }
+  return {rows,calls,fetch,loseNextResponse(){breakAppend=true}};
+}
+function memoryStorage(){const values=new Map();return {values,getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)}}
+function client(api,sub,storage=memoryStorage(),now=()=>Date.parse(time)){
+  let seq=0,picks=0;
+  const c=new DriveSyncClient(config,{fetch:api.fetch,storage,now,uuid:()=>sub+'-'+(++seq),getToken:async()=>({token:'token-'+sub,expiresIn:3600}),chooseSheet:async()=>{picks++;return 'shared-sheet'}});
+  return {c,storage,picks:()=>picks};
+}
+test('two independently authenticated clients connect, append simultaneously and see shared state; raw input is safe',async()=>{
+  const api=fakeGoogle(),a=client(api,'101'),b=client(api,'102');
+  assert.equal((await a.c.connect({name:'Саня'})).user.admin,true);
+  assert.equal((await b.c.connect({name:'Друг'})).user.admin,false);
+  await Promise.all([a.c.action({type:'comment',film:'1',text:'=FORMULA'}),b.c.action({type:'comment',film:'1',text:'Другой'})]);
+  await Promise.all([a.c.action({type:'status',film:'1',status:'watched'}),b.c.action({type:'status',film:'1',status:'want'})]);
+  const x=await a.c.fetchSession(), y=await b.c.fetchSession();
+  assert.equal(x.state.comments.length,2);assert.deepEqual(x.state.comments,y.state.comments);
+  assert.equal(x.state.status[actor1]['1'],'watched');assert.equal(y.state.status[actor2]['1'],'want');
+  assert.ok(api.calls.filter(c=>c.options.method==='POST').every(c=>c.url.includes('valueInputOption=RAW')&&c.url.includes('insertDataOption=INSERT_ROWS')));
+  assert.ok(!JSON.stringify([...a.storage.values]).includes('token-101'));
+  a.c.disconnect();await a.c.connect({name:'Саня'});assert.equal(a.picks(),1);
+  const third=client(api,'103');
+  await assert.rejects(third.c.connect({name:'Третий'}),{code:'FULL'});
+});
+test('lost append and confirmation response: retry same operation returns the existing event; no duplicate row',async()=>{
+  const api=fakeGoogle(seed()),a=client(api,'101');await a.c.connect();
+  api.loseNextResponse();const action={type:'comment',film:'1',text:'один раз'};
+  await assert.rejects(a.c.action(action),{code:'NETWORK'});
+  assert.equal((await a.c.action(action)).state.comments.length,1);
+  assert.equal(api.rows.filter(r=>r[3]?.includes('один раз')).length,1);
+});
+test('auth expiry requires reconnect, new actions are not sent, file remembered',async()=>{
+  const api=fakeGoogle(seed());let now=Date.parse(time);const a=client(api,'101',memoryStorage(),()=>now);
+  await a.c.connect();now+=3601*1000;
+  await assert.rejects(a.c.action({type:'status',film:'1',status:'want'}),{code:'AUTH_REQUIRED'});
+  assert.equal(api.rows.length,3);await a.c.connect();assert.equal(a.picks(),1);
+});
+test('config is explicit and delay is adaptive',()=>{
+  assert.equal(driveConfigured({}),false);assert.equal(driveConfigured(config),true);
+  assert.equal(drivePollDelay('detail'),5000);assert.equal(drivePollDelay('catalog'),30000);assert.equal(drivePollDelay('detail',true),null);
+});
+test('polling stops hidden, refreshes immediately on return, reschedules and never overlaps',async()=>{
+  let counter=0,view='catalog',id=0,listener;
+  const tasks=new Map(), fakeTimers={setTimeout(fn,delay){tasks.set(++id,{fn,delay});return id},clearTimeout(i){tasks.delete(i)}};
+  const doc={hidden:false,addEventListener(_,fn){listener=fn},removeEventListener(){listener=null}};
+  const poll=createDrivePoller({refresh:async()=>{counter++},getView:()=>view,documentRef:doc,timers:fakeTimers});
+  poll.start();assert.equal([...tasks.values()][0].delay,30000);
+  view='detail';poll.reschedule();assert.equal([...tasks.values()][0].delay,5000);
+  doc.hidden=true;listener();assert.equal(tasks.size,0);
+  doc.hidden=false;listener();const [key,x]=[...tasks.entries()][0];assert.equal(x.delay,0);tasks.delete(key);await x.fn();
+  assert.equal(counter,1);assert.equal([...tasks.values()][0].delay,5000);poll.stop();assert.equal(tasks.size,0);assert.equal(listener,null);
+});

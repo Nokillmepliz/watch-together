@@ -36,6 +36,16 @@ export const catalog = [
         "url": "./assets/62357-still-3.webp",
         "full": "./assets/62357-still-3.webp",
         "caption": "Кадр из серии 3"
+      },
+      {
+        "url": "./assets/62357-still-4.webp",
+        "full": "./assets/62357-still-4.webp",
+        "caption": "Кадр из серии 4"
+      },
+      {
+        "url": "./assets/62357-still-5.webp",
+        "full": "./assets/62357-still-5.webp",
+        "caption": "Кадр из серии 5"
       }
     ],
     "source": "https://www.tvmaze.com/shows/62357/extraordinary-attorney-woo",
@@ -47,7 +57,9 @@ export const catalog = [
       "stills": [
         "https://static.tvmaze.com/uploads/images/original_untouched/418/1047415.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/418/1047417.jpg",
-        "https://static.tvmaze.com/uploads/images/original_untouched/418/1047418.jpg"
+        "https://static.tvmaze.com/uploads/images/original_untouched/418/1047418.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/418/1047419.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/418/1047421.jpg"
       ]
     }
   },
@@ -76,18 +88,33 @@ export const catalog = [
     "stills": [
       {
         "url": "./assets/42756-still-1.webp",
-        "full": "./assets/42756-still-1.webp",
-        "caption": "Кадр из серии 1"
+        "full": "./assets/42756-still-1-full.webp",
+        "caption": "Кадр из серии 1",
+        "large": "./assets/42756-still-1-large.webp"
       },
       {
         "url": "./assets/42756-still-2.webp",
-        "full": "./assets/42756-still-2.webp",
-        "caption": "Кадр из серии 2"
+        "full": "./assets/42756-still-2-full.webp",
+        "caption": "Кадр из серии 2",
+        "large": "./assets/42756-still-2-large.webp"
       },
       {
         "url": "./assets/42756-still-3.webp",
-        "full": "./assets/42756-still-3.webp",
-        "caption": "Кадр из серии 3"
+        "full": "./assets/42756-still-3-full.webp",
+        "caption": "Кадр из серии 3",
+        "large": "./assets/42756-still-3-large.webp"
+      },
+      {
+        "url": "./assets/42756-still-4.webp",
+        "full": "./assets/42756-still-4-full.webp",
+        "caption": "Кадр из серии 4",
+        "large": "./assets/42756-still-4-large.webp"
+      },
+      {
+        "url": "./assets/42756-still-5.webp",
+        "full": "./assets/42756-still-5-full.webp",
+        "caption": "Кадр из серии 5",
+        "large": "./assets/42756-still-5-large.webp"
       }
     ],
     "source": "https://www.tvmaze.com/shows/42756/crash-landing-on-you",
@@ -99,7 +126,9 @@ export const catalog = [
       "stills": [
         "https://static.tvmaze.com/uploads/images/original_untouched/243/607513.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/243/607515.jpg",
-        "https://static.tvmaze.com/uploads/images/original_untouched/243/607516.jpg"
+        "https://static.tvmaze.com/uploads/images/original_untouched/243/607516.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/243/607517.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/243/607519.jpg"
       ]
     }
   },
@@ -128,18 +157,33 @@ export const catalog = [
     "stills": [
       {
         "url": "./assets/75084-still-1.webp",
-        "full": "./assets/75084-still-1.webp",
-        "caption": "Кадр из серии 1"
+        "full": "./assets/75084-still-1-full.webp",
+        "caption": "Кадр из серии 1",
+        "large": "./assets/75084-still-1-large.webp"
       },
       {
         "url": "./assets/75084-still-2.webp",
-        "full": "./assets/75084-still-2.webp",
-        "caption": "Кадр из серии 2"
+        "full": "./assets/75084-still-2-full.webp",
+        "caption": "Кадр из серии 2",
+        "large": "./assets/75084-still-2-large.webp"
       },
       {
         "url": "./assets/75084-still-3.webp",
-        "full": "./assets/75084-still-3.webp",
-        "caption": "Кадр из серии 3"
+        "full": "./assets/75084-still-3-full.webp",
+        "caption": "Кадр из серии 3",
+        "large": "./assets/75084-still-3-large.webp"
+      },
+      {
+        "url": "./assets/75084-still-4.webp",
+        "full": "./assets/75084-still-4-full.webp",
+        "caption": "Кадр из серии 4",
+        "large": "./assets/75084-still-4-large.webp"
+      },
+      {
+        "url": "./assets/75084-still-5.webp",
+        "full": "./assets/75084-still-5-full.webp",
+        "caption": "Кадр из серии 5",
+        "large": "./assets/75084-still-5-large.webp"
       }
     ],
     "source": "https://www.tvmaze.com/shows/75084/lovely-runner",
@@ -151,7 +195,9 @@ export const catalog = [
       "stills": [
         "https://static.tvmaze.com/uploads/images/original_untouched/550/1375089.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/550/1375090.jpg",
-        "https://static.tvmaze.com/uploads/images/original_untouched/550/1375091.jpg"
+        "https://static.tvmaze.com/uploads/images/original_untouched/550/1375091.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/550/1375399.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/550/1375400.jpg"
       ]
     }
   },
@@ -180,18 +226,33 @@ export const catalog = [
     "stills": [
       {
         "url": "./assets/64111-still-1.webp",
-        "full": "./assets/64111-still-1.webp",
-        "caption": "Кадр из серии 1"
+        "full": "./assets/64111-still-1-full.webp",
+        "caption": "Кадр из серии 1",
+        "large": "./assets/64111-still-1-large.webp"
       },
       {
         "url": "./assets/64111-still-2.webp",
-        "full": "./assets/64111-still-2.webp",
-        "caption": "Кадр из серии 2"
+        "full": "./assets/64111-still-2-full.webp",
+        "caption": "Кадр из серии 2",
+        "large": "./assets/64111-still-2-large.webp"
       },
       {
         "url": "./assets/64111-still-3.webp",
-        "full": "./assets/64111-still-3.webp",
-        "caption": "Кадр из серии 3"
+        "full": "./assets/64111-still-3-full.webp",
+        "caption": "Кадр из серии 3",
+        "large": "./assets/64111-still-3-large.webp"
+      },
+      {
+        "url": "./assets/64111-still-4.webp",
+        "full": "./assets/64111-still-4-full.webp",
+        "caption": "Кадр из серии 4",
+        "large": "./assets/64111-still-4-large.webp"
+      },
+      {
+        "url": "./assets/64111-still-5.webp",
+        "full": "./assets/64111-still-5-full.webp",
+        "caption": "Кадр из серии 5",
+        "large": "./assets/64111-still-5-large.webp"
       }
     ],
     "source": "https://www.tvmaze.com/shows/64111/moving",
@@ -203,7 +264,9 @@ export const catalog = [
       "stills": [
         "https://static.tvmaze.com/uploads/images/original_untouched/490/1226310.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/490/1226311.jpg",
-        "https://static.tvmaze.com/uploads/images/original_untouched/490/1226312.jpg"
+        "https://static.tvmaze.com/uploads/images/original_untouched/490/1226312.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/490/1226313.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/490/1226314.jpg"
       ]
     }
   },
@@ -233,18 +296,28 @@ export const catalog = [
     "stills": [
       {
         "url": "./assets/46260-still-1.webp",
-        "full": "./assets/46260-still-1.webp",
+        "full": "./assets/46260-still-1-full.webp",
         "caption": "Кадр из серии 1"
       },
       {
         "url": "./assets/46260-still-2.webp",
-        "full": "./assets/46260-still-2.webp",
+        "full": "./assets/46260-still-2-full.webp",
         "caption": "Кадр из серии 2"
       },
       {
         "url": "./assets/46260-still-3.webp",
-        "full": "./assets/46260-still-3.webp",
+        "full": "./assets/46260-still-3-full.webp",
         "caption": "Кадр из серии 3"
+      },
+      {
+        "url": "./assets/46260-still-4.webp",
+        "full": "./assets/46260-still-4-full.webp",
+        "caption": "Кадр из серии 4"
+      },
+      {
+        "url": "./assets/46260-still-5.webp",
+        "full": "./assets/46260-still-5-full.webp",
+        "caption": "Кадр из серии 5"
       }
     ],
     "source": "https://www.tvmaze.com/shows/46260/hospital-playlist",
@@ -256,7 +329,9 @@ export const catalog = [
       "stills": [
         "https://static.tvmaze.com/uploads/images/original_untouched/250/626581.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/250/626579.jpg",
-        "https://static.tvmaze.com/uploads/images/original_untouched/250/626580.jpg"
+        "https://static.tvmaze.com/uploads/images/original_untouched/250/626580.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/250/626578.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/252/631443.jpg"
       ]
     }
   },
@@ -283,18 +358,32 @@ export const catalog = [
     "stills": [
       {
         "url": "./assets/33840-still-1.webp",
-        "full": "./assets/33840-still-1.webp",
+        "full": "./assets/33840-still-1-full.webp",
         "caption": "Кадр из серии 1"
       },
       {
         "url": "./assets/33840-still-2.webp",
-        "full": "./assets/33840-still-2.webp",
-        "caption": "Кадр из серии 2"
+        "full": "./assets/33840-still-2-full.webp",
+        "caption": "Кадр из серии 2",
+        "large": "./assets/33840-still-2-large.webp"
       },
       {
         "url": "./assets/33840-still-3.webp",
-        "full": "./assets/33840-still-3.webp",
-        "caption": "Кадр из серии 3"
+        "full": "./assets/33840-still-3-full.webp",
+        "caption": "Кадр из серии 3",
+        "large": "./assets/33840-still-3-large.webp"
+      },
+      {
+        "url": "./assets/33840-still-4.webp",
+        "full": "./assets/33840-still-4-full.webp",
+        "caption": "Кадр из серии 4",
+        "large": "./assets/33840-still-4-large.webp"
+      },
+      {
+        "url": "./assets/33840-still-5.webp",
+        "full": "./assets/33840-still-5-full.webp",
+        "caption": "Кадр из серии 5",
+        "large": "./assets/33840-still-5-large.webp"
       }
     ],
     "source": "https://www.tvmaze.com/shows/33840/my-mister",
@@ -306,7 +395,674 @@ export const catalog = [
       "stills": [
         "https://static.tvmaze.com/uploads/images/original_untouched/217/544869.jpg",
         "https://static.tvmaze.com/uploads/images/original_untouched/218/546699.jpg",
-        "https://static.tvmaze.com/uploads/images/original_untouched/218/546776.jpg"
+        "https://static.tvmaze.com/uploads/images/original_untouched/218/546776.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/218/547059.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/219/548139.jpg"
+      ]
+    }
+  },
+  {
+    "id": "62248",
+    "title": "Алхимия душ",
+    "original": "Alchemy of Souls",
+    "year": 2022,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Боевик",
+      "Фэнтези",
+      "Романтика"
+    ],
+    "episodes": 30,
+    "runtime": 80,
+    "poster": "./assets/62248-poster.webp",
+    "backdrop": "./assets/62248-backdrop.webp",
+    "description": "Молодая воительница случайно оказывается в теле девушки-слуги и становится наставницей юного мага, которому предстоит разобраться с семейными тайнами и собственной судьбой.",
+    "cast": [
+      "Ли Джэ Ук",
+      "Хван Мин Хён",
+      "Ю Джун Сан",
+      "О На Ра"
+    ],
+    "stills": [
+      {
+        "url": "./assets/62248-still-1.webp",
+        "full": "./assets/62248-still-1-full.webp",
+        "caption": "Кадр из серии 1",
+        "large": "./assets/62248-still-1-large.webp"
+      },
+      {
+        "url": "./assets/62248-still-2.webp",
+        "full": "./assets/62248-still-2-full.webp",
+        "caption": "Кадр из серии 2",
+        "large": "./assets/62248-still-2-large.webp"
+      },
+      {
+        "url": "./assets/62248-still-3.webp",
+        "full": "./assets/62248-still-3-full.webp",
+        "caption": "Кадр из серии 3",
+        "large": "./assets/62248-still-3-large.webp"
+      },
+      {
+        "url": "./assets/62248-still-4.webp",
+        "full": "./assets/62248-still-4-full.webp",
+        "caption": "Кадр из серии 4",
+        "large": "./assets/62248-still-4-large.webp"
+      },
+      {
+        "url": "./assets/62248-still-5.webp",
+        "full": "./assets/62248-still-5-full.webp",
+        "caption": "Кадр из серии 5",
+        "large": "./assets/62248-still-5-large.webp"
+      }
+    ],
+    "source": "https://www.tvmaze.com/shows/62248/alchemy-of-souls",
+    "watch": null,
+    "imageSources": {
+      "poster": "https://static.tvmaze.com/uploads/images/original_untouched/609/1523773.jpg",
+      "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/430/1076979.jpg",
+      "stills": [
+        "https://static.tvmaze.com/uploads/images/original_untouched/516/1292253.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/517/1292529.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/517/1292549.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/517/1292627.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/517/1292707.jpg"
+      ]
+    }
+  },
+  {
+    "id": "36183",
+    "title": "Что случилось с секретарём Ким?",
+    "original": "What's Wrong with Secretary Kim",
+    "year": 2018,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Драма",
+      "Комедия",
+      "Романтика"
+    ],
+    "episodes": 16,
+    "runtime": 69,
+    "poster": "./assets/36183-poster.webp",
+    "backdrop": "./assets/36183-backdrop.webp",
+    "description": "Безупречный вице-президент компании сталкивается с неожиданным решением своей многолетней помощницы уйти с работы. Он пытается понять её мотивы.",
+    "cast": [
+      "Пак Со Джун",
+      "Пак Мин Ён",
+      "Ли Тхэ Хван"
+    ],
+    "stills": [
+      {
+        "url": "./assets/36183-still-1.webp",
+        "full": "./assets/36183-still-1-full.webp",
+        "caption": "Кадр из серии 1",
+        "large": "./assets/36183-still-1-large.webp"
+      },
+      {
+        "url": "./assets/36183-still-2.webp",
+        "full": "./assets/36183-still-2-full.webp",
+        "caption": "Кадр из серии 2",
+        "large": "./assets/36183-still-2-large.webp"
+      },
+      {
+        "url": "./assets/36183-still-3.webp",
+        "full": "./assets/36183-still-3-full.webp",
+        "caption": "Кадр из серии 3",
+        "large": "./assets/36183-still-3-large.webp"
+      },
+      {
+        "url": "./assets/36183-still-4.webp",
+        "full": "./assets/36183-still-4-full.webp",
+        "caption": "Кадр из серии 4",
+        "large": "./assets/36183-still-4-large.webp"
+      },
+      {
+        "url": "./assets/36183-still-5.webp",
+        "full": "./assets/36183-still-5-full.webp",
+        "caption": "Кадр из серии 5",
+        "large": "./assets/36183-still-5-large.webp"
+      }
+    ],
+    "source": "https://www.tvmaze.com/shows/36183/whats-wrong-with-secretary-kim",
+    "watch": null,
+    "imageSources": {
+      "poster": "https://static.tvmaze.com/uploads/images/original_untouched/579/1449676.jpg",
+      "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/226/565714.jpg",
+      "stills": [
+        "https://static.tvmaze.com/uploads/images/original_untouched/453/1132803.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/453/1133084.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/453/1133124.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/453/1133142.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/453/1133424.jpg"
+      ]
+    }
+  },
+  {
+    "id": "16150",
+    "title": "Токкэби",
+    "original": "Guardian: The Lonely and Great God",
+    "year": 2016,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Драма",
+      "Фэнтези",
+      "Романтика"
+    ],
+    "episodes": 16,
+    "runtime": 76,
+    "poster": "./assets/16150-poster.webp",
+    "backdrop": "./assets/16150-backdrop.webp",
+    "description": "Бессмертный воин столетиями ищет невесту, которая сможет положить конец его бессмертию, и встречает школьницу, видящую призраков.",
+    "cast": [
+      "Кон Ю",
+      "Ким Го Ын",
+      "Ли Дон Ук",
+      "Юк Сон Джэ"
+    ],
+    "stills": [
+      {
+        "url": "./assets/16150-still-1.webp",
+        "full": "./assets/16150-still-1-full.webp",
+        "caption": "Кадр из серии 1",
+        "large": "./assets/16150-still-1-large.webp"
+      },
+      {
+        "url": "./assets/16150-still-2.webp",
+        "full": "./assets/16150-still-2-full.webp",
+        "caption": "Кадр из серии 2",
+        "large": "./assets/16150-still-2-large.webp"
+      },
+      {
+        "url": "./assets/16150-still-3.webp",
+        "full": "./assets/16150-still-3-full.webp",
+        "caption": "Кадр из серии 3",
+        "large": "./assets/16150-still-3-large.webp"
+      },
+      {
+        "url": "./assets/16150-still-4.webp",
+        "full": "./assets/16150-still-4-full.webp",
+        "caption": "Кадр из серии 4",
+        "large": "./assets/16150-still-4-large.webp"
+      },
+      {
+        "url": "./assets/16150-still-5.webp",
+        "full": "./assets/16150-still-5-full.webp",
+        "caption": "Кадр из серии 5",
+        "large": "./assets/16150-still-5-large.webp"
+      }
+    ],
+    "source": "https://www.tvmaze.com/shows/16150/guardian-the-lonely-and-great-god",
+    "watch": null,
+    "imageSources": {
+      "poster": "https://static.tvmaze.com/uploads/images/original_untouched/532/1330901.jpg",
+      "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/226/566129.jpg",
+      "stills": [
+        "https://static.tvmaze.com/uploads/images/original_untouched/526/1315159.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/526/1315195.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/526/1315198.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/526/1315252.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/526/1315404.jpg"
+      ]
+    }
+  },
+  {
+    "id": "67633",
+    "title": "Королева слёз",
+    "original": "Queen of Tears",
+    "year": 2024,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Драма",
+      "Романтика"
+    ],
+    "episodes": 16,
+    "runtime": 88,
+    "poster": "./assets/67633-poster.webp",
+    "backdrop": "./assets/67633-backdrop.webp",
+    "description": "Брак наследницы крупной корпорации и её мужа-юриста переживает кризис; внезапные обстоятельства заставляют их вновь присмотреться друг к другу.",
+    "cast": [
+      "Ким Су Хён",
+      "Ким Джи Вон",
+      "Пак Сон Хун",
+      "Квак Дон Ён"
+    ],
+    "stills": [
+      {
+        "url": "./assets/67633-still-1.webp",
+        "full": "./assets/67633-still-1-full.webp",
+        "caption": "Кадр из серии 1",
+        "large": "./assets/67633-still-1-large.webp"
+      },
+      {
+        "url": "./assets/67633-still-2.webp",
+        "full": "./assets/67633-still-2-full.webp",
+        "caption": "Кадр из серии 2",
+        "large": "./assets/67633-still-2-large.webp"
+      },
+      {
+        "url": "./assets/67633-still-3.webp",
+        "full": "./assets/67633-still-3-full.webp",
+        "caption": "Кадр из серии 3",
+        "large": "./assets/67633-still-3-large.webp"
+      },
+      {
+        "url": "./assets/67633-still-4.webp",
+        "full": "./assets/67633-still-4-full.webp",
+        "caption": "Кадр из серии 4",
+        "large": "./assets/67633-still-4-large.webp"
+      },
+      {
+        "url": "./assets/67633-still-5.webp",
+        "full": "./assets/67633-still-5-full.webp",
+        "caption": "Кадр из серии 5",
+        "large": "./assets/67633-still-5-large.webp"
+      }
+    ],
+    "source": "https://www.tvmaze.com/shows/67633/queen-of-tears",
+    "watch": null,
+    "imageSources": {
+      "poster": "https://static.tvmaze.com/uploads/images/original_untouched/507/1269260.jpg",
+      "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/508/1270130.jpg",
+      "stills": [
+        "https://static.tvmaze.com/uploads/images/original_untouched/508/1270130.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/508/1270131.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/509/1272939.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/509/1272940.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/510/1275409.jpg"
+      ]
+    }
+  },
+  {
+    "id": "7269",
+    "title": "Ответь мне, 1988",
+    "original": "Answer Me 1988",
+    "year": 2015,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Драма",
+      "Комедия",
+      "Романтика"
+    ],
+    "episodes": 20,
+    "runtime": 95,
+    "poster": "./assets/7269-poster.webp",
+    "backdrop": "./assets/7269-backdrop.webp",
+    "description": "Пять семей из одного сеульского квартала живут рядом, делят радости и заботы, пока их дети взрослеют в конце 1980-х.",
+    "cast": [
+      "Ли Хе Ри",
+      "Рю Джун Ёль",
+      "Пак По Гом",
+      "Ко Гён Пхё"
+    ],
+    "stills": [
+      {
+        "url": "./assets/7269-still-1.webp",
+        "full": "./assets/7269-still-1-full.webp",
+        "caption": "Кадр из серии 1"
+      },
+      {
+        "url": "./assets/7269-still-2.webp",
+        "full": "./assets/7269-still-2-full.webp",
+        "caption": "Кадр из серии 2"
+      },
+      {
+        "url": "./assets/7269-still-3.webp",
+        "full": "./assets/7269-still-3-full.webp",
+        "caption": "Кадр из серии 3"
+      },
+      {
+        "url": "./assets/7269-still-4.webp",
+        "full": "./assets/7269-still-4-full.webp",
+        "caption": "Кадр из серии 4"
+      },
+      {
+        "url": "./assets/7269-still-5.webp",
+        "full": "./assets/7269-still-5-full.webp",
+        "caption": "Кадр из серии 5"
+      }
+    ],
+    "source": "https://www.tvmaze.com/shows/7269/answer-me-1988",
+    "watch": null,
+    "imageSources": {
+      "poster": "https://static.tvmaze.com/uploads/images/original_untouched/27/67574.jpg",
+      "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/221/554873.jpg",
+      "stills": [
+        "https://static.tvmaze.com/uploads/images/original_untouched/181/454992.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/181/454993.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/181/454994.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/181/454995.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/181/454996.jpg"
+      ]
+    }
+  },
+  {
+    "id": "52656",
+    "title": "Винченцо",
+    "original": "Vincenzo",
+    "year": 2021,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Драма",
+      "Комедия",
+      "Криминал"
+    ],
+    "episodes": 20,
+    "runtime": 90,
+    "poster": "./assets/52656-poster.webp",
+    "backdrop": "./assets/52656-backdrop.webp",
+    "description": "Юрист итальянской мафии возвращается в Южную Корею за спрятанным золотом и объединяется с местными жителями против могущественной корпорации.",
+    "cast": [
+      "Сон Джун Ки",
+      "Чон Ё Бин",
+      "Ок Тэк Ён"
+    ],
+    "stills": [
+      {
+        "url": "./assets/52656-still-1.webp",
+        "full": "./assets/52656-still-1-full.webp",
+        "caption": "Кадр из серии 1",
+        "large": "./assets/52656-still-1-large.webp"
+      },
+      {
+        "url": "./assets/52656-still-2.webp",
+        "full": "./assets/52656-still-2-full.webp",
+        "caption": "Кадр из серии 2",
+        "large": "./assets/52656-still-2-large.webp"
+      },
+      {
+        "url": "./assets/52656-still-3.webp",
+        "full": "./assets/52656-still-3-full.webp",
+        "caption": "Кадр из серии 3",
+        "large": "./assets/52656-still-3-large.webp"
+      },
+      {
+        "url": "./assets/52656-still-4.webp",
+        "full": "./assets/52656-still-4-full.webp",
+        "caption": "Кадр из серии 4",
+        "large": "./assets/52656-still-4-large.webp"
+      },
+      {
+        "url": "./assets/52656-still-5.webp",
+        "full": "./assets/52656-still-5-full.webp",
+        "caption": "Кадр из серии 5",
+        "large": "./assets/52656-still-5-large.webp"
+      }
+    ],
+    "source": "https://www.tvmaze.com/shows/52656/vincenzo",
+    "watch": null,
+    "imageSources": {
+      "poster": "https://static.tvmaze.com/uploads/images/original_untouched/481/1202670.jpg",
+      "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/296/741369.jpg",
+      "stills": [
+        "https://static.tvmaze.com/uploads/images/original_untouched/455/1138295.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/455/1138336.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/455/1138527.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/455/1138542.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/455/1138616.jpg"
+      ]
+    }
+  },
+  {
+    "id": "42529",
+    "title": "Отель «Дель Луна»",
+    "original": "Hotel del Luna",
+    "year": 2019,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Драма",
+      "Фэнтези",
+      "Романтика"
+    ],
+    "episodes": 16,
+    "runtime": 100,
+    "poster": "./assets/42529-poster.webp",
+    "backdrop": "./assets/42529-backdrop.webp",
+    "description": "Молодой управляющий получает работу в таинственном отеле, где останавливаются души умерших. Его начальница хранит секреты долгой жизни.",
+    "cast": [
+      "Ли Джи Ын (IU)",
+      "Ё Джин Гу"
+    ],
+    "stills": [
+      {
+        "url": "./assets/42529-still-1.webp",
+        "full": "./assets/42529-still-1-full.webp",
+        "caption": "Кадр из серии 1"
+      },
+      {
+        "url": "./assets/42529-still-2.webp",
+        "full": "./assets/42529-still-2-full.webp",
+        "caption": "Кадр из серии 2",
+        "large": "./assets/42529-still-2-large.webp"
+      },
+      {
+        "url": "./assets/42529-still-3.webp",
+        "full": "./assets/42529-still-3-full.webp",
+        "caption": "Кадр из серии 3"
+      },
+      {
+        "url": "./assets/42529-still-4.webp",
+        "full": "./assets/42529-still-4-full.webp",
+        "caption": "Кадр из серии 4",
+        "large": "./assets/42529-still-4-large.webp"
+      },
+      {
+        "url": "./assets/42529-still-5.webp",
+        "full": "./assets/42529-still-5-full.webp",
+        "caption": "Кадр из серии 5"
+      }
+    ],
+    "source": "https://www.tvmaze.com/shows/42529/hotel-del-luna",
+    "watch": null,
+    "imageSources": {
+      "poster": "https://static.tvmaze.com/uploads/images/original_untouched/204/510214.jpg",
+      "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/224/562315.jpg",
+      "stills": [
+        "https://static.tvmaze.com/uploads/images/original_untouched/205/513392.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/205/514450.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/206/515144.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/206/516292.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/208/521015.jpg"
+      ]
+    }
+  },
+  {
+    "id": "65502",
+    "title": "Слава",
+    "original": "The Glory",
+    "year": 2022,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Драма",
+      "Триллер",
+      "Детектив"
+    ],
+    "episodes": 16,
+    "runtime": 53,
+    "poster": "./assets/65502-poster.webp",
+    "backdrop": "./assets/65502-backdrop.webp",
+    "description": "Женщина, пережившая жестокую школьную травлю, годами готовит месть обидчикам и ищет справедливости.",
+    "cast": [
+      "Сон Хе Гё",
+      "Ли До Хён",
+      "Лим Джи Ён",
+      "Ём Хе Ран"
+    ],
+    "stills": [
+      {
+        "url": "./assets/65502-still-1.webp",
+        "full": "./assets/65502-still-1-full.webp",
+        "caption": "Кадр из серии 1",
+        "large": "./assets/65502-still-1-large.webp"
+      },
+      {
+        "url": "./assets/65502-still-2.webp",
+        "full": "./assets/65502-still-2-full.webp",
+        "caption": "Кадр из серии 2",
+        "large": "./assets/65502-still-2-large.webp"
+      },
+      {
+        "url": "./assets/65502-still-3.webp",
+        "full": "./assets/65502-still-3-full.webp",
+        "caption": "Кадр из серии 3",
+        "large": "./assets/65502-still-3-large.webp"
+      },
+      {
+        "url": "./assets/65502-still-4.webp",
+        "full": "./assets/65502-still-4-full.webp",
+        "caption": "Кадр из серии 4",
+        "large": "./assets/65502-still-4-large.webp"
+      },
+      {
+        "url": "./assets/65502-still-5.webp",
+        "full": "./assets/65502-still-5-full.webp",
+        "caption": "Кадр из серии 5",
+        "large": "./assets/65502-still-5-large.webp"
+      }
+    ],
+    "source": "https://www.tvmaze.com/shows/65502/the-glory",
+    "watch": null,
+    "imageSources": {
+      "poster": "https://static.tvmaze.com/uploads/images/original_untouched/433/1084564.jpg",
+      "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/438/1095443.jpg",
+      "stills": [
+        "https://static.tvmaze.com/uploads/images/original_untouched/438/1095444.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/438/1095445.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/438/1095446.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/438/1095447.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/438/1095448.jpg"
+      ]
+    }
+  },
+  {
+    "id": "45540",
+    "title": "Итхэвон класс",
+    "original": "Itaewon Class",
+    "year": 2020,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Драма",
+      "Романтика"
+    ],
+    "episodes": 16,
+    "runtime": 80,
+    "poster": "./assets/45540-poster.webp",
+    "backdrop": "./assets/45540-backdrop.webp",
+    "description": "После трагедии молодой человек открывает небольшой ресторан в модном районе Сеула и вместе с командой бросает вызов крупной ресторанной сети.",
+    "cast": [
+      "Пак Со Джун",
+      "Ким Да Ми",
+      "Ю Джэ Мён",
+      "Квон На Ра"
+    ],
+    "stills": [
+      {
+        "url": "./assets/45540-still-1.webp",
+        "full": "./assets/45540-still-1-full.webp",
+        "caption": "Кадр из серии 1"
+      },
+      {
+        "url": "./assets/45540-still-2.webp",
+        "full": "./assets/45540-still-2-full.webp",
+        "caption": "Кадр из серии 2"
+      },
+      {
+        "url": "./assets/45540-still-3.webp",
+        "full": "./assets/45540-still-3-full.webp",
+        "caption": "Кадр из серии 3"
+      },
+      {
+        "url": "./assets/45540-still-4.webp",
+        "full": "./assets/45540-still-4-full.webp",
+        "caption": "Кадр из серии 4"
+      },
+      {
+        "url": "./assets/45540-still-5.webp",
+        "full": "./assets/45540-still-5-full.webp",
+        "caption": "Кадр из серии 5"
+      }
+    ],
+    "source": "https://www.tvmaze.com/shows/45540/itaewon-class",
+    "watch": null,
+    "imageSources": {
+      "poster": "https://static.tvmaze.com/uploads/images/original_untouched/236/591651.jpg",
+      "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/235/588164.jpg",
+      "stills": [
+        "https://static.tvmaze.com/uploads/images/original_untouched/242/607004.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/242/607005.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/242/607006.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/242/607007.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/242/607008.jpg"
+      ]
+    }
+  },
+  {
+    "id": "9440",
+    "title": "Сигнал",
+    "original": "Signal",
+    "year": 2016,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Криминал",
+      "Триллер",
+      "Детектив"
+    ],
+    "episodes": 24,
+    "runtime": 69,
+    "poster": "./assets/9440-poster.webp",
+    "backdrop": "./assets/9440-backdrop.webp",
+    "description": "Необычная рация связывает полицейских из разных времён. Используя подсказки друг друга, они пытаются раскрыть старые нераскрытые преступления.",
+    "cast": [
+      "Ли Джэ Хун",
+      "Ким Хе Су",
+      "Чо Джин Ун"
+    ],
+    "stills": [
+      {
+        "url": "./assets/9440-still-1.webp",
+        "full": "./assets/9440-still-1-full.webp",
+        "caption": "Кадр из серии 1"
+      },
+      {
+        "url": "./assets/9440-still-2.webp",
+        "full": "./assets/9440-still-2-full.webp",
+        "caption": "Кадр из серии 2"
+      },
+      {
+        "url": "./assets/9440-still-3.webp",
+        "full": "./assets/9440-still-3-full.webp",
+        "caption": "Кадр из серии 3"
+      },
+      {
+        "url": "./assets/9440-still-4.webp",
+        "full": "./assets/9440-still-4-full.webp",
+        "caption": "Кадр из серии 4"
+      },
+      {
+        "url": "./assets/9440-still-5.webp",
+        "full": "./assets/9440-still-5-full.webp",
+        "caption": "Кадр из серии 5"
+      }
+    ],
+    "source": "https://www.tvmaze.com/shows/9440/signal",
+    "watch": null,
+    "imageSources": {
+      "poster": "https://static.tvmaze.com/uploads/images/original_untouched/139/349655.jpg",
+      "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/220/551561.jpg",
+      "stills": [
+        "https://static.tvmaze.com/uploads/images/original_untouched/122/306311.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/122/306345.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/125/313345.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/125/314935.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/138/345116.jpg"
       ]
     }
   }
