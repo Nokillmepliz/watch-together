@@ -57,6 +57,12 @@ export function pendingText(state,category='film'){return state.wishes.filter(w=
 export function safeUrl(s){try{const u=new URL(s);return u.protocol==='https:'?u.href:null}catch{return null}}
 
 // The watchlist takes priority; watched titles never fill spare slots.
+// Shuffle once per page visit; status changes can reselect from this stable order.
+export function shuffleCatalog(catalog,random=Math.random){
+ const result=[...catalog];
+ for(let i=result.length-1;i>0;i--){const j=Math.floor(random()*(i+1));[result[i],result[j]]=[result[j],result[i]]}
+ return result;
+}
 export function featuredCatalog(catalog,state,limit=5){
   const want=catalog.filter(f=>getStatus(state,f.id)==='want');
   const other=catalog.filter(f=>!['want','watched'].includes(getStatus(state,f.id)));

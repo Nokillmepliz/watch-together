@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {catalog} from '../catalog.js';
-import {createState,normalizeState,readState,saveState,setStatus,getStatus,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText,safeUrl,key} from '../model.js';
+import {createState,normalizeState,readState,saveState,setStatus,getStatus,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,shuffleCatalog,pendingText,safeUrl,key} from '../model.js';
 test('each profile has own watch status',()=>{const s=createState();setStatus(s,'62357','watched');assert.equal(getStatus(s,'62357'),'watched');s.profile='friend';assert.equal(getStatus(s,'62357'),'watching');assert.equal(getStatus(s,'62357','alex'),'watched');setStatus(s,'62357','none');assert.equal(getStatus(s,'62357'),'none')});
 test('invalid status ignored',()=>{const s=createState();assert.equal(setStatus(s,'62357','garbage'),false);assert.equal(getStatus(s,'62357'),'want')});
 test('shared comments retain author and only author may remove',()=>{const s=createState();assert.equal(addComment(s,'62357',' Привет ',true,'abc','2026-12-22'),true);s.profile='friend';const c=s.comments.find(x=>x.id==='abc');assert.deepEqual(c,{id:'abc',film:'62357',user:'alex',text:'Привет',time:'2026-12-22',spoiler:true});assert.equal(removeOwn(s,'comments','abc'),false);s.profile='alex';assert.equal(removeOwn(s,'comments','abc'),true)});
@@ -89,3 +89,19 @@ test('notifications contain no spoiler content, no own comments and only latest 
 });
 
 test('wish clarification notifications reach only the author; feedback export stays separate',()=>{const s=createState();s.wishes[0].clarifications=[{id:'q',time:'2026-12-22',replies:[]}];assert.equal(unreadNotifications(s).filter(n=>n.kind==='wish').length,0);s.profile='friend';assert.equal(unreadNotifications(s).filter(n=>n.kind==='wish').length,1);s.wishes.push({id:'feedback',user:'friend',text:'Ошибка на сайте',category:'feedback',state:'pending',time:'2026-12-23'});assert.doesNotMatch(pendingText(s),/Ошибка на сайте/);assert.match(pendingText(s,'feedback'),/Ошибка на сайте/);});
+
+test('carousel randomizes across visits, keeps a stable order within each visit, and prioritizes wishes',()=>{
+ const films=catalog.slice(0,20),s=createState(),ids=films.map(f=>f.id);
+ s.status[s.profile]={};films.slice(0,10).forEach(f=>setStatus(s,f.id,'want'));setStatus(s,films[10].id,'watched');
+ const first=shuffleCatalog(films,()=>0),second=shuffleCatalog(films,()=>0.99999);
+ assert.deepEqual(films.map(f=>f.id),ids);
+ assert.equal(new Set(first.map(f=>f.id)).size,films.length);
+ const a=featuredCatalog(first,s),b=featuredCatalog(second,s);
+ assert.equal(a.length,5);assert.equal(b.length,5);assert.notDeepEqual(a.map(f=>f.id),b.map(f=>f.id));
+ assert.ok([...a,...b].every(f=>getStatus(s,f.id)==='want'));
+ assert.deepEqual(featuredCatalog(first,s),a);
+ s.status[s.profile]={};setStatus(s,films[10].id,'watched');setStatus(s,films[11].id,'watching');
+ const none=featuredCatalog(first,s),other=featuredCatalog(second,s);
+ assert.notDeepEqual(none.map(f=>f.id),other.map(f=>f.id));assert.ok([...none,...other].every(f=>getStatus(s,f.id)!=='watched'));
+ setStatus(s,films[19].id,'want');assert.equal(featuredCatalog(first,s)[0].id,films[19].id);
+});

@@ -8,7 +8,7 @@
   <meta name="description" content="Смотрим вместе — небольшая фильмотека для друзей.">
   <title>Смотрим вместе · кино для своих</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=0.5.14">
+  <link rel="stylesheet" href="styles.css?v=0.5.15">
 </head>
 <body>
   <header class="topbar">
@@ -19,11 +19,11 @@
     </div>
   </header>
   <main id="main" class="shell"></main>
-  <footer class="footer"><div><strong>Смотрим вместе.</strong> <span>Маленькая фильмотека для большого удовольствия.</span></div><div><span id="footer-version">Прототип 0.5.14</span> · <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener noreferrer">Источник данных: TVmaze · CC BY-SA</a> · <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" class="tmdb-credit"><img src="tmdb-logo.svg" alt="TMDB"> Кадры: TMDB</a> · <button type="button" class="text-btn" id="demo-info">О деморежиме</button></div><div class="tmdb-notice">This product uses TMDB data and images but is not endorsed or certified by TMDB.</div></footer>
+  <footer class="footer"><div><strong>Смотрим вместе.</strong> <span>Маленькая фильмотека для большого удовольствия.</span></div><div><span id="footer-version">Прототип 0.5.15</span> · <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener noreferrer">Источник данных: TVmaze · CC BY-SA</a> · <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" class="tmdb-credit"><img src="tmdb-logo.svg" alt="TMDB"> Кадры: TMDB</a> · <button type="button" class="text-btn" id="demo-info">О деморежиме</button></div><div class="tmdb-notice">This product uses TMDB data and images but is not endorsed or certified by TMDB.</div></footer>
   <dialog id="modal" aria-labelledby="modal-title"><div class="dialog-inner"><button class="close" type="button" aria-label="Закрыть" data-close>×</button><div id="modal-body"></div></div></dialog>
   <dialog id="lightbox" aria-label="Просмотр кадров"><button type="button" class="close" aria-label="Закрыть кадр" data-close-image>×</button><div class="gallery-stage"><picture><source id="uhd-source" media="(min-width:2200px), (min-width:1200px) and (min-resolution:1.5dppx)"><source id="large-source" media="(min-width:1200px)"><img id="large-image" alt="" draggable="false"></picture><button type="button" class="gallery-arrow prev" data-gallery-prev aria-label="Предыдущий кадр">‹</button><button type="button" class="gallery-arrow next" data-gallery-next aria-label="Следующий кадр">›</button></div><div class="gallery-footer"><p id="image-caption" aria-live="polite"></p><span id="image-count"></span></div></dialog>
   <dialog id="trailer-dialog" aria-labelledby="trailer-title"><div class="trailer-head"><h2 id="trailer-title">Трейлер</h2><button type="button" class="close" aria-label="Закрыть трейлер" data-close-trailer>×</button></div><div class="trailer-stage" id="trailer-player"></div><div class="trailer-foot"><span>Официальный трейлер · YouTube</span><a id="trailer-original" target="_blank" rel="noopener noreferrer">Открыть на YouTube ↗</a></div></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="app.js?v=0.5.14"></script>
+  <script type="module" src="app.js?v=0.5.15"></script>
 </body>
 </html>

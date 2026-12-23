@@ -14,7 +14,14 @@ with sync_playwright() as p:
  expect(page.locator('.card').nth(23)).to_be_visible()
  assert page.locator('.card').count() < 50
  expect(page.locator('[data-carousel-slide]')).to_have_count(5)
- expect(page.locator('.hero-slide.is-current h1')).to_have_text('Необычный адвокат У Ён У')
+ order=page.locator('[data-carousel-slide]').evaluate_all('(nodes)=>nodes.map(n=>n.dataset.carouselSlide)')
+ assert set(order[:2])=={'62357','64111'} and len(set(order))==5
+ assert '42756' not in order
+ page.reload()
+ other=page.locator('[data-carousel-slide]').evaluate_all('(nodes)=>nodes.map(n=>n.dataset.carouselSlide)')
+ assert set(other[:2])=={'62357','64111'}
+ # Use the refreshed order rather than assuming specific random titles.
+ order=other
  # The first full row and featured carousel fit within 4K viewport.
  for width,height in [(3840,2060),(2560,1350),(1920,1000),(1600,900),(1280,800),(768,1024),(390,844),(360,800)]:
   page.set_viewport_size({'width':width,'height':height})
@@ -29,7 +36,7 @@ with sync_playwright() as p:
  page.set_viewport_size({'width':1440,'height':1000})
  page.mouse.move(1,1)
  page.wait_for_timeout(10500)
- expect(page.locator('.hero-slide.is-current h1')).to_have_text('Движение')
+ assert page.locator('.hero-slide.is-current').get_attribute('data-carousel-slide')==order[1]
  page.get_by_role('button',name='Следующая карточка').click()
  expect(page.get_by_role('button',name='Запустить карусель')).to_be_visible()
  selected=page.locator('.hero-slide.is-current h1').inner_text()
@@ -38,6 +45,8 @@ with sync_playwright() as p:
  expect(page.locator('#profile')).not_to_be_visible()
  expect(page.locator('#guest-name')).to_have_text('Гость')
  page.get_by_role('button',name='Подробнее').click()
+ expect(page.locator('.detail-summary h1')).to_have_text(selected)
+ page.goto(URL+'#film/62357')
  expect(page.locator('.shot')).to_have_count(5)
  page.get_by_role('button',name='Кадр из серии 1').click()
  expect(page.locator('#lightbox')).to_be_visible()
