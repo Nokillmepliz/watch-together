@@ -26,3 +26,18 @@ test('avatar crop pans both axes, clamps edges and uses zoom without blank borde
  const edge=moveAvatarCrop(1200,800,moved,10000,-10000,200);assert.equal(edge.x,0);assert.equal(edge.y+edge.size,800);
  const tiny=avatarCropRect(500,500,3,0,1);assert.equal(tiny.x,0);assert.equal(tiny.y+tiny.size,500);
 });
+
+test('unwatched filter includes all incomplete statuses for current profile and composes with search',()=>{
+ const s=createState();
+ setStatus(s,'62357','want');setStatus(s,'42756','watched');setStatus(s,'64111','watching');setStatus(s,'33840','none');
+ const result=filterCatalog(catalog,s,{status:'unwatched'});
+ for(const id of ['62357','64111','33840'])assert.ok(result.some(f=>f.id===id));
+ assert.ok(!result.some(f=>f.id==='42756'));
+ assert.equal(result.length,catalog.length-1);
+ assert.equal(filterCatalog(catalog,s,{status:'unwatched',query:'Hospital Playlist'}).length,1);
+ const genre='Фэнтези';assert.deepEqual(filterCatalog(catalog,s,{status:'unwatched',genre}),result.filter(f=>f.genres.includes(genre)));
+ s.profile='friend';
+ const friends=filterCatalog(catalog,s,{status:'unwatched'});
+ assert.ok(friends.some(f=>f.id==='42756'));assert.ok(!friends.some(f=>f.id==='33840'));
+ assert.equal(setStatus(s,'33840','unwatched'),false);
+});
