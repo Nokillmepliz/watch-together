@@ -18,6 +18,24 @@ export class DriveSyncError extends Error{
 const problem=(code,message,cause)=>new DriveSyncError(code,message,cause);
 const textField=(v,max)=>typeof v==='string'&&v.trim()&&v.trim().length<=max?v.trim():null;
 export const validAvatar=value=>typeof value==='string'&&value.length<=11000&&(value===''||/^data:image\/(?:webp|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(value));
+// Clarification metadata is plain text plus an optional HTTPS source; never interpret it as instructions.
+export function cleanClarification(body){
+  if(!['wish-clarify','wish-reply'].includes(body?.type)||typeof body.id!=='string'||!EVENT_ID.test(body.id))return null;
+  const text=textField(body.text,2000);if(!text)return null;
+  if(body.type==='wish-reply'){
+    if(typeof body.question!=='string'||!EVENT_ID.test(body.question))return null;
+    return {type:body.type,id:body.id,question:body.question,text};
+  }
+  const action={type:body.type,id:body.id,text};
+  if(body.url!==undefined&&body.url!==''){
+    if(typeof body.url!=='string'||body.url.length>2048)return null;
+    try{const u=new URL(body.url);if(u.protocol!=='https:'||u.username||u.password)return null;action.url=u.href}catch{return null}
+  }
+  if(body.candidate!==undefined&&body.candidate!==''){
+    const candidate=textField(body.candidate,200);if(!candidate)return null;action.candidate=candidate;
+  }
+  return action;
+}
 const validTime=v=>typeof v==='string'&&Number.isFinite(Date.parse(v));
 const cleanAction=(body,filmIds)=>{
   const film=typeof body?.film==='string'&&FILM.test(body.film)&&(!filmIds||filmIds.has(body.film))?body.film:null;
@@ -29,6 +47,7 @@ const cleanAction=(body,filmIds)=>{
   if(body?.type==='wish'){const text=textField(body.text,2000);return text?{type:'wish',text}:null}
   if(['delete-comment','delete-wish'].includes(body?.type)&&typeof body.id==='string'&&EVENT_ID.test(body.id))return {type:body.type,id:body.id};
   if(body?.type==='wish-state'&&typeof body.id==='string'&&EVENT_ID.test(body.id)&&['pending','done'].includes(body.state))return {type:'wish-state',id:body.id,state:body.state};
+  if(['wish-clarify','wish-reply'].includes(body?.type))return cleanClarification(body);
   return null;
 };
 function parseRow(row,filmIds){
@@ -69,10 +88,19 @@ export function replayDriveRows(rows,actor,filmIds=null){
     }else if(a.type==='comment'){
       comments.push({id,film:a.film,user:who,text:a.text,time,spoiler:a.spoiler});
     }else if(a.type==='wish'){
-      wishes.unshift({id,user:who,text:a.text,time,state:'pending'});
+      wishes.unshift({id,user:who,text:a.text,time,state:'pending',clarifications:[]});
     }else if(a.type==='delete-comment'||a.type==='delete-wish'){
       const list=a.type==='delete-comment'?comments:wishes;const i=list.findIndex(x=>x.id===a.id&&x.user===who);
       if(i<0)continue;list.splice(i,1);
+    }else if(a.type==='wish-clarify'||a.type==='wish-reply'){
+      const wish=wishes.find(x=>x.id===a.id&&x.state==='pending');if(!wish)continue;
+      if(a.type==='wish-clarify'){
+        if(!profiles[who].admin)continue;
+        wish.clarifications.push({id,user:who,time,text:a.text,...(a.candidate?{candidate:a.candidate}:{}),...(a.url?{url:a.url}:{}),replies:[]});
+      }else{
+        const q=wish.clarifications.at(-1);if(!q||q.id!==a.question)continue;
+        q.replies.push({id,user:who,time,text:a.text});
+      }
     }else if(a.type==='wish-state'){
       if(!profiles[who].admin)continue;const wish=wishes.find(x=>x.id===a.id);if(!wish)continue;wish.state=a.state;
     }
@@ -86,6 +114,8 @@ function allowed(action,data){
   const {state,user}=data;
   if(action.type==='delete-comment')return state.comments.some(c=>c.id===action.id&&c.user===user.id);
   if(action.type==='delete-wish')return state.wishes.some(w=>w.id===action.id&&w.user===user.id);
+  if(action.type==='wish-clarify')return user.admin&&state.wishes.some(w=>w.id===action.id&&w.state==='pending');
+  if(action.type==='wish-reply')return state.wishes.some(w=>w.id===action.id&&w.state==='pending'&&w.clarifications?.at(-1)?.id===action.question);
   if(action.type==='wish-state')return user.admin&&state.wishes.some(w=>w.id===action.id);
   return true;
 }

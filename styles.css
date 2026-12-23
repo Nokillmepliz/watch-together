@@ -241,3 +241,18 @@ img.image-error{visibility:hidden}.poster-link:has(img.image-error)::before{cont
 .average-badge{display:inline-flex;align-items:center;gap:4px;padding:5px 8px;border:1px solid #e8ad6250;border-radius:8px;background:#1a1b24ed;color:var(--text);font-size:13px;font-weight:700;line-height:1.15;white-space:nowrap;backdrop-filter:blur(8px);letter-spacing:normal}
 .average-badge[hidden]{display:none}.average-star{color:var(--accent);font-size:15px}.average-badge small{font-size:10px;font-weight:500;color:#d0c8cc;margin-left:2px}.poster-rating{position:absolute;z-index:2;top:10px;right:9px;max-width:calc(100% - 18px);pointer-events:none}.hero-heading{display:flex;align-items:center;flex-wrap:wrap;column-gap:12px;row-gap:0;margin-bottom:8px}.hero-heading h1{margin-bottom:0}.hero-rating{margin-top:13px;padding:6px 10px}.hero-rating small{margin-left:10px}.filters #rating-sort{margin-left:0}.filters #genre{margin-left:auto}
 @media(max-width:460px){.poster-rating{top:6px;right:6px;gap:3px;padding:4px 5px;font-size:12px;max-width:calc(100% - 12px)}.poster-rating small{font-size:9px;margin-left:0}.hero-rating{margin-top:3px}.hero-heading{margin-bottom:8px}}
+
+/* Clarification conversation: distinct from the ordinary wish and completed state. */
+.pill.clarify{color:#f4d276;border-color:#f4d27666;background:#f4d27620}
+.pill.answered{color:#94cee5;border-color:#94cee566;background:#94cee520}
+.wish-thread{display:grid;gap:12px;margin:14px 0;padding-top:12px;border-top:1px solid var(--line);min-width:0}
+.wish-question{border-left:3px solid #f4d276;border-radius:8px;padding:12px 14px;background:#f4d2760a;min-width:0}
+.wish-message-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.wish-message-head strong{color:#f4d276}
+.wish-question p,.wish-reply p{margin:8px 0 0}
+.wish-candidate{color:var(--text)}
+.wish-source{display:inline-block;margin-top:8px;overflow-wrap:anywhere;color:var(--accent)}
+.wish-reply{background:#171a22;border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin-top:12px;min-width:0}
+.wish-reply-form{display:grid;gap:8px;min-width:0}
+.wish-reply-form textarea{width:100%;resize:vertical;min-height:64px}
+.wish-reply-form .form-actions{justify-content:flex-end}

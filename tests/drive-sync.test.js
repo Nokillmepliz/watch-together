@@ -175,3 +175,42 @@ test('independent Google clients save and clear ratings, both see latest rating 
  assert.ok(api.rows.every(r=>r.length===4));
  await assert.rejects(a.c.action({type:'rating',film:'1',rating:11}));
 });
+
+test('wish clarification append-only history: trusted admin asks, either member replies to latest question',()=>{
+  const rows=seed();
+  rows.push(row('w',actor2,{type:'wish',text:'Какой-то фильтр'}),
+    row('bad','g_103',{type:'wish-clarify',id:'w',text:'Плохой'}),
+    row('bad2',actor2,{type:'wish-clarify',id:'w',text:'Не админ'}),
+    row('bad3',actor1,{type:'wish-clarify',id:'w',text:'URL',url:'javascript:alert(1)'}),
+    row('q1',actor1,{type:'wish-clarify',id:'w',candidate:'Фильтр',url:'https://example.com/movie',text:'Этот фильм?',user:actor2}),
+    row('r1',actor2,{type:'wish-reply',id:'w',question:'q1',text:'Да',user:actor1}),
+    row('r2',actor1,{type:'wish-reply',id:'w',question:'q1',text:'Подтверждаю'}),
+    row('q2',actor1,{type:'wish-clarify',id:'w',text:'Какой год?'}),
+    row('stale',actor2,{type:'wish-reply',id:'w',question:'q1',text:'2025'}),
+    row('r3',actor2,{type:'wish-reply',id:'w',question:'q2',text:'2025'}),
+    row('r3',actor2,{type:'wish-reply',id:'w',question:'q2',text:'2025'}));
+  const {data,applied}=replayDriveRows(rows,actor1);
+  const w=data.state.wishes[0];
+  assert.equal(w.state,'pending');
+  assert.equal(w.clarifications.length,2);
+  assert.deepEqual(w.clarifications[0],{id:'q1',user:actor1,time,text:'Этот фильм?',candidate:'Фильтр',url:'https://example.com/movie',replies:[{id:'r1',user:actor2,time,text:'Да'},{id:'r2',user:actor1,time,text:'Подтверждаю'}]});
+  assert.deepEqual(w.clarifications[1].replies,[{id:'r3',user:actor2,time,text:'2025'}]);
+  assert.ok(!applied.has('stale')&&!applied.has('bad2'));
+  rows.push(row('done',actor1,{type:'wish-state',id:'w',state:'done'}),
+    row('r4',actor2,{type:'wish-reply',id:'w',question:'q2',text:'Закрыто'}),
+    row('q3',actor1,{type:'wish-clarify',id:'w',text:'Закрыто'}));
+  const done=replayDriveRows(rows,actor1).data.state.wishes[0];
+  assert.equal(done.state,'done');assert.deepEqual(done.clarifications,w.clarifications);
+  rows.push(row('del',actor2,{type:'delete-wish',id:'w'}));
+  assert.equal(replayDriveRows(rows,actor1).data.state.wishes.length,0);
+});
+test('Drive clients share clarification and enforce latest-question and admin permissions before append',async()=>{
+  const api=fakeGoogle(seed()),a=client(api,'101'),b=client(api,'102');await a.c.connect();await b.c.connect();
+  let w=(await b.c.action({type:'wish',text:'Фильм'})).state.wishes[0];
+  await assert.rejects(b.c.action({type:'wish-clarify',id:w.id,text:'Нельзя'}));
+  w=(await a.c.action({type:'wish-clarify',id:w.id,text:'Это Фильтр?',candidate:'Фильтр (2025)',url:'https://example.com/'})).state.wishes[0];
+  const q=w.clarifications[0];assert.equal(q.replies.length,0);
+  await assert.rejects(b.c.action({type:'wish-reply',id:w.id,question:'missing',text:'Да'}));
+  await b.c.action({type:'wish-reply',id:w.id,question:q.id,text:'Да'});
+  const view=(await a.c.fetchSession()).state.wishes[0];assert.equal(view.state,'pending');assert.equal(view.clarifications[0].replies[0].text,'Да');
+});

@@ -27,7 +27,23 @@ test('private shared server: auth, isolated statuses, shared comments and wishes
   assert.equal((await act(b,{type:'delete-comment',id:comment.id})).code,403);
   const wished=await act(b,{type:'wish',text:'Дорама\nhttps://example.com'}),wish=wished.body.state.wishes[0];
   assert.equal(wish.user,'friend');assert.equal((await act(b,{type:'wish-state',id:wish.id,state:'done'})).code,403);
+  assert.equal((await act(b,{type:'wish-clarify',id:wish.id,text:'Не админ'})).code,403);
+  assert.equal((await act(a,{type:'wish-clarify',id:wish.id,text:'Плохой URL',url:'javascript:alert(1)'})).code,403);
+  const asked=await act(a,{type:'wish-clarify',id:wish.id,text:'Это Фильтр?',candidate:'Фильтр',url:'https://example.com/movie'});
+  assert.equal(asked.code,200);const q=asked.body.state.wishes[0].clarifications[0];assert.equal(q.text,'Это Фильтр?');assert.equal(q.user,'alex');
+  assert.equal((await act(b,{type:'wish-reply',id:wish.id,question:'missing',text:'Да'})).code,403);
+  assert.equal((await act(b,{type:'wish-reply',id:wish.id,question:q.id,text:'Да',user:'alex'})).code,200);
+  assert.equal((await act(a,{type:'wish-reply',id:wish.id,question:q.id,text:'Тоже да'})).code,200);
+  let answered=(await call('session',{cookie:a.cookie})).body.state.wishes[0];
+  assert.equal(answered.state,'pending');assert.deepEqual(answered.clarifications[0].replies.map(x=>[x.user,x.text]),[['friend','Да'],['alex','Тоже да']]);
+  const next=await act(a,{type:'wish-clarify',id:wish.id,text:'Какого года?'});const q2=next.body.state.wishes[0].clarifications.at(-1);
+  assert.equal((await act(b,{type:'wish-reply',id:wish.id,question:q.id,text:'Старый'})).code,403);
+  assert.equal((await act(b,{type:'wish-reply',id:wish.id,question:q2.id,text:'2025'})).code,200);
   assert.equal((await act(a,{type:'wish-state',id:wish.id,state:'done'})).body.state.wishes[0].state,'done');
+  assert.equal((await act(b,{type:'wish-reply',id:wish.id,question:q2.id,text:'После закрытия'})).code,403);
+  assert.equal((await act(a,{type:'wish-clarify',id:wish.id,text:'После закрытия'})).code,403);
+  assert.equal((await call('session',{cookie:b.cookie})).body.state.wishes[0].clarifications.length,2);
+
   assert.equal((await act(a,{type:'delete-wish',id:wish.id})).code,403);
   assert.equal((await act(a,{type:'wish',text:'CSRF'},'https://evil.example')).code,403);
   assert.equal((await act(a,{type:'status',film:'unknown',status:'watched'})).code,403);

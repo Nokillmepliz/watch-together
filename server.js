@@ -9,7 +9,7 @@ import {readFileSync,statSync,mkdirSync} from 'node:fs';
 import {resolve,dirname,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {catalog} from './catalog.js';
-import {validAvatar} from './drive-sync.js';
+import {validAvatar,cleanClarification} from './drive-sync.js';
 const root=dirname(fileURLToPath(import.meta.url));
 const validUser=/^[a-z0-9_-]{2,32}$/;
 const statuses=new Set(['none','want','watching','watched']);
@@ -29,6 +29,8 @@ export function openDB(path){
  CREATE TABLE IF NOT EXISTS ratings (user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, film TEXT NOT NULL, rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 10), PRIMARY KEY(user,film));
  CREATE TABLE IF NOT EXISTS comments (id TEXT PRIMARY KEY, film TEXT NOT NULL, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL, spoiler INTEGER NOT NULL DEFAULT 0);
  CREATE TABLE IF NOT EXISTS wishes (id TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('pending','done')));
+ CREATE TABLE IF NOT EXISTS wish_questions (id TEXT PRIMARY KEY, wish TEXT NOT NULL REFERENCES wishes(id) ON DELETE CASCADE, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL, candidate TEXT, url TEXT);
+ CREATE TABLE IF NOT EXISTS wish_replies (id TEXT PRIMARY KEY, question TEXT NOT NULL REFERENCES wish_questions(id) ON DELETE CASCADE, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL);
  `);if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='avatar'))db.exec("ALTER TABLE users ADD COLUMN avatar TEXT NOT NULL DEFAULT ''");return db;
 }
 export function createUser(db,id,name,password,admin=false){
@@ -47,7 +49,13 @@ function sharedData(db,user){
  for(const row of db.prepare('SELECT user,film,status FROM statuses').all())if(filmIds.has(row.film))status[row.user][row.film]=row.status;
  for(const row of db.prepare('SELECT user,film,rating FROM ratings').all())if(filmIds.has(row.film))ratings[row.user][row.film]=row.rating;
  const comments=db.prepare('SELECT * FROM comments ORDER BY time,id').all().filter(c=>filmIds.has(c.film)).map(c=>({...c,spoiler:!!c.spoiler}));
- const wishes=db.prepare('SELECT * FROM wishes ORDER BY time DESC,id DESC').all();
+ const wishes=db.prepare('SELECT * FROM wishes ORDER BY time DESC,id DESC').all().map(w=>({...w,clarifications:[]}));
+ const byWish=new Map(wishes.map(w=>[w.id,w])),byQuestion=new Map();
+ for(const q of db.prepare('SELECT * FROM wish_questions ORDER BY rowid').all()){
+   const question={id:q.id,user:q.user,time:q.time,text:q.text,...(q.candidate?{candidate:q.candidate}:{}),...(q.url?{url:q.url}:{}),replies:[]};
+   byWish.get(q.wish)?.clarifications.push(question);byQuestion.set(q.id,question);
+ }
+ for(const r of db.prepare('SELECT * FROM wish_replies ORDER BY rowid').all())byQuestion.get(r.question)?.replies.push({id:r.id,user:r.user,text:r.text,time:r.time});
  return {mode:'shared',user:{id:user.id,name:profiles[user.id].name,admin:profiles[user.id].admin},profiles,state:{version:1,profile:user.id,status,ratings,comments,wishes}};
 }
 function json(res,code,body,headers={}){res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(body))}
@@ -72,6 +80,16 @@ function applyAction(db,user,body){
    return !!db.prepare('DELETE FROM comments WHERE id=? AND user=?').run(id,user.id).changes;
  }else if(type==='delete-wish'&&typeof id==='string'){
    return !!db.prepare('DELETE FROM wishes WHERE id=? AND user=?').run(id,user.id).changes;
+ }else if(type==='wish-clarify'||type==='wish-reply'){
+   const action=cleanClarification(body);if(!action||!db.prepare("SELECT id FROM wishes WHERE id=? AND state='pending'").get(id))return false;
+   if(type==='wish-clarify'){
+     if(!user.admin)return false;
+     db.prepare('INSERT INTO wish_questions VALUES(?,?,?,?,?,?,?)').run(randomUUID(),id,user.id,action.text,now,action.candidate||null,action.url||null);
+   }else{
+     const q=db.prepare('SELECT id FROM wish_questions WHERE wish=? ORDER BY rowid DESC LIMIT 1').get(id);
+     if(!q||q.id!==action.question)return false;
+     db.prepare('INSERT INTO wish_replies VALUES(?,?,?,?,?)').run(randomUUID(),q.id,user.id,action.text,now);
+   }
  }else if(type==='wish-state'&&user.admin&&typeof id==='string'&&['pending','done'].includes(body.state)){
    return !!db.prepare('UPDATE wishes SET state=? WHERE id=?').run(body.state,id).changes;
  }else return false;
