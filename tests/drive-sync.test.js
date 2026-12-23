@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {unreadNotifications} from '../model.js';
-import {DriveSyncClient,DRIVE_HEADER,TAB_SESSION_KEY,replayDriveRows,driveConfigured,validAvatar,drivePollDelay,createDrivePoller} from '../drive-sync.js';
+import {DriveSyncClient,DRIVE_HEADER,TAB_SESSION_KEY,parsePrivateLinks,replayDriveRows,driveConfigured,validAvatar,drivePollDelay,createDrivePoller} from '../drive-sync.js';
 
 const config={clientId:'testing.apps.googleusercontent.com',appId:'1234',apiKey:'testing-public-key',filmIds:['1','2']};
 const time='2026-12-22T12:00:00.000Z';
@@ -41,13 +41,14 @@ test('unknown or blank spreadsheet is refused',()=>{
   assert.throws(()=>replayDriveRows([],actor1),{code:'WRONG_SHEET'});
   assert.throws(()=>replayDriveRows([['id','actor','time','event']],actor1),{code:'WRONG_SHEET'});
 });
-function fakeGoogle(initialRows=[[...DRIVE_HEADER]]){
+function fakeGoogle(initialRows=[[...DRIVE_HEADER]],privateRows=[]){
   const rows=structuredClone(initialRows),calls=[];
   let breakAppend=false,breakRead=false;
   async function fetch(url,options){
     calls.push({url,options});
     const token=options.headers.Authorization;
     if(url.includes('userinfo'))return {ok:true,json:async()=>({sub:token.split('-').at(-1)})};
+    if(url.includes('PrivateLinks'))return {ok:true,json:async()=>({values:structuredClone(privateRows)})};
     if(url.includes(':append')){
       const op=JSON.parse(options.body).values[0];rows.push(op);
       if(breakAppend){breakAppend=false;breakRead=true;throw Error('lost response')}
@@ -263,3 +264,18 @@ test('first Google join hides historical comment notifications but keeps comment
 });
 
 test('feedback is stored as a distinct shared event and retains clarification workflow',async()=>{const api=fakeGoogle(seed()),a=client(api,'101'),b=client(api,'102');await a.c.connect();await b.c.connect();const added=await b.c.action({type:'feedback',text:'Баг карточки'});const w=added.state.wishes[0];assert.equal(w.category,'feedback');assert.equal(JSON.parse(api.rows.at(-1)[3]).type,'feedback');const asked=await a.c.action({type:'wish-clarify',id:w.id,text:'Какая карточка?'});const q=asked.state.wishes[0].clarifications[0];assert.equal(unreadNotifications(asked.state).filter(n=>n.kind==='wish').length,0);assert.equal(unreadNotifications((await b.c.fetchSession()).state).filter(n=>n.kind==='wish').length,1);await b.c.action({type:'wish-reply',id:w.id,question:q.id,text:'Фильтр'});assert.equal((await a.c.action({type:'wish-state',id:w.id,state:'done'})).state.wishes[0].state,'done');});
+
+test('private bookmarks load only after Google membership and clear on logout',async()=>{
+ const rows=[['film_id','label','url','note','season'],['1','My bookmark','https://example.com/film','Personal','2'],['1','Duplicate','https://example.com/film','',''],['2','Bad URL','javascript:alert(1)','',''],['999','Unknown','https://example.com/other','','']];
+ const api=fakeGoogle(seed(),rows),a=client(api,'101');
+ assert.equal(Object.keys(a.c.privateLinks).length,0);
+ assert.equal(api.calls.length,0);
+ await a.c.connect();
+ assert.equal(a.c.privateLinks['1'][0].label,'My bookmark');assert.equal(a.c.privateLinks['1'][0].season,2);
+ assert.equal(a.c.privateLinks['1'].length,1);assert.equal(a.c.privateLinks['2'],undefined);assert.equal(a.c.privateLinks['999'],undefined);
+ assert.ok(!JSON.stringify([...a.storage.values]).includes('example.com'));
+ await a.c.action({type:'rating',film:'1',rating:7});assert.equal(a.c.privateLinks['1'].length,1);
+ a.c.disconnect();assert.equal(Object.keys(a.c.privateLinks).length,0);
+ assert.equal(Object.keys(parsePrivateLinks([['wrong header']],new Set(['1']))).length,0);
+ const third=client(api,'103');await assert.rejects(third.c.connect(),{code:'FULL'});assert.equal(Object.keys(third.c.privateLinks).length,0);
+});

@@ -1,18 +1,19 @@
 import {catalog} from './catalog.js?v=0.5.8';
 import {trailerOptions,externalTrailerOptions,trailerForFilm,trailerUrl,trailerEmbed} from './trailers.js?v=0.5.9';
-import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?v=0.5.8';
+import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?v=0.5.14';
 import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.5.8';
 const addedIds=new Set(['52863','2826']);
-const confirmedWatchLinks=id=>{const prior=priorWatchLinks(id);return prior.length||!addedIds.has(id)?prior:(updatedOfficialLinks[id]||[]).filter(x=>x.playable===true)};
+const confirmedWatchLinks=id=>{const prior=priorWatchLinks(id);const publicLinks=prior.length||!addedIds.has(id)?prior:(updatedOfficialLinks[id]||[]).filter(x=>x.playable===true);const privateLinks=driveMode&&!driveNeedsAuth&&me&&drive.connected?drive.privateLinks[id]||[]:[];return [...publicLinks,...privateLinks.filter(x=>!publicLinks.some(p=>p.url===x.url))]};
 import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRating,isRating,averageRating,ratingLabel,formatAverageRating,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText,wishCategoryOf, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop,unreadNotifications} from './model.js?v=0.5.13';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
-import {DriveSyncClient,createDrivePoller,validAvatar} from './drive-sync.js?v=0.5.13';
+import {DriveSyncClient,createDrivePoller,validAvatar} from './drive-sync.js?v=0.5.14';
 // Separate Watch Together OAuth project. Do not copy QuietDay configuration.
 // Public OAuth client ID, website/API-restricted Picker key and separate project number.
 const drive=new DriveSyncClient({clientId:"96837150940-efq1sgmas57brb1fdft4lbhnobone88q.apps.googleusercontent.com",apiKey:"AIzaSyAikxTXRLpNAC7-Z5Ni0ujOyTEzk41Y72k",appId:"96837150940",filmIds:catalog.map(f=>f.id)});
 const demoProfiles=structuredClone(profiles);
 let driveMode=false,driveReady=false,driveLoading=false,driveNeedsAuth=false;
+drive.onPrivateLinksCleared=()=>refreshViewingLinks();
 const fetchSession=()=>driveMode?drive.fetchSession():serverSession();
 const request=(path,body)=>driveMode?drive.request(path,body):serverRequest(path,body);
 const drivePoller=createDrivePoller({refresh:()=>refreshShared(),getView:()=>route().view});
@@ -185,13 +186,12 @@ function renderGrid(preserveCount=false){
   appendGrid();while(gridRendered<oldCount&&gridRendered<gridResults.length)appendGrid();
   if(gridRendered<gridResults.length&&'IntersectionObserver' in window){gridObserver=new IntersectionObserver(([entry])=>{if(entry.isIntersecting)appendGrid()},{rootMargin:'400px'});gridObserver.observe($('#catalog-more'))}
 }
-const providerIcons={'Кинопоиск':'К','Okko':'◉','Иви':'и','Wink':'W','DoramaLand':'D','DoramClub':'C',
- 'Doramastart':'D','Doramy.info':'D','PREMIER':'P','viju':'v','Netflix':'N','Dorama.city':'D','WeTV':'W'};
+const providerIcons={'Кинопоиск':'К','Okko':'◉','Иви':'и','Wink':'W','PREMIER':'P','viju':'v','Netflix':'N','WeTV':'W'};
 function providerButton(option,compact=false){
  const href=safeUrl(option.url),label=option.label;if(!href||option.playable!==true)return '';
  const title=option.season?label+' · '+option.season+' сезон':label;
  const name=compact?title:'Смотреть · '+title;
- return `<a href="${esc(href)}" class="secondary provider-button" target="_blank" rel="noopener noreferrer" title="${esc(option.note||'')}" aria-label="${esc('Смотреть · '+title)}"><span class="provider-icon provider-${Object.keys(providerIcons).indexOf(label)}" aria-hidden="true">${esc(providerIcons[label]||'↗')}</span>${esc(name)} ↗</a>`
+ return `<a href="${esc(href)}" class="secondary provider-button" target="_blank" rel="noopener noreferrer" title="${esc((option.private?'Личная закладка. ':'')+(option.note||''))}" aria-label="${esc('Смотреть · '+title)}"><span class="provider-icon provider-${Object.keys(providerIcons).indexOf(label)}" aria-hidden="true">${esc(providerIcons[label]||'↗')}</span>${esc(name)} ↗</a>`
 }
 function watchOptions(f){
  const options=confirmedWatchLinks(f.id);
@@ -205,6 +205,7 @@ function quickWatch(f){
 }
 function ratingSummary(id){const rating=getRating(state,id);return `<span>Моя оценка</span><strong class="rating-score${rating?' rated':''}">${rating?'★ '+rating+'/10':'☆ Оценить'}</strong><span class="rating-caret" aria-hidden="true">▾</span>`}
 function ratingMarkup(id){const rating=getRating(state,id);return `<details class="rating-editor" id="rating-editor"><summary id="rating-summary">${ratingSummary(id)}</summary><div class="rating-picker" role="group" aria-label="Оценка от 1 до 10">${Array.from({length:10},(_,i)=>i+1).map(n=>`<button type="button" class="rating-option${n===rating?' selected':''}" data-rating-value="${n}" data-rating-film="${esc(id)}" aria-label="Оценить на ${n} из 10" aria-pressed="${n===rating}">${n}</button>`).join('')}<button type="button" class="text-btn rating-reset" data-rating-value="0" data-rating-film="${esc(id)}" ${rating?'':'disabled'}>Сбросить</button></div></details>`}
+function refreshViewingLinks(){const r=route();if(r.view!=='detail')return;const f=filmById(r.id);if(!f)return;const quick=$('.status-wrap'),options=$('.watch-options');if(quick)quick.innerHTML=quickWatch(f);if(options)options.innerHTML=watchOptions(f)}
 function refreshRating(id,close=false){
  const editor=$('#rating-editor');if(!editor||route().view!=='detail'||route().id!==id)return;
  const rating=getRating(state,id);$('#rating-summary').innerHTML=ratingSummary(id);
@@ -292,17 +293,17 @@ function acceptDrive(){
     const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({name,chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.13 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
-  }).catch(error=>{if($('#drive-error'))$('#drive-error').textContent=error.message;if(driveMode){driveNeedsAuth=true;updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.14 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+  }).catch(error=>{if($('#drive-error'))$('#drive-error').textContent=error.message;if(driveMode){driveNeedsAuth=true;refreshViewingLinks();updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
-  if(driveMode&&['AUTH_REQUIRED','PERMISSION','NOT_FOUND'].includes(error?.code)){drive.forgetTabSession();driveNeedsAuth=true;drivePoller.stop();updateHeader();toast(error.message)}
+  if(driveMode&&['AUTH_REQUIRED','PERMISSION','NOT_FOUND'].includes(error?.code)){drive.forgetTabSession();driveNeedsAuth=true;drive.privateLinks=Object.create(null);drivePoller.stop();updateHeader();refreshViewingLinks();toast(error.message)}
 }
 function leaveDrive(){
   wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.13';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.14';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -393,7 +394,7 @@ function renderLogin(){
 }
 async function refreshShared(manual=false){
  if(!shared||!me||busy||document.hidden||driveNeedsAuth)return;
- const snapshot=revision;try{const data=await fetchSession();if(snapshot!==revision||busy||!me)return;if(!data?.user){me=null;wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';renderLogin();return}if(JSON.stringify(data.state)!==JSON.stringify(state)||JSON.stringify(data.profiles)!==JSON.stringify(profiles)){
+ const snapshot=revision,previousLinks=JSON.stringify(drive.privateLinks);try{const data=await fetchSession();if(snapshot!==revision||busy||!me)return;if(previousLinks!==JSON.stringify(drive.privateLinks))refreshViewingLinks();if(!data?.user){me=null;wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';renderLogin();return}if(JSON.stringify(data.state)!==JSON.stringify(state)||JSON.stringify(data.profiles)!==JSON.stringify(profiles)){
    const activeRoute=route(),oldMyStatus=JSON.stringify(state.status[state.profile]||{});applyShared(data);updateHeader();
    if(activeRoute.view==='detail'&&filmById(activeRoute.id)&&$('#comments-list')){
      renderComments(activeRoute.id);renderWatchers(activeRoute.id);refreshRating(activeRoute.id);if($('#my-status'))$('#my-status').value=getStatus(state,activeRoute.id);
@@ -528,10 +529,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.13 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.14 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.13 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.14 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }
