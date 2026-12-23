@@ -2,6 +2,7 @@ import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {catalog} from '../catalog.js';
 import {watchLinks as originalWatchLinks} from '../watch-links.js';
+import {newWatchLinks} from '../catalog-added.js';
 import {trailers,trailerUrl,trailerEmbed} from '../trailers.js';
 import {watchLinks,confirmedWatchLinks} from '../watch-links-expanded.js';
 test('all available trailers have unique verified embed IDs; unavailable trailer is hidden',()=>{
@@ -15,10 +16,10 @@ test('all available trailers have unique verified embed IDs; unavailable trailer
  }
  for(const bad of [null,'','../evil','<script>','https://x.com','x'.repeat(12)])assert.equal(trailerEmbed(bad),'');
 });
-test('expanded official provider URLs follow the agreed four-service order',()=>{
- const providers=['Кинопоиск','Okko','Иви','Wink'];
- const domains=['www.kinopoisk.ru','okko.tv','www.ivi.tv','wink.ru'];
- for(const {id} of catalog.slice(17)){
+test('approved provider URLs follow the agreed order without duplicates',()=>{
+ const providers=['Кинопоиск','Okko','Иви','Wink','DoramaLand','DoramClub'];
+ const domains=['www.kinopoisk.ru','okko.tv','www.ivi.tv','wink.ru','doramaland.studio','www.doramclub.com'];
+ for(const {id} of catalog){
   assert.ok(Array.isArray(watchLinks[id]));let prior=-1;
   for(const x of watchLinks[id]){
    const position=providers.indexOf(x.label);assert.ok(position>prior);prior=position;
@@ -28,14 +29,33 @@ test('expanded official provider URLs follow the agreed four-service order',()=>
   }
  }
 });
-test('existing owner-maintained provider entries are untouched by expansion',()=>{
- for(const {id} of catalog.slice(0,17))assert.deepEqual(watchLinks[id],originalWatchLinks[id]);
+test('title pages follow the original links and point to distinct titles',()=>{
+ const land=new Set(),club=new Set();
+ for(const {id} of catalog){
+  const original=originalWatchLinks[id]??newWatchLinks[id];
+  assert.deepEqual(watchLinks[id].slice(0,original.length),original);
+  for(const {label,url} of confirmedWatchLinks(id)){
+   if(label==='DoramaLand'){
+    assert.match(url,/^https:\/\/doramaland\.studio\/[a-z0-9_]+_\d+$/);
+    assert.ok(!land.has(url));land.add(url);
+   }
+   if(label==='DoramClub'){
+    assert.match(url,/^https:\/\/www\.doramclub\.com\/\d+-[a-z0-9-]+$/);
+    assert.ok(!club.has(url));club.add(url);
+   }
+  }
+ }
+ assert.equal(land.size,64);
+ assert.equal(club.size,127);
+ assert.deepEqual(confirmedWatchLinks('65502').map(x=>x.url),['https://doramaland.studio/slava_25','https://www.doramclub.com/2336-the-glory']);
+ assert.equal(confirmedWatchLinks('9440').at(-1).url,'https://www.doramclub.com/5231-signal');
 });
 test("unavailable and information-only providers are hidden",()=>{
- assert.deepEqual(confirmedWatchLinks("62357"),[]);
- assert.deepEqual(confirmedWatchLinks("86298").map(x=>x.label),["Кинопоиск","Wink"]);
+ const before=confirmedWatchLinks("62357");
+ assert.deepEqual(before.map(x=>x.label),["DoramaLand","DoramClub"]);
+ assert.deepEqual(confirmedWatchLinks("86298").map(x=>x.label),["Кинопоиск","Wink","DoramClub"]);
  watchLinks["62357"].push({label:"Кинопоиск",url:"https://www.kinopoisk.ru/series/4934994/",playable:false});
- try{assert.deepEqual(confirmedWatchLinks("62357"),[])}finally{watchLinks["62357"].pop()}
+ try{assert.deepEqual(confirmedWatchLinks("62357"),before)}finally{watchLinks["62357"].pop()}
 });
 
 test("restored direct cinema pages, not generic title catalog",()=>{
@@ -43,5 +63,5 @@ test("restored direct cinema pages, not generic title catalog",()=>{
  for(const [id,hash] of Object.entries(expected)){
   assert.equal(confirmedWatchLinks(id)[0].url,"https://hd.kinopoisk.ru/film/"+hash);
  }
- assert.deepEqual(confirmedWatchLinks("7269").map(x=>x.label),["Okko","Wink"]);
+ assert.deepEqual(confirmedWatchLinks("7269").map(x=>x.label),["Okko","Wink","DoramClub"]);
 });

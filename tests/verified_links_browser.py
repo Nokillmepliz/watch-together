@@ -7,7 +7,25 @@ ROOT=Path(__file__).resolve().parents[1]
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 URL=f'http://127.0.0.1:{server.server_port}/'
-cases={'62357':[],'42756':[],'75084':['Иви'],'64111':[],'46260':[],'33840':['Кинопоиск','Okko','Wink'],'62248':[],'36183':['Кинопоиск','Okko','Wink'],'16150':['Кинопоиск','Okko','Wink'],'67633':[],'7269':['Okko','Wink'],'52656':[],'42529':['Кинопоиск','Okko','Wink'],'65502':['DoramaLand'],'45540':[],'9440':['Кинопоиск','Okko','Wink'],'86298':['Кинопоиск','Wink']}
+cases={
+ '62357': ['DoramaLand', 'DoramClub'],
+ '42756': ['DoramaLand', 'DoramClub'],
+ '75084': ['Иви', 'DoramClub'],
+ '64111': ['DoramClub'],
+ '46260': ['DoramClub'],
+ '33840': ['Кинопоиск', 'Okko', 'Wink', 'DoramClub'],
+ '62248': ['DoramaLand', 'DoramClub'],
+ '36183': ['Кинопоиск', 'Okko', 'Wink', 'DoramaLand', 'DoramClub'],
+ '16150': ['Кинопоиск', 'Okko', 'Wink', 'DoramaLand', 'DoramClub'],
+ '67633': ['DoramaLand', 'DoramClub'],
+ '7269': ['Okko', 'Wink', 'DoramClub'],
+ '52656': ['DoramaLand', 'DoramClub'],
+ '42529': ['Кинопоиск', 'Okko', 'Wink', 'DoramaLand', 'DoramClub'],
+ '65502': ['DoramaLand', 'DoramClub'],
+ '45540': ['DoramaLand', 'DoramClub'],
+ '9440': ['Кинопоиск', 'Okko', 'Wink', 'DoramClub'],
+ '86298': ['Кинопоиск', 'Wink', 'DoramClub'],
+}
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
  for width,height in [(1920,1000),(390,844)]:

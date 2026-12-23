@@ -1,6 +1,6 @@
 import {catalog} from './catalog.js?v=0.4.0';
 import {trailers,trailerUrl,trailerEmbed} from './trailers.js?v=0.4.0';
-import {confirmedWatchLinks} from './watch-links-expanded.js?v=0.4.0';
+import {confirmedWatchLinks} from './watch-links-expanded.js?v=0.4.0-2';
 import {profiles,labels,readState,saveState,setStatus,getStatus,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText, safeUrl,key} from './model.js';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
@@ -137,7 +137,7 @@ function renderGrid(preserveCount=false){
   appendGrid();while(gridRendered<oldCount&&gridRendered<gridResults.length)appendGrid();
   if(gridRendered<gridResults.length&&'IntersectionObserver' in window){gridObserver=new IntersectionObserver(([entry])=>{if(entry.isIntersecting)appendGrid()},{rootMargin:'400px'});gridObserver.observe($('#catalog-more'))}
 }
-const providerIcons={'Кинопоиск':'К','Okko':'◉','Иви':'и','Wink':'W','DoramaLand':'D'};
+const providerIcons={'Кинопоиск':'К','Okko':'◉','Иви':'и','Wink':'W','DoramaLand':'D','DoramClub':'C'};
 function providerButton(option,compact=false){
  const href=safeUrl(option.url),label=option.label;if(!href||option.playable!==true)return '';
  const name=compact?label:'Смотреть · '+label;

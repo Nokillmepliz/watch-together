@@ -187,7 +187,7 @@ img.image-error{visibility:hidden}.poster-link:has(img.image-error)::before{cont
 /* Streaming providers and on-demand official trailer */
 .provider-button{white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
 .provider-icon{display:inline-grid;place-items:center;width:20px;flex:none;font-size:18px;font-weight:900;line-height:1}
-.provider-0{color:#ff8046}.provider-1{color:#ae9aff}.provider-2{color:#fd648a}.provider-3{color:#ffa151}.provider-4{color:#55d9ca}
+.provider-0{color:#ff8046}.provider-1{color:#ae9aff}.provider-2{color:#fd648a}.provider-3{color:#ffa151}.provider-4{color:#55d9ca}.provider-5{color:#86c5ff}
 .trailer-button{white-space:nowrap}
 #trailer-dialog{width:98vw;max-width:98vw;height:97dvh;max-height:97dvh;overflow:hidden;padding:0;background:#0d0e12;border-radius:12px}
 #trailer-dialog[open]{display:flex;flex-direction:column}
