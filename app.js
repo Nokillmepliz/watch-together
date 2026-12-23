@@ -4,7 +4,7 @@ import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?
 import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.4.1';
 const addedIds=new Set(['52863','2826']);
 const confirmedWatchLinks=id=>{const prior=priorWatchLinks(id);return prior.length||!addedIds.has(id)?prior:(updatedOfficialLinks[id]||[]).filter(x=>x.playable===true)};
-import {profiles,labels,readState,saveState,setStatus,getStatus,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop} from './model.js?v=0.4.10';
+import {profiles,labels,readState,saveState,setStatus,getStatus,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop} from './model.js?v=0.4.12';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
 import {DriveSyncClient,createDrivePoller,validAvatar} from './drive-sync.js?v=0.4.6';
@@ -203,7 +203,7 @@ function acceptDrive(){
     const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({name,chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.11 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.12 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if($('#drive-error'))$('#drive-error').textContent=error.message;if(driveMode){driveNeedsAuth=true;updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
@@ -212,7 +212,7 @@ function driveAuthExpired(error){
 function leaveDrive(){
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.4.11';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.4.12';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -414,10 +414,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.11 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.12 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.11 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.12 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

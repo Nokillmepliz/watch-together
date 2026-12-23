@@ -28,7 +28,12 @@ export function addWish(state,text,id=crypto.randomUUID(),time=new Date().toISOS
 export function removeOwn(state,collection,id){if(!['comments','wishes'].includes(collection))return false;let i=state[collection].findIndex(x=>x.id===id&&x.user===state.profile);if(i===-1)return false;state[collection].splice(i,1);return true}
 export function filterCatalog(catalog,state,{query='',status='all',genre='all'}={}){
   const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  return catalog.filter(f=>{const hay=[f.title,f.original,f.year,f.country,f.type,...f.genres,...f.cast].join(' ').toLowerCase();const matches=words.some(w=>w.length===1)?hay.includes(words.join(' ')):words.every(w=>hay.includes(w));const current=getStatus(state,f.id);return matches&&(status==='all'||(status==='unwatched'?current!=='watched':current===status))&&(genre==='all'||f.genres.includes(genre))});
+  const result=catalog.filter(f=>{const hay=[f.title,f.original,f.year,f.country,f.type,...f.genres,...f.cast].join(' ').toLowerCase();const matches=words.some(w=>w.length===1)?hay.includes(words.join(' ')):words.every(w=>hay.includes(w));const current=getStatus(state,f.id);return matches&&(status==='all'||(status==='unwatched'?current!=='watched':current===status))&&(genre==='all'||f.genres.includes(genre))});
+  if(status==='unwatched'){
+    const priority={watching:0,want:1,none:2};
+    result.sort((a,b)=>(priority[getStatus(state,a.id)]??2)-(priority[getStatus(state,b.id)]??2));
+  }
+  return result;
 }
 export function pendingText(state){return state.wishes.filter(w=>w.state==='pending').map(w=>profiles[w.user].name+': '+w.text).join('\n\n')}
 export function safeUrl(s){try{const u=new URL(s);return u.protocol==='https:'?u.href:null}catch{return null}}

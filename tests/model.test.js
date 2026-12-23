@@ -41,3 +41,18 @@ test('unwatched filter includes all incomplete statuses for current profile and 
  assert.ok(friends.some(f=>f.id==='42756'));assert.ok(!friends.some(f=>f.id==='33840'));
  assert.equal(setStatus(s,'33840','unwatched'),false);
 });
+
+test('unwatched sorts watching first then want then unmarked, stable within groups',()=>{
+ const s=createState();
+ const titles=catalog.slice(0,8);
+ for(const f of titles)setStatus(s,f.id,'none');
+ setStatus(s,titles[3].id,'watching');setStatus(s,titles[6].id,'watching');
+ setStatus(s,titles[0].id,'want');setStatus(s,titles[5].id,'want');
+ setStatus(s,titles[2].id,'watched');
+ const ids=fs=>fs.map(f=>f.id);
+ assert.deepEqual(ids(filterCatalog(titles,s,{status:'unwatched'})),ids([titles[3],titles[6],titles[0],titles[5],titles[1],titles[4],titles[7]]));
+ assert.deepEqual(ids(filterCatalog(titles,s,{status:'all'})),ids(titles));
+ assert.deepEqual(ids(filterCatalog(titles,s,{status:'want'})),ids([titles[0],titles[5]]));
+ assert.deepEqual(ids(filterCatalog(titles,s,{status:'watching'})),ids([titles[3],titles[6]]));
+ assert.deepEqual(ids(titles),ids(catalog.slice(0,8)));
+});
