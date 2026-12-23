@@ -24,6 +24,7 @@ const cleanAction=(body,filmIds)=>{
   if(body?.type==='profile'){const name=textField(body.name,40);return name&&validAvatar(body.avatar)?{type:'profile',name,avatar:body.avatar}:null}
   if(['join','rename'].includes(body?.type)){const name=textField(body.name,40);return name?{type:body.type,name}:null}
   if(body?.type==='status'&&film&&STATUSES.has(body.status))return {type:'status',film,status:body.status};
+  if(body?.type==='rating'&&film&&Number.isInteger(body.rating)&&body.rating>=0&&body.rating<=10)return {type:'rating',film,rating:body.rating};
   if(body?.type==='comment'&&film){const text=textField(body.text,1500);return text?{type:'comment',film,text,spoiler:body.spoiler===true}:null}
   if(body?.type==='wish'){const text=textField(body.text,2000);return text?{type:'wish',text}:null}
   if(['delete-comment','delete-wish'].includes(body?.type)&&typeof body.id==='string'&&EVENT_ID.test(body.id))return {type:body.type,id:body.id};
@@ -46,7 +47,7 @@ function matchingHeader(rows){return Array.isArray(rows?.[0])&&DRIVE_HEADER.ever
  */
 export function replayDriveRows(rows,actor,filmIds=null){
   if(!matchingHeader(rows))throw problem('WRONG_SHEET','Это не таблица «Смотрим вместе»: проверьте вкладку WatchTogether и первую строку.');
-  const profiles={},status={},comments=[],wishes=[],seen=new Set(),applied=new Set();
+  const profiles={},status={},ratings={},comments=[],wishes=[],seen=new Set(),applied=new Set();
   for(const row of rows.slice(1)){
     const op=parseRow(row,filmIds);if(!op||seen.has(op.id))continue;
     seen.add(op.id);
@@ -54,7 +55,7 @@ export function replayDriveRows(rows,actor,filmIds=null){
     if(a.type==='join'){
       if(!Object.hasOwn(profiles,who)&&Object.keys(profiles).length<2){
         profiles[who]={name:a.name,letter:Array.from(a.name)[0].toLocaleUpperCase('ru'),admin:Object.keys(profiles).length===0};
-        status[who]={};applied.add(id);
+        status[who]={};ratings[who]={};applied.add(id);
       }
       continue;
     }
@@ -63,6 +64,8 @@ export function replayDriveRows(rows,actor,filmIds=null){
       profiles[who].name=a.name;profiles[who].letter=Array.from(a.name)[0].toLocaleUpperCase('ru');if(a.type==='profile')profiles[who].avatar=a.avatar;
     }else if(a.type==='status'){
       if(a.status==='none')delete status[who][a.film];else status[who][a.film]=a.status;
+    }else if(a.type==='rating'){
+      if(a.rating===0)delete ratings[who][a.film];else ratings[who][a.film]=a.rating;
     }else if(a.type==='comment'){
       comments.push({id,film:a.film,user:who,text:a.text,time,spoiler:a.spoiler});
     }else if(a.type==='wish'){
@@ -76,7 +79,7 @@ export function replayDriveRows(rows,actor,filmIds=null){
     applied.add(id);
   }
   const member=Object.hasOwn(profiles,actor)?profiles[actor]:null;
-  return {data:{mode:'shared',user:member?{id:actor,name:member.name,admin:member.admin}:null,profiles,state:{version:1,profile:actor,status,comments,wishes}},seen,applied};
+  return {data:{mode:'shared',user:member?{id:actor,name:member.name,admin:member.admin}:null,profiles,state:{version:1,profile:actor,status,ratings,comments,wishes}},seen,applied};
 }
 function allowed(action,data){
   if(!data.user||!action||action.type==='join')return false;

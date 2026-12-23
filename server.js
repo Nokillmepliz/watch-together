@@ -26,6 +26,7 @@ export function openDB(path){
  CREATE TABLE IF NOT EXISTS users (id TEXT PRIMARY KEY, name TEXT NOT NULL, salt TEXT NOT NULL, pass TEXT NOT NULL, admin INTEGER NOT NULL DEFAULT 0);
  CREATE TABLE IF NOT EXISTS sessions (token_hash TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, expires INTEGER NOT NULL);
  CREATE TABLE IF NOT EXISTS statuses (user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, film TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('want','watching','watched')), PRIMARY KEY(user,film));
+ CREATE TABLE IF NOT EXISTS ratings (user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, film TEXT NOT NULL, rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 10), PRIMARY KEY(user,film));
  CREATE TABLE IF NOT EXISTS comments (id TEXT PRIMARY KEY, film TEXT NOT NULL, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL, spoiler INTEGER NOT NULL DEFAULT 0);
  CREATE TABLE IF NOT EXISTS wishes (id TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('pending','done')));
  `);if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='avatar'))db.exec("ALTER TABLE users ADD COLUMN avatar TEXT NOT NULL DEFAULT ''");return db;
@@ -42,11 +43,12 @@ function getUser(db,req){
 }
 function sharedData(db,user){
  const people=db.prepare('SELECT id,name,admin,avatar FROM users ORDER BY id').all(), profiles=Object.fromEntries(people.map(p=>[p.id,{name:p.name,letter:Array.from(p.name)[0].toUpperCase(),admin:!!p.admin,avatar:p.avatar}]));
- const status=Object.fromEntries(people.map(p=>[p.id,{}]));
+ const status=Object.fromEntries(people.map(p=>[p.id,{}])),ratings=Object.fromEntries(people.map(p=>[p.id,{}]));
  for(const row of db.prepare('SELECT user,film,status FROM statuses').all())if(filmIds.has(row.film))status[row.user][row.film]=row.status;
+ for(const row of db.prepare('SELECT user,film,rating FROM ratings').all())if(filmIds.has(row.film))ratings[row.user][row.film]=row.rating;
  const comments=db.prepare('SELECT * FROM comments ORDER BY time,id').all().filter(c=>filmIds.has(c.film)).map(c=>({...c,spoiler:!!c.spoiler}));
  const wishes=db.prepare('SELECT * FROM wishes ORDER BY time DESC,id DESC').all();
- return {mode:'shared',user:{id:user.id,name:profiles[user.id].name,admin:profiles[user.id].admin},profiles,state:{version:1,profile:user.id,status,comments,wishes}};
+ return {mode:'shared',user:{id:user.id,name:profiles[user.id].name,admin:profiles[user.id].admin},profiles,state:{version:1,profile:user.id,status,ratings,comments,wishes}};
 }
 function json(res,code,body,headers={}){res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(body))}
 function readJSON(req){return new Promise((ok,fail)=>{let buf=[];let n=0;req.on('data',c=>{n+=c.length;if(n>16000){fail(Error('request too large'));req.destroy()}else buf.push(c)});req.on('end',()=>{try{ok(JSON.parse(Buffer.concat(buf).toString('utf8')))}catch{fail(Error('invalid JSON'))}});req.on('error',fail)})}
@@ -59,6 +61,9 @@ function applyAction(db,user,body){
  }else if(type==='status'&&filmIds.has(film)&&statuses.has(body.status)){
    if(body.status==='none')db.prepare('DELETE FROM statuses WHERE user=? AND film=?').run(user.id,film);
    else db.prepare('INSERT INTO statuses(user,film,status) VALUES(?,?,?) ON CONFLICT(user,film) DO UPDATE SET status=excluded.status').run(user.id,film,body.status);
+ }else if(type==='rating'&&filmIds.has(film)&&Number.isInteger(body.rating)&&body.rating>=0&&body.rating<=10){
+   if(body.rating===0)db.prepare('DELETE FROM ratings WHERE user=? AND film=?').run(user.id,film);
+   else db.prepare('INSERT INTO ratings(user,film,rating) VALUES(?,?,?) ON CONFLICT(user,film) DO UPDATE SET rating=excluded.rating').run(user.id,film,body.rating);
  }else if(type==='comment'&&filmIds.has(film)&&text&&text.length<=1500){
    db.prepare('INSERT INTO comments VALUES(?,?,?,?,?,?)').run(randomUUID(),film,user.id,text,now,body.spoiler===true?1:0);
  }else if(type==='wish'&&text&&text.length<=2000){

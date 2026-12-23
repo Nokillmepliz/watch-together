@@ -75,3 +75,6 @@ const poll = createDrivePoller({
 Официальные источники: [Google Identity Services token model](https://developers.google.com/identity/oauth2/web/guides/use-token-model), [Google Picker](https://developers.google.com/workspace/drive/picker/guides/web-picker), [области доступа Sheets](https://developers.google.com/workspace/sheets/api/scopes), [append](https://developers.google.com/workspace/sheets/api/reference/rest/v4/spreadsheets.values/append), [квоты Sheets](https://developers.google.com/workspace/sheets/api/limits), [OpenID Connect userinfo](https://developers.google.com/identity/openid-connect/openid-connect).
 
 В версии 0.4.3 кнопка имени открывает редактор профиля: имя и маленький JPEG-аватар (96×96, не более 11 000 символов) сохраняются новым событием; личность Google, отметки и история остаются прежними. Аватар хранится в общей таблице и виден её двум доверенным редакторам.
+
+## Оценки (0.5.0)
+Новая оценка сохраняется в существующем журнале как `{"type":"rating","film":"62357","rating":8}`. Целое от 1 до 10; 0 снимает только собственную оценку. Общая таблица и её четырёхколоночный формат не меняются, прежние события продолжают читаться.

@@ -56,3 +56,17 @@ test('unwatched sorts watching first then want then unmarked, stable within grou
  assert.deepEqual(ids(filterCatalog(titles,s,{status:'watching'})),ids([titles[3],titles[6]]));
  assert.deepEqual(ids(titles),ids(catalog.slice(0,8)));
 });
+
+import {getRating,setRating} from '../model.js';
+test('ratings migrate old local saves, are independent, can be changed and reset',()=>{
+ const old=createState();delete old.ratings;const s=normalizeState(old);
+ assert.deepEqual(s.ratings,{alex:{},friend:{}});
+ assert.equal(getRating(s,'62357'),0);assert.equal(setRating(s,'62357',8),true);
+ assert.equal(getRating(s,'62357'),8);
+ s.profile='friend';assert.equal(getRating(s,'62357'),0);assert.equal(setRating(s,'62357',9),true);
+ assert.equal(getRating(s,'62357','alex'),8);assert.equal(getRating(s,'62357'),9);
+ for(const bad of [-1,11,8.5,'8',null,NaN])assert.equal(setRating(s,'62357',bad),false);
+ assert.equal(setRating(s,'__proto__',10),false);assert.equal(setRating(s,'62357',0),true);
+ const saved=normalizeState(s);assert.equal(getRating(saved,'62357','friend'),0);assert.equal(getRating(saved,'62357','alex'),8);
+ assert.deepEqual(saved.status,old.status);assert.deepEqual(saved.comments,old.comments);
+});

@@ -152,3 +152,26 @@ test('no saved token when checkbox disabled, and expired or invalid identity can
  await a.connect();now+=3601000;assert.equal(await make().restore(),null);assert.equal(tab.getItem(TAB_SESSION_KEY),undefined);
  a.disconnect()
 });
+
+test('ratings replay from legacy sheets, stay isolated per actor, validate and clear only own score',()=>{
+ const rows=seed();
+ rows.push(row('s1',actor1,{type:'status',film:'1',status:'watched'}),row('r1',actor1,{type:'rating',film:'1',rating:8,user:actor2}),row('r2',actor2,{type:'rating',film:'1',rating:9}),row('r3',actor1,{type:'rating',film:'1',rating:7}),row('bad',actor1,{type:'rating',film:'1',rating:11}),row('bad2',actor1,{type:'rating',film:'2',rating:'8'}),row('bad3','g_103',{type:'rating',film:'1',rating:10}),row('bad4',actor1,{type:'rating',film:'999',rating:10}));
+ let {data}=replayDriveRows(rows,actor1,new Set(['1','2']));
+ assert.deepEqual(data.state.ratings,{[actor1]:{'1':7},[actor2]:{'1':9}});
+ assert.equal(data.state.status[actor1]['1'],'watched');
+ rows.push(row('r4',actor1,{type:'rating',film:'1',rating:0}));
+ ({data}=replayDriveRows(rows,actor2,new Set(['1','2'])));
+ assert.deepEqual(data.state.ratings,{[actor1]:{},[actor2]:{'1':9}});
+ assert.equal(data.state.status[actor1]['1'],'watched');
+});
+test('independent Google clients save and clear ratings, both see latest rating without changing sheet schema',async()=>{
+ const api=fakeGoogle(seed()),a=client(api,'101'),b=client(api,'102');
+ await a.c.connect();await b.c.connect();
+ await Promise.all([a.c.action({type:'rating',film:'1',rating:8}),b.c.action({type:'rating',film:'1',rating:9})]);
+ assert.deepEqual((await a.c.fetchSession()).state.ratings,{[actor1]:{'1':8},[actor2]:{'1':9}});
+ await a.c.action({type:'rating',film:'1',rating:0});
+ assert.deepEqual((await b.c.fetchSession()).state.ratings,{[actor1]:{},[actor2]:{'1':9}});
+ assert.deepEqual(api.rows[0],DRIVE_HEADER);
+ assert.ok(api.rows.every(r=>r.length===4));
+ await assert.rejects(a.c.action({type:'rating',film:'1',rating:11}));
+});

@@ -15,6 +15,12 @@ test('private shared server: auth, isolated statuses, shared comments and wishes
   assert.equal((await act(a,{type:'status',film:'62357',status:'watched',user:'friend'})).code,200);
   assert.equal((await act(b,{type:'status',film:'62357',status:'watching'})).code,200);
   const updated=await call('session',{cookie:a.cookie});assert.equal(updated.body.state.status.alex['62357'],'watched');assert.equal(updated.body.state.status.friend['62357'],'watching');
+  assert.equal((await act(a,{type:'rating',film:'62357',rating:8,user:'friend'})).code,200);
+  assert.equal((await act(b,{type:'rating',film:'62357',rating:9})).code,200);
+  assert.equal((await act(a,{type:'rating',film:'62357',rating:11})).code,403);
+  const rated=await call('session',{cookie:b.cookie});assert.equal(rated.body.state.ratings.alex['62357'],8);assert.equal(rated.body.state.ratings.friend['62357'],9);
+  assert.equal((await act(a,{type:'rating',film:'62357',rating:0})).code,200);
+  const reset=await call('session',{cookie:b.cookie});assert.equal(reset.body.state.ratings.alex['62357'],undefined);assert.equal(reset.body.state.ratings.friend['62357'],9);
   const written=await act(a,{type:'comment',film:'62357',text:'Комментарий',spoiler:true,user:'friend'}),comment=written.body.state.comments[0];assert.equal(comment.user,'alex');
   assert.equal((await call('session',{cookie:b.cookie})).body.state.comments[0].text,'Комментарий');
   const edit=await act(a,{type:'profile',name:'Саня',avatar:'data:image/jpeg;base64,/9j/2Q==',user:'friend'});assert.equal(edit.body.user.name,'Саня');assert.equal(edit.body.profiles.friend.name,'Друг');assert.equal(edit.body.profiles.alex.avatar,'data:image/jpeg;base64,/9j/2Q==');assert.equal(edit.body.state.comments[0].user,'alex');
