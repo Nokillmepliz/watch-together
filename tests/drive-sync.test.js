@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {unreadNotifications} from '../model.js';
 import {DriveSyncClient,DRIVE_HEADER,TAB_SESSION_KEY,replayDriveRows,driveConfigured,validAvatar,drivePollDelay,createDrivePoller} from '../drive-sync.js';
 
 const config={clientId:'testing.apps.googleusercontent.com',appId:'1234',apiKey:'testing-public-key',filmIds:['1','2']};
@@ -235,4 +236,27 @@ test('notification read operation works across two Google sessions and rejects o
  const read=await b.c.action({type:'notification-read',id});
  assert.deepEqual(read.state.notificationReads,[id]);assert.deepEqual((await a.c.fetchSession()).state.notificationReads,[]);
  b.c.disconnect();await b.c.connect();assert.deepEqual((await b.c.fetchSession()).state.notificationReads,[id]);
+});
+
+test('first Google join hides historical comment notifications but keeps comments and later alerts',async()=>{
+ const api=fakeGoogle(),a=client(api,'101'),b=client(api,'102');
+ await a.c.connect({name:'Саня'});
+ const first=await a.c.action({type:'comment',film:'1',text:'До подключения'});
+ const oldId=first.state.comments[0].id;
+ const wish=(await a.c.action({type:'wish',text:'Что за фильм?'})).state.wishes[0];
+ await a.c.action({type:'wish-clarify',id:wish.id,text:'Нужно уточнение'});
+ const joined=await b.c.connect({name:'Друг'});
+ assert.equal(joined.state.comments[0].text,'До подключения');
+ assert.deepEqual(joined.state.notificationReads,[oldId]);
+ assert.deepEqual(unreadNotifications(joined.state).map(n=>n.kind),['wish']);
+ const next=await a.c.action({type:'comment',film:'2',text:'После подключения'});
+ const newId=next.state.comments.at(-1).id;
+ const updated=await b.c.fetchSession();
+ assert.deepEqual(unreadNotifications(updated.state).filter(n=>n.kind==='comment').map(n=>n.id),[newId]);
+ b.c.disconnect();await b.c.connect();
+ assert.deepEqual(unreadNotifications((await b.c.fetchSession()).state).filter(n=>n.kind==='comment').map(n=>n.id),[newId]);
+ await b.c.action({type:'notification-read',id:newId});
+ assert.deepEqual(unreadNotifications((await b.c.fetchSession()).state).map(n=>n.kind),['wish']);
+ const other=await b.c.action({type:'comment',film:'1',text:'Ответ друга'});
+ assert.deepEqual(unreadNotifications((await a.c.fetchSession()).state).filter(n=>n.kind==='comment').map(n=>n.id),[other.state.comments.at(-1).id]);
 });

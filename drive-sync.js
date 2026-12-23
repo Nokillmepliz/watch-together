@@ -75,6 +75,9 @@ export function replayDriveRows(rows,actor,filmIds=null){
       if(!Object.hasOwn(profiles,who)&&Object.keys(profiles).length<2){
         profiles[who]={name:a.name,letter:Array.from(a.name)[0].toLocaleUpperCase('ru'),admin:Object.keys(profiles).length===0};
         status[who]={};ratings[who]={};applied.add(id);
+        // Joining establishes the notification baseline from the shared event order,
+        // not device clocks. Existing comments stay visible but are not new alerts.
+        if(who===actor)for(const comment of comments)if(comment.user!==actor)notificationReads.add(comment.id);
       }
       continue;
     }
