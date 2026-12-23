@@ -16,7 +16,7 @@ const statuses=new Set(['none','want','watching','watched']);
 const hash=t=>createHash('sha256').update(t).digest('hex');
 const filmIds=new Set(catalog.map(x=>x.id));
 const sessionAge=7*24*60*60*1000;
-const staticFiles=new Set(['index.html','app.js','styles.css','catalog.js','catalog-added.js','model.js','icon.svg','tmdb-logo.svg','shared.js','drive-sync.js','trailers.js','watch-links.js','watch-links-expanded.js']);
+const staticFiles=new Set(['index.html','app.js','styles.css','catalog.js','catalog-added.js','model.js','icon.svg','tmdb-logo.svg','shared.js','drive-sync.js','trailers.js','watch-links.js','watch-links-expanded.js','poster-cache.js']);
 const MIME={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp'};
 export function openDB(path){
  if(path!==':memory:')mkdirSync(dirname(resolve(path)),{recursive:true,mode:0o700});

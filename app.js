@@ -38,10 +38,10 @@ function updateHeader(){
   const gb=$('#drive-button');gb.hidden=shared&&!driveMode;
   gb.textContent=driveMode?(driveNeedsAuth?'Войти снова': 'Диск подключён'):'Google Drive';
   if(shared){
-    $('#profile').hidden=true;$('#shared-name').hidden=false;$('#shared-name').textContent=me.name;$('#shared-name').title='Изменить имя профиля';$('#logout').hidden=false;
+    $('#guest-name').hidden=true;$('#shared-name').hidden=false;$('#shared-name').textContent=me.name;$('#shared-name').title='Изменить имя профиля';$('#logout').hidden=false;try{localStorage.setItem('watch-together-display-name',me.name)}catch{}
     $('#profile-avatar').innerHTML=avatarContent(profiles[state.profile]);$('#wish-count').textContent=state.wishes.filter(w=>w.state==='pending').length;return;
   }
-  $('#profile').hidden=false;$('#shared-name').hidden=true;$('#logout').hidden=true;$('#profile').value=state.profile;const av=$('#profile-avatar');av.innerHTML=avatarContent(profiles[state.profile]);av.classList.toggle('friend',state.profile==='friend');$('#wish-count').textContent=state.wishes.filter(w=>w.state==='pending').length;
+  $('#guest-name').hidden=false;$('#shared-name').hidden=true;$('#logout').hidden=true;const av=$('#profile-avatar');av.textContent='Г';av.classList.remove('friend');$('#wish-count').textContent=state.wishes.filter(w=>w.state==='pending').length;
 }
 function route(){const hash=location.hash.slice(1);return hash.startsWith('film/')?{view:'detail',id:hash.slice(5)}:hash==='wishlist'?{view:'wishlist'}:{view:'catalog'}}
 let savedCatalogView=null;
@@ -116,7 +116,7 @@ function stopGridObserver(){gridObserver?.disconnect();gridObserver=null}
 function renderCatalog(){
   stopCarousel();stopGridObserver();
   const genres=[...new Set(catalog.flatMap(f=>f.genres))].sort((a,b)=>a.localeCompare(b,'ru'));
-  main.innerHTML=`<div class="demo-banner">${shared?'<span><strong>Закрытый круг</strong> · Общая фильмотека</span><button class="text-btn" data-refresh>Обновить</button>':'<span><strong>Демо</strong> · Тестовые профили и комментарии</span><button class="text-btn" data-info>Что это значит?</button>'}</div>${hero()}
+  main.innerHTML=`<div class="demo-banner">${shared?'<span><strong>Закрытый круг</strong> · Общая фильмотека</span><button class="text-btn" data-refresh>Обновить</button>':'<span><strong>Локальный режим</strong> · Данные только в этом браузере</span><button class="text-btn" data-info>Что это значит?</button>'}</div>${hero()}
   <div class="section-head"><div><div class="eyebrow">НАША КОЛЛЕКЦИЯ</div><h2>Что посмотрим?</h2><p id="result-count"></p></div><label class="search"><span aria-hidden="true">⌕</span><span class="sr">Найти фильм, сериал или актёра</span><input id="search" type="search" placeholder="Название, жанр, актёр…" value="${esc(filters.query)}" autocomplete="off"></label></div>
   <div class="filters" aria-label="Фильтры"><div role="group" aria-label="Мои статусы">${[['all','Все'],['want','Хочу посмотреть'],['watching','Смотрю'],['watched','Посмотрено']].map(([k,l])=>`<button class="filter ${filters.status===k?'active':''}" aria-pressed="${filters.status===k}" data-filter="${k}">${l}</button>`).join(' ')}</div><label class="sr" for="genre">Жанр</label><select id="genre"><option value="all">Все жанры</option>${genres.map(g=>`<option value="${esc(g)}" ${filters.genre===g?'selected':''}>${esc(g)}</option>`).join('')}</select><button class="secondary smallbtn" data-new-wish>＋ Предложить фильм</button></div>
   <div class="grid" id="grid"></div><div class="catalog-more" id="catalog-more" hidden><button type="button" class="secondary" data-load-more>Показать ещё</button><span id="grid-progress" aria-live="polite"></span></div>`;renderGrid();initCarousel();
@@ -167,8 +167,8 @@ function renderComments(id){
 }
 function renderWishlist(){
   const count=state.wishes.filter(w=>w.state==='pending').length;
-  main.innerHTML=`<div class="demo-banner">${shared?'<span><strong>Закрытый круг</strong> · Общие пожелания</span><button class="text-btn" data-refresh>Обновить</button>':'<span><strong>Демо</strong> · Пожелания пока сохраняются в этом браузере</span><button class="text-btn" data-info>Подробнее</button>'}</div><div class="wish-header"><div><div class="eyebrow">ИДЕИ НА БУДУЩЕЕ</div><h1>Пожелания</h1><p>Кидайте названия или ссылки — позже соберём из них красивые карточки.</p></div><button class="secondary" data-copy-wishes ${count?'':'disabled'}>⧉ &nbsp; Скопировать для Пупсика</button></div>
-  <div class="wish-layout"><section class="panel"><h2>Предложить фильм или дораму</h2><form id="wish-form" class="comment-form"><label class="sr" for="wish-text">Название, ссылка или произвольный текст</label><textarea class="field" id="wish-text" required maxlength="2000" rows="4" placeholder="Например: Алхимия душ, Деловое предложение, ссылка на интересную дораму…"></textarea><div class="form-actions"><span class="hint">Можно написать сразу несколько названий.</span><button type="submit" class="primary">＋ Добавить</button></div></form><hr style="border:0;border-top:1px solid var(--line);margin:24px 0"><div class="filters"><button class="filter ${wishFilter==='pending'?'active':''}" data-wish-filter="pending" aria-pressed="${wishFilter==='pending'}">Ожидают (${count})</button><button class="filter ${wishFilter==='done'?'active':''}" data-wish-filter="done" aria-pressed="${wishFilter==='done'}">Готово</button></div><div class="wish-list" id="wish-list"></div></section><aside class="panel"><h2>Как это работает</h2><p class="hint"><strong>1.</strong> Каждый добавляет идеи свободным текстом.<br><br><strong>2.</strong> По вашей команде Пупсик изучает список и создаёт карточки с описаниями, постерами и ссылками.<br><br><strong>3.</strong> Готовые пожелания уходят в обработанные.</p><p class="hint">${shared?'Автоматизация пока отключена. Запросы сохраняются в общей очереди.':'Автоматизация и настоящее общее хранилище пока не подключены. Демо позволяет проверить сам сценарий.'}</p></aside></div>`;
+  main.innerHTML=`<div class="demo-banner">${shared?'<span><strong>Закрытый круг</strong> · Общие пожелания</span><button class="text-btn" data-refresh>Обновить</button>':'<span><strong>Локальный режим</strong> · Пожелания сохраняются в этом браузере</span><button class="text-btn" data-info>Подробнее</button>'}</div><div class="wish-header"><div><div class="eyebrow">ИДЕИ НА БУДУЩЕЕ</div><h1>Пожелания</h1><p>Кидайте названия или ссылки — позже соберём из них красивые карточки.</p></div><button class="secondary" data-copy-wishes ${count?'':'disabled'}>⧉ &nbsp; Скопировать для Пупсика</button></div>
+  <div class="wish-layout"><section class="panel"><h2>Предложить фильм или дораму</h2><form id="wish-form" class="comment-form"><label class="sr" for="wish-text">Название, ссылка или произвольный текст</label><textarea class="field" id="wish-text" required maxlength="2000" rows="4" placeholder="Например: Алхимия душ, Деловое предложение, ссылка на интересную дораму…"></textarea><div class="form-actions"><span class="hint">Можно написать сразу несколько названий.</span><button type="submit" class="primary">＋ Добавить</button></div></form><hr style="border:0;border-top:1px solid var(--line);margin:24px 0"><div class="filters"><button class="filter ${wishFilter==='pending'?'active':''}" data-wish-filter="pending" aria-pressed="${wishFilter==='pending'}">Ожидают (${count})</button><button class="filter ${wishFilter==='done'?'active':''}" data-wish-filter="done" aria-pressed="${wishFilter==='done'}">Готово</button></div><div class="wish-list" id="wish-list"></div></section><aside class="panel"><h2>Как это работает</h2><p class="hint"><strong>1.</strong> Каждый добавляет идеи свободным текстом.<br><br><strong>2.</strong> По вашей команде Пупсик изучает список и создаёт карточки с описаниями, постерами и ссылками.<br><br><strong>3.</strong> Готовые пожелания уходят в обработанные.</p><p class="hint">${shared?'Автоматизация пока отключена. Запросы сохраняются в общей очереди.':'Подключите Google Drive для общей очереди. Локальные пожелания можно проверить в этом браузере.'}</p></aside></div>`;
   renderWishes();
 }
 function renderWishes(){
@@ -178,11 +178,12 @@ function renderWishes(){
 }
 function openModal(title,content,trigger=document.activeElement){pauseCarousel();lastFocus=trigger;$('#modal-body').innerHTML=`<h2 id="modal-title">${esc(title)}</h2>${content}`;modal.showModal()}
 function dismissModal(){modal.close();lastFocus?.focus?.()}
-function info(){openModal('Это первая версия',`<p>Алекс и Друг — демонстрационные профили. Можно переключаться между ними, проверять общие комментарии и разные статусы.</p><p>Изменения сохраняются только в этом браузере. Это не настоящие аккаунты, и данные не передаются другим устройствам. В исходниках нет личных данных.</p><p>Пожелания можно скопировать и отправить Пупсику вручную. Telegram и автоматическое создание карточек пока отключены.</p><button class="secondary" data-close>Понятно</button>`)}
+function info(){openModal('Локальный режим',`<p>Пока Google Диск не подключён, вы гость. Ваши локальные отметки, прежние демо-комментарии и пожелания остаются только в этом браузере.</p><p>Для общей фильмотеки подключите свой Google-аккаунт и выберите приватную таблицу. Локальные данные не объединяются с общими автоматически.</p><button class="secondary" data-close>Понятно</button>`)}
 function confirmDelete(collection,id,trigger){openModal('Удалить запись?',`<p>Удалится только эта ваша запись. Остальные комментарии и пожелания не изменятся.</p><div class="form-actions"><button class="secondary" data-close>Отмена</button><button class="primary" data-confirm-delete="${collection}" data-id="${esc(id)}">Удалить</button></div>`,trigger)}
 function refreshWishes(keepText=''){renderWishlist();$('#wish-text').value=keepText}
 function copyWishes(){const t=pendingText(state);if(!t)return;openModal('Список для Пупсика',`<p>Скопируйте этот текст и пришлите в чат. Я найду информацию и добавлю карточки в каталог.</p><textarea class="field" id="wish-export" readonly rows="8">${esc(t)}</textarea><div class="form-actions" style="margin-top:12px"><button class="secondary" data-download-wishes>Скачать .txt</button><button class="primary" data-copy-text>Копировать</button></div>`)}
 function resetFilters(){filters={query:'',status:'all',genre:'all'};renderCatalog()}
+function readLocalDisplayName(){try{return localStorage.getItem('watch-together-display-name')||''}catch{return ''}}
 function prepareDrive(){
   if(!drive.configured||driveReady||driveLoading)return;
   driveLoading=true;drive.prepare().then(()=>{driveReady=true;if(modal.open&&$('#drive-name'))refreshDriveDialogButton()}).catch(()=>{if(modal.open&&$('#drive-name'))refreshDriveDialogButton(true)}).finally(()=>{driveLoading=false})
@@ -193,17 +194,16 @@ function refreshDriveDialogButton(failed=false){
 }
 function openDriveDialog(){
   if(!drive.configured){openModal('Общая фильмотека через Google Drive','<p>Общий режим для двух человек подготовлен, но пока не подключён к отдельному Google-проекту. Демо продолжит работать в этом браузере.</p><p>Данные «Тихого дня» не используются.</p><button class="secondary" data-close>Понятно</button>');return}
-  openModal('Общая фильмотека',`<p>Подключите свой Google-аккаунт и выберите общую таблицу на Google Диске. Её видят только приглашённые участники.</p><label for="drive-name">Как вас называть</label><input id="drive-name" class="login-input" maxlength="40" value="${esc(driveMode?me?.name||'':profiles[state.profile]?.name||'')}"><div class="form-actions"><label class="check"><input id="drive-choose" type="checkbox"> Выбрать другой аккаунт</label><label class="check"><input id="drive-pick" type="checkbox"> Выбрать другую таблицу</label></div><div class="form-actions"><button class="secondary" data-close>Отмена</button><button class="primary" data-drive-connect>Подключить Google</button></div><p id="drive-error" class="hint" role="alert"></p>`);
+  openModal('Общая фильмотека',`<p>Подключите свой Google-аккаунт и выберите общую таблицу на Google Диске. Её видят только приглашённые участники.</p><label for="drive-name">Как вас называть (при первом подключении)</label><input id="drive-name" class="login-input" maxlength="40" value="${esc(driveMode?me?.name||'':readLocalDisplayName())}"><div class="form-actions"><label class="check"><input id="drive-choose" type="checkbox"> Выбрать другой аккаунт</label><label class="check"><input id="drive-pick" type="checkbox"> Выбрать другую таблицу</label></div><div class="form-actions"><button class="secondary" data-close>Отмена</button><button class="primary" data-drive-connect>Подключить Google</button></div><p id="drive-error" class="hint" role="alert"></p>`);
   prepareDrive();refreshDriveDialogButton();
 }
 function acceptDrive(){
   if(!driveReady||driveLoading||busy)return;
   const name=$('#drive-name').value.trim(),chooseAccount=$('#drive-choose').checked,forcePicker=$('#drive-pick').checked;
-  if(!name){$('#drive-error').textContent='Введите имя.';return}
-  const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
+    const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({name,chooseAccount,forcePicker}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.4 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.5 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if($('#drive-error'))$('#drive-error').textContent=error.message;if(driveMode){driveNeedsAuth=true;updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
@@ -212,7 +212,7 @@ function driveAuthExpired(error){
 function leaveDrive(){
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.4.4';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.4.5';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -358,7 +358,6 @@ document.addEventListener('click',e=>{
 });
 main.addEventListener('input',e=>{if(e.target.id==='search'){filters.query=e.target.value;renderGrid()}});
 document.addEventListener('change',e=>{
-  if(e.target.id==='profile'&&!shared){slideId=null;state.profile=e.target.value;persist();render();toast('Демо-профиль: '+profiles[state.profile].name)}
   if(e.target.id==='genre'){filters.genre=e.target.value;renderGrid()}
   if(e.target.id==='my-status')updateStatus(e.target.dataset.statusFor,e.target.value);
 });
@@ -413,10 +412,12 @@ trailerDialog.addEventListener('click',e=>{if(e.target===trailerDialog)trailerDi
 async function boot(){
  try{
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.4 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.5 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }
 document.addEventListener('visibilitychange',()=>{if(!driveMode)refreshShared()});
 setInterval(()=>{if(!driveMode&&!document.activeElement?.matches('input,textarea,select')&&!modal.open&&!lightbox.open&&!trailerDialog.open)refreshShared()},20000);
+// Register independently of startup. Do not intercept or cache OAuth, API, HTML or JS.
+if('serviceWorker' in navigator)navigator.serviceWorker.register('./poster-cache.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
 boot();
