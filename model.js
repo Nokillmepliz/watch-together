@@ -41,3 +41,15 @@ export function featuredCatalog(catalog,state,limit=5){
 }
 
 export function formatCommentTime(t){const d=new Date(t);return Number.isFinite(d.getTime())?d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):''}
+
+// Square source rectangle for circular avatar preview; all movement stays inside the source.
+export function avatarCropRect(width,height,zoom=1,cx=.5,cy=.5){
+ const z=Math.min(3,Math.max(1,Number(zoom)||1)),size=Math.min(width,height)/z;
+ const x=Math.max(0,Math.min(width-size,(Number.isFinite(cx)?cx:.5)*width-size/2));
+ const y=Math.max(0,Math.min(height-size,(Number.isFinite(cy)?cy:.5)*height-size/2));
+ return {x,y,size,cx:(x+size/2)/width,cy:(y+size/2)/height,zoom:z};
+}
+export function moveAvatarCrop(width,height,crop,dx,dy,previewSize){
+ const current=avatarCropRect(width,height,crop.zoom,crop.cx,crop.cy);
+ return avatarCropRect(width,height,current.zoom,current.cx-dx*current.size/(width*previewSize),current.cy-dy*current.size/(height*previewSize));
+}

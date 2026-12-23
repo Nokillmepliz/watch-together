@@ -4,7 +4,7 @@ import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?
 import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.4.1';
 const addedIds=new Set(['52863','2826']);
 const confirmedWatchLinks=id=>{const prior=priorWatchLinks(id);return prior.length||!addedIds.has(id)?prior:(updatedOfficialLinks[id]||[]).filter(x=>x.playable===true)};
-import {profiles,labels,readState,saveState,setStatus,getStatus,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText, safeUrl,key,formatCommentTime} from './model.js?v=0.4.3';
+import {profiles,labels,readState,saveState,setStatus,getStatus,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop} from './model.js?v=0.4.4';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
 import {DriveSyncClient,createDrivePoller,validAvatar} from './drive-sync.js?v=0.4.3';
@@ -203,7 +203,7 @@ function acceptDrive(){
   const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({name,chooseAccount,forcePicker}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.3 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.4 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if($('#drive-error'))$('#drive-error').textContent=error.message;if(driveMode){driveNeedsAuth=true;updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
@@ -212,42 +212,68 @@ function driveAuthExpired(error){
 function leaveDrive(){
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.4.3';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.4.4';render();toast('Вы вернулись в деморежим');
 }
-let profileAvatarDraft='',profileImageLoading=false;
-async function shrinkAvatar(file){
+let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
+async function loadAvatarImage(file){
  if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024)throw Error('Выберите JPG, PNG или WebP до 8 МБ.');
  const url=URL.createObjectURL(file);
  try{
   const im=new Image();im.src=url;await im.decode();
   if(!im.naturalWidth||!im.naturalHeight||im.naturalWidth*im.naturalHeight>40000000)throw Error('Слишком большое изображение.');
-  const canvas=document.createElement('canvas');canvas.width=canvas.height=96;const ctx=canvas.getContext('2d');
-  const size=Math.min(im.naturalWidth,im.naturalHeight);
-  ctx.fillStyle='#20232b';ctx.fillRect(0,0,96,96);
-  ctx.drawImage(im,(im.naturalWidth-size)/2,(im.naturalHeight-size)/2,size,size,0,0,96,96);
-  for(const quality of [.85,.7,.55,.4,.25]){
-   const value=canvas.toDataURL('image/jpeg',quality);if(validAvatar(value)&&value.length<=11000)return value;
-  }
-  throw Error('Не удалось уменьшить картинку. Выберите другую.');
+  return im;
  }finally{URL.revokeObjectURL(url)}
+}
+function drawAvatarCrop(canvas,crop){
+ const im=crop.image,w=im.naturalWidth,h=im.naturalHeight,rect=avatarCropRect(w,h,crop.zoom,crop.cx,crop.cy);
+ Object.assign(crop,rect);
+ const ctx=canvas.getContext('2d');ctx.fillStyle='#20232b';ctx.fillRect(0,0,canvas.width,canvas.height);
+ ctx.drawImage(im,rect.x,rect.y,rect.size,rect.size,0,0,canvas.width,canvas.height);
+}
+function encodeAvatarCrop(crop){
+ const canvas=document.createElement('canvas');canvas.width=canvas.height=96;drawAvatarCrop(canvas,crop);
+ for(const quality of [.85,.7,.55,.4,.25]){
+  const value=canvas.toDataURL('image/jpeg',quality);if(validAvatar(value)&&value.length<=11000)return value;
+ }
+ throw Error('Не удалось уменьшить картинку. Выберите другую.');
 }
 function updateProfilePreview(form){
  const input=form.querySelector('#profile-name'),name=input.value.trim()||me?.name||'';
- form.querySelector('#avatar-preview').innerHTML=avatarContent({avatar:profileAvatarDraft,letter:Array.from(name)[0]?.toLocaleUpperCase('ru')||'•'});
- form.querySelector('[data-avatar-remove]').hidden=!profileAvatarDraft;
+ const avatar=form.querySelector('#avatar-preview');avatar.hidden=!!profileCrop;
+ avatar.innerHTML=avatarContent({avatar:profileAvatarDraft,letter:Array.from(name)[0]?.toLocaleUpperCase('ru')||'•'});
+ form.querySelector('[data-avatar-remove]').hidden=!(profileAvatarDraft||profileCrop);
+ form.querySelector('#avatar-crop-editor').hidden=!profileCrop;
+ if(profileCrop){form.querySelector('#avatar-zoom').value=String(profileCrop.zoom);drawAvatarCrop(form.querySelector('#avatar-crop'),profileCrop)}
 }
+function slideProfileCrop(canvas,dx,dy){
+ if(!profileCrop||busy)return;const im=profileCrop.image,w=canvas.getBoundingClientRect().width;if(!w)return;
+ Object.assign(profileCrop,moveAvatarCrop(im.naturalWidth,im.naturalHeight,profileCrop,dx,dy,w));drawAvatarCrop(canvas,profileCrop)
+}
+modal.addEventListener('pointerdown',e=>{
+ const canvas=e.target;if(canvas.id!=='avatar-crop'||!profileCrop||busy||e.button!==0)return;
+ e.preventDefault();canvas.focus({preventScroll:true});canvas.setPointerCapture(e.pointerId);profileDrag={id:e.pointerId,x:e.clientX,y:e.clientY};canvas.classList.add('dragging')
+});
+modal.addEventListener('pointermove',e=>{
+ const canvas=e.target,drag=profileDrag;if(canvas.id!=='avatar-crop'||!drag||drag.id!==e.pointerId)return;
+ slideProfileCrop(canvas,e.clientX-drag.x,e.clientY-drag.y);drag.x=e.clientX;drag.y=e.clientY
+});
+for(const event of ['pointerup','pointercancel','lostpointercapture'])modal.addEventListener(event,e=>{if(e.target.id==='avatar-crop'){profileDrag=null;e.target.classList.remove('dragging')}});
+modal.addEventListener('keydown',e=>{
+ if(e.target.id!=='avatar-crop')return;
+ const moves={ArrowLeft:[-6,0],ArrowRight:[6,0],ArrowUp:[0,-6],ArrowDown:[0,6]};if(!moves[e.key])return;e.preventDefault();slideProfileCrop(e.target,...moves[e.key])
+});
 function openProfileDialog(trigger){
  if(!shared||!me)return;if(driveNeedsAuth){openDriveDialog();return}
- profileAvatarDraft=profiles[me.id]?.avatar||'';profileImageLoading=false;
- openModal('Мой профиль',`<form id="rename-form"><label for="profile-name">Как вас называть</label><input id="profile-name" class="login-input" maxlength="40" required value="${esc(me.name)}"><div class="profile-avatar-editor"><span class="avatar" id="avatar-preview"></span><div><label for="avatar-file">Аватар</label><input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp"><button type="button" class="text-btn" data-avatar-remove>Убрать аватар</button></div></div><p class="hint">Картинка уменьшится автоматически и будет видна вашему другу. Старые комментарии и отметки сохранятся.</p><div class="form-actions"><button type="button" class="secondary" data-close>Отмена</button><button type="submit" class="primary">Сохранить</button></div><p id="rename-error" role="alert" class="hint"></p></form>`,trigger);
+ profileAvatarDraft=profiles[me.id]?.avatar||'';profileImageLoading=false;profileCrop=null;profileDrag=null;
+ openModal('Мой профиль',`<form id="rename-form"><label for="profile-name">Как вас называть</label><input id="profile-name" class="login-input" maxlength="40" required value="${esc(me.name)}"><div class="profile-avatar-editor"><span class="avatar" id="avatar-preview"></span><div><label for="avatar-file">Аватар</label><input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp"><button type="button" class="text-btn" data-avatar-remove>Убрать аватар</button></div></div><div class="avatar-crop-editor" id="avatar-crop-editor" hidden><canvas id="avatar-crop" width="240" height="240" tabindex="0" aria-label="Кадр аватара: перетащите изображение или используйте стрелки"></canvas><p class="hint">Перетащите фото внутри круга, чтобы выбрать центр.</p><div class="avatar-zoom-row"><label for="avatar-zoom">Масштаб</label><input id="avatar-zoom" type="range" min="1" max="3" step="0.02" value="1"><button class="text-btn" type="button" data-avatar-center>По центру</button></div></div><p class="hint">Картинка уменьшится автоматически и будет видна вашему другу. Старые комментарии и отметки сохранятся.</p><div class="form-actions"><button type="button" class="secondary" data-close>Отмена</button><button type="submit" class="primary">Сохранить</button></div><p id="rename-error" role="alert" class="hint"></p></form>`,trigger);
  updateProfilePreview($('#rename-form'))
 }
-modal.addEventListener('input',e=>{if(e.target.id==='profile-name')updateProfilePreview(e.target.form)});
+modal.addEventListener('input',e=>{if(e.target.id==='profile-name')updateProfilePreview(e.target.form);if(e.target.id==='avatar-zoom'&&profileCrop&&!busy){profileCrop.zoom=Number(e.target.value);drawAvatarCrop(e.target.form.querySelector('#avatar-crop'),profileCrop)}});
 modal.addEventListener('change',async e=>{
  if(e.target.id!=='avatar-file')return;const field=e.target,form=field.form,file=field.files[0];if(!file||profileImageLoading)return;
  profileImageLoading=true;const submit=form.querySelector('button[type="submit"]'),err=form.querySelector('#rename-error'),del=form.querySelector('[data-avatar-remove]');
  submit.disabled=true;field.disabled=true;del.disabled=true;err.textContent='';
- try{const avatar=await shrinkAvatar(file);if(form===document.querySelector('#rename-form')&&modal.open){profileAvatarDraft=avatar;updateProfilePreview(form)}}
+ try{const image=await loadAvatarImage(file);if(form===document.querySelector('#rename-form')&&modal.open){profileCrop={image,zoom:1,cx:.5,cy:.5};profileDrag=null;updateProfilePreview(form)}}
  catch(error){if(form.isConnected)err.textContent=error.message}
  finally{if(form===document.querySelector('#rename-form'))profileImageLoading=false;if(form.isConnected){submit.disabled=false;field.disabled=false;del.disabled=false;field.value=''}}
 });
@@ -255,6 +281,7 @@ modal.addEventListener('submit',async e=>{
  if(e.target.id!=='rename-form')return;e.preventDefault();if(busy||profileImageLoading||!shared||!me)return;
  const name=$('#profile-name').value.trim();if(!name||name.length>40){$('#rename-error').textContent='Введите имя (до 40 символов).';return}
  const currentAvatar=profiles[me.id]?.avatar||'';
+ if(profileCrop){try{profileAvatarDraft=encodeAvatarCrop(profileCrop)}catch(error){$('#rename-error').textContent=error.message;return}}
  if(name===me.name&&profileAvatarDraft===currentAvatar){dismissModal();return}
  const form=e.target,button=form.querySelector('button[type="submit"]');button.disabled=true;
  const ok=await remoteAction({type:'profile',name,avatar:profileAvatarDraft},()=>{
@@ -301,7 +328,8 @@ document.addEventListener('click',e=>{
   if('driveOpen' in d){openDriveDialog();return}
   if('driveConnect' in d){acceptDrive();return}
   if(b.id==='shared-name'){openProfileDialog(b);return}
-  if('avatarRemove' in d){profileAvatarDraft='';updateProfilePreview(b.form);return}
+  if('avatarRemove' in d){profileAvatarDraft='';profileCrop=null;profileDrag=null;updateProfilePreview(b.form);return}
+  if('avatarCenter' in d&&profileCrop){profileCrop.cx=profileCrop.cy=.5;updateProfilePreview(b.form);return}
   if(b.id==='logout'&&driveMode){leaveDrive();return}
   if(b.id==='logout'&&shared){revision++;request('logout',{}).then(()=>{me=null;renderLogin()}).catch(e=>toast(e.message));return}
   if('loadMore' in d){appendGrid();return}
@@ -385,7 +413,7 @@ trailerDialog.addEventListener('click',e=>{if(e.target===trailerDialog)trailerDi
 async function boot(){
  try{
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.3 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.4 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

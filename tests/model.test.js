@@ -17,3 +17,12 @@ test('featured catalog prioritizes the current profile want list then unwatched'
 
 import {formatCommentTime} from '../model.js';
 test('comment timestamp displays local date and hour/minute',()=>{const d=new Date(2026,11,23,5,42);assert.match(formatCommentTime(d.toISOString()),/23\.12\.2026.*05:42/);assert.equal(formatCommentTime('bad'),'')});
+
+import {avatarCropRect,moveAvatarCrop} from '../model.js';
+test('avatar crop pans both axes, clamps edges and uses zoom without blank borders',()=>{
+ const r=avatarCropRect(1200,800,1);assert.deepEqual([r.x,r.y,r.size],[200,0,800]);
+ const zoom=avatarCropRect(1200,800,2);assert.deepEqual([zoom.x,zoom.y,zoom.size],[400,200,400]);
+ const moved=moveAvatarCrop(1200,800,zoom,50,-50,200);assert.deepEqual([moved.x,moved.y],[300,300]);
+ const edge=moveAvatarCrop(1200,800,moved,10000,-10000,200);assert.equal(edge.x,0);assert.equal(edge.y+edge.size,800);
+ const tiny=avatarCropRect(500,500,3,0,1);assert.equal(tiny.x,0);assert.equal(tiny.y+tiny.size,500);
+});
