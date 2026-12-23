@@ -43,7 +43,7 @@ with sync_playwright() as p:
  page.wait_for_timeout(10300)
  expect(page.locator('.hero-slide.is-current h1')).to_have_text(selected)
  expect(page.locator('#profile')).not_to_be_visible()
- expect(page.locator('#guest-name')).to_have_text('Гость')
+ expect(page.locator('#desktop-profile-name')).to_have_text('Гость')
  page.get_by_role('button',name='Подробнее').click()
  expect(page.locator('.detail-summary h1')).to_have_text(selected)
  page.goto(URL+'#film/62357')

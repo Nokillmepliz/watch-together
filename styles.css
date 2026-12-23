@@ -299,25 +299,26 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .footer{flex:none;width:100%;margin:0 auto}
 .wish-tabs{margin-bottom:20px}
 
-/* Profile disclosure. Desktop layout and mobile background/separator remain unchanged. */
+/* The same profile control and menu on every device. */
 .profile{position:relative}
-#profile-avatar{padding:0;border:0;cursor:pointer}
-.mobile-profile{display:contents}
-.mobile-profile-toggle{display:none}
+.mobile-profile{display:block;position:relative;flex-shrink:0}
+.mobile-profile-toggle{display:flex;align-items:center;gap:8px;min-height:40px;padding:2px 0 2px 2px;background:transparent;color:var(--muted)}
+.mobile-profile-toggle[aria-expanded=true]{color:var(--text)}
+.mobile-profile-toggle[aria-expanded=true]>svg{transform:rotate(180deg)}
+.mobile-avatar-wrap{position:relative;display:grid;place-items:center}
+.mobile-profile-toggle .avatar{width:34px;height:34px}
+.mobile-drive-dot{position:absolute;right:0;bottom:0;width:10px;height:10px;border:2px solid #171920;border-radius:50%;background:var(--green)}
+.desktop-profile-name{color:var(--text);font-size:14px;font-weight:650;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
 
 @media(max-width:760px){
  .top-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px 10px}
  .top-inner .brand{min-width:0;justify-self:start;white-space:nowrap}
  .top-inner nav{grid-column:1/-1;width:100%;margin:0}
  .top-inner .profile{grid-column:2;grid-row:1;margin:0;gap:8px;justify-self:end}
- .profile>#profile-avatar,.profile>#guest-name,.profile>#shared-name,.profile>#drive-button,.profile>#logout{display:none!important}
- .mobile-profile{display:block;position:relative;flex-shrink:0}
- .mobile-profile-toggle{display:flex;align-items:center;gap:5px;min-height:40px;padding:2px 0 2px 2px;background:transparent;color:var(--muted)}
- .mobile-profile-toggle[aria-expanded=true]{color:var(--text)}
- .mobile-profile-toggle[aria-expanded=true]>svg{transform:rotate(180deg)}
- .mobile-avatar-wrap{position:relative;display:grid;place-items:center}
+ .desktop-profile-name{display:none}
+ .mobile-profile-toggle{gap:5px}
  .mobile-profile-toggle .avatar{width:32px;height:32px}
- .mobile-drive-dot{position:absolute;right:0;bottom:0;width:10px;height:10px;border:2px solid #171920;border-radius:50%;background:var(--green)}
  .notification-popup{top:62px;right:16px}
 }
 @media(max-width:340px){

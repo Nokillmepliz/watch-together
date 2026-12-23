@@ -71,10 +71,10 @@ function openNotification(kind,id){
  const hash=kind==='wish'?'wishlist':'film/'+n.film;
  if(location.hash==='#'+hash){render();finishNotificationNavigation()}else navigate(hash);
 }
-const profileToggle=()=>matchMedia('(max-width:760px)').matches?$('#mobile-profile-toggle'):$('#profile-avatar');
+const profileToggle=()=>$('#mobile-profile-toggle');
 function closeMobileProfile(restoreFocus=false){
  $('#mobile-profile-popup').hidden=true;
- for(const id of ['#mobile-profile-toggle','#profile-avatar'])$(id).setAttribute('aria-expanded','false');
+ profileToggle().setAttribute('aria-expanded','false');
  if(restoreFocus)profileToggle().focus()
 }
 let descriptionSize=readDescriptionSize(localStorage);
@@ -88,7 +88,8 @@ function updateMobileProfile(){
  const member=shared&&!!me,connected=member&&driveMode&&!driveNeedsAuth&&drive.connected;
  const content=member?avatarContent(profiles[state.profile]):'Г';
  $('#mobile-profile-avatar').innerHTML=content;$('#mobile-menu-avatar').innerHTML=content;
- $('#mobile-menu-name').textContent=member?me.name:'Гость';
+ $('#mobile-menu-name').textContent=member?me.name:'Гость';$('#desktop-profile-name').textContent=member?me.name:'Гость';
+ profileToggle().setAttribute('aria-label',(member?me.name:'Гость')+' · Меню профиля');
  $('#mobile-menu-sub').textContent=member?'Личный профиль':'Общая фильмотека';
  $('#mobile-drive-dot').hidden=!connected;
  $('#mobile-drive-button').hidden=shared&&!driveMode;
@@ -100,13 +101,7 @@ function updateMobileProfile(){
 function updateHeader(){
   updateMobileProfile();
   updateNotifications();
-  const gb=$('#drive-button');gb.hidden=shared&&!driveMode;
-  gb.textContent=driveNeedsAuth?'Войти снова':driveMode?'Диск подключён':'Google Drive';
-  if(shared){
-    $('#guest-name').hidden=true;$('#shared-name').hidden=false;$('#shared-name').textContent=me.name;$('#shared-name').title='Изменить имя профиля';$('#logout').hidden=false;try{localStorage.setItem('watch-together-display-name',me.name)}catch{}
-    $('#profile-avatar').innerHTML=avatarContent(profiles[state.profile]);$('#wish-count').textContent=state.wishes.filter(w=>w.state==='pending').length;return;
-  }
-  $('#guest-name').hidden=false;$('#shared-name').hidden=true;$('#logout').hidden=true;const av=$('#profile-avatar');av.textContent='Г';av.classList.remove('friend');$('#wish-count').textContent=state.wishes.filter(w=>w.state==='pending').length;
+  $('#wish-count').textContent=state.wishes.filter(w=>w.state==='pending').length;
 }
 function route(){const hash=location.hash.slice(1);return hash.startsWith('film/')?{view:'detail',id:hash.slice(5)}:hash==='wishlist'?{view:'wishlist'}:{view:'catalog'}}
 let savedCatalogView=null;
@@ -340,7 +335,7 @@ function acceptDrive(){
     const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({requestName:requestDriveName,chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.19 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.20 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if(modal.open&&$('#drive-error')){ $('#drive-connect-options').hidden=false;$('#drive-join-step').innerHTML='';$('#drive-error').textContent=error.code==='CANCELED'?'':error.message }if(driveMode){driveNeedsAuth=true;refreshViewingLinks();updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
@@ -350,7 +345,7 @@ function leaveDrive(){
   wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.19';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.20';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -455,10 +450,10 @@ async function refreshShared(manual=false){
 function updateStatus(id,value){if(shared){remoteAction({type:'status',film:id,status:value},()=>{renderWatchers(id);if(route().view==='catalog')renderCatalog();else if($('#my-status'))$('#my-status').value=getStatus(state,id);toast(labels[value])});return}if(setStatus(state,id,value)){persist();renderWatchers(id);toast(value==='none'?'Отметка снята':labels[value])}}
 document.addEventListener('click',e=>{
   if(!e.target.closest('#notification-wrap'))closeNotifications();
-  if(!e.target.closest('#mobile-profile')&&!e.target.closest('#profile-avatar'))closeMobileProfile();
+  if(!e.target.closest('#mobile-profile'))closeMobileProfile();
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
-  if(b.id==='mobile-profile-toggle'||b.id==='profile-avatar'){const popup=$('#mobile-profile-popup');if(popup.hidden){updateMobileProfile();popup.hidden=false;b.setAttribute('aria-expanded','true')}else closeMobileProfile();return}
+  if(b.id==='mobile-profile-toggle'){const popup=$('#mobile-profile-popup');if(popup.hidden){updateMobileProfile();popup.hidden=false;b.setAttribute('aria-expanded','true')}else closeMobileProfile();return}
   if('descriptionSize' in d){descriptionSize=saveDescriptionSize(localStorage,d.descriptionSize);applyDescriptionSize();return}
   if(b.id==='notification-bell'){const popup=$('#notification-popup');if(popup.hidden){updateNotifications();popup.hidden=false;b.setAttribute('aria-expanded','true')}else closeNotifications();return}
   if(d.notificationKind){openNotification(d.notificationKind,d.notificationId);return}
@@ -473,11 +468,10 @@ document.addEventListener('click',e=>{
   if('driveOpen' in d){if(b.id==='mobile-drive-button')closeMobileProfile(true);openDriveDialog();return}
   if('driveConnect' in d){acceptDrive();return}
   if(b.id==='mobile-edit-profile'){closeMobileProfile(true);openProfileDialog(profileToggle());return}
-  if(b.id==='shared-name'){openProfileDialog(b);return}
   if('avatarRemove' in d){profileAvatarDraft='';profileCrop=null;profileDrag=null;updateProfilePreview(b.form);return}
   if('avatarCenter' in d&&profileCrop){profileCrop.cx=profileCrop.cy=.5;updateProfilePreview(b.form);return}
-  if((b.id==='logout'||b.id==='mobile-logout')&&driveMode){closeMobileProfile();leaveDrive();return}
-  if((b.id==='logout'||b.id==='mobile-logout')&&shared){closeMobileProfile();revision++;request('logout',{}).then(()=>{me=null;renderLogin()}).catch(e=>toast(e.message));return}
+  if(b.id==='mobile-logout'&&driveMode){closeMobileProfile();leaveDrive();return}
+  if(b.id==='mobile-logout'&&shared){closeMobileProfile();revision++;request('logout',{}).then(()=>{me=null;renderLogin()}).catch(e=>toast(e.message));return}
   if('loadMore' in d){appendGrid();return}
   if('carouselToggle' in d){carouselPaused=!carouselPaused;updateRotationButton();scheduleCarousel();return}
   if('carouselPrev' in d){moveSlide(-1);return}
@@ -581,10 +575,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.19 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.20 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.19 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.20 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

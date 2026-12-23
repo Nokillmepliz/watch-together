@@ -33,7 +33,7 @@ with sync_playwright() as p:
     page.get_by_text('⚠ Спойлер — показать').click()
     expect(page.get_by_text('<script>demo</script> Хороший сериал',exact=True)).to_be_visible()
     expect(page.locator('#profile')).not_to_be_visible()
-    expect(page.locator('#guest-name')).to_have_text('Гость')
+    expect(page.locator('#desktop-profile-name')).to_have_text('Гость')
     expect(page.locator('#my-status')).to_have_value('watched')
     expect(page.locator('[data-delete-comment]')).to_have_count(1)
     expect(page.locator('.comment')).to_have_count(2)

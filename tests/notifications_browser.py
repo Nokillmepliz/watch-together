@@ -29,7 +29,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 page.get_by_role('button',name='Войти').click()
                 expect(page.locator('.card').nth(23)).to_be_visible()
                 assert page.locator('.card').count() < 50
-                expect(page.locator('#shared-name')).to_have_text(user)
+                expect(page.locator('#desktop-profile-name')).to_have_text(user)
                 expect(page.locator('#profile')).not_to_be_visible()
             # No shared demo/sample events; only real events in this temporary database.
             expect(a.locator('#notification-count')).to_be_hidden()
