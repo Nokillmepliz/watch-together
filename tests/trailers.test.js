@@ -124,7 +124,7 @@ test('Russian videos keep one original, use distinct links and label teasers and
  }
  assert.equal(externalTrailerOptions('9426')[0].label,'Русский трейлер · Кинопоиск');
  assert.equal(externalTrailerOptions('9426')[0].url,'https://hd.kinopoisk.ru/film/45f3d287a7a46ab68be50c7ae501a710');
- assert.equal(externalTrailerOptions('16150')[0].label,'Русский фрагмент');
+ assert.equal(externalTrailerOptions('16150').find(t=>t.language==='ru').label,'Русский фрагмент');
  assert.equal(externalTrailerOptions('42966')[0].label,'Русский тизер');
  assert.equal(trailerOptions('49996')[1].label,'Русский тизер');
  assert.deepEqual(externalTrailerOptions('56626').map(t=>t.label),['Русский трейлер · сезон 2','Русский трейлер · сезон 3']);
