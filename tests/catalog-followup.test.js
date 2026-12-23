@@ -31,3 +31,15 @@ test('Seobok has five real gallery entries and local full-frame fallbacks',()=>{
   assert.equal(s.sourceLabel,'TMDB');
  }
 });
+
+test('follow-up galleries use real distinct scenes, with local fallback files',()=>{
+ const counts={'9735168':5,'9530254':4,'9492008':5,'9435366':5,'9437109':5,'91057001':5,'91269208':5,'942190':2,'77943':5,'9801604':5};
+ for(const [id,count] of Object.entries(counts)){
+  const f=catalog.find(f=>f.id===id);
+  assert.equal(f.stills.length,count,f.title);
+  assert.equal(new Set(f.stills.map(s=>s.large||s.full)).size,count);
+  for(const s of f.stills){assert.ok(s.nativeWidth>0);assert.ok(existsSync(new URL('../'+s.full.replace(/^\.\//,''),import.meta.url)))}
+ }
+ assert.equal(catalog.length,137);
+ assert.deepEqual(catalog.filter(f=>!f.stills.length).map(f=>f.title).sort(),['Экстремальный дебют: Дикий айдол','На краю френдзоны','У бабули есть талант'].sort());
+});

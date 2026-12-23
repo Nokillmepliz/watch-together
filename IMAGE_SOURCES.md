@@ -43,3 +43,17 @@ TVmaze: [карточка](https://www.tvmaze.com/shows/86298/our-golden-days), 
 
 ## 0.4.8 — «Со Бок» («Первый клон»)
 Пять сцен из [галереи фильма TMDB](https://www.themoviedb.org/movie/586047/images/backdrops): три 1920×1080 и две 3840×2160. Отобраны визуально, без постеров и рекламных композиций. Локальные облегчённые WebP, оригинальные URL сохранены в catalog-added.js; атрибуция TMDB сохранена.
+
+## 0.4.9 — дополнение галерей
+Подтверждённые сцены из TMDB: 42 новых кадра, прямые исходные URL в catalog-added.js, облегчённые локальные WebP. Источники галерей:
+- 9735168: 5 — https://www.themoviedb.org/movie/735168/images/backdrops
+- 9530254: 4 — https://www.themoviedb.org/movie/530254/images/backdrops
+- 9492008: 5 — https://www.themoviedb.org/movie/492008/images/backdrops
+- 9435366: 5 — https://www.themoviedb.org/movie/435366/images/backdrops
+- 9437109: 5 — https://www.scenerove.com/en/movie/437109-the-villainess/
+- 91057001: 5 — https://www.scenerove.com/en/stills/movie/1057001-the-childe/
+- 91269208: 5 — https://www.scenerove.com/en/stills/movie/1269208-wall-to-wall/
+- 942190: 2 — https://www.scenerove.com/en/stills/movie/42190-the-classic/
+- 77943: 1 — https://www.scenerove.com/en/stills/tv/246748-the-tyrant/
+- 9801604: 5 — https://jinjja.club/en/movies/unbroken-aufgeben-ist-keine-option
+Кадры шоу «Экстремальный дебют: Дикий айдол» и «На краю френдзоны», фильма «У бабули есть талант» не добавлены: не подтверждены подходящие дополнительные сцены.
