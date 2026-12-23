@@ -77,3 +77,12 @@ test('localized Seobok trailer is a separate optional choice',()=>{
  assert.equal(trailerOptions('62357').length,1);
  assert.deepEqual(trailerOptions('unknown'),[]);
 });
+
+import {externalTrailerOptions} from '../trailers.js';
+test('all 138 titles have verified YouTube or external trailer options, with separate Russian alternative',()=>{
+ assert.equal(catalog.length,138);assert.equal(catalog.filter(f=>trailerOptions(f.id).length).length,134);
+ for(const film of catalog){const original=trailerOptions(film.id).filter(t=>t.language==='original').concat(externalTrailerOptions(film).filter(t=>t.language==='original'));assert.equal(original.length,1,film.title);for(const t of externalTrailerOptions(film))assert.equal(new URL(t.url).protocol,'https:')}
+ assert.deepEqual(externalTrailerOptions(catalog.find(f=>f.id==='18853')).map(t=>[t.language,t.provider]),[['original','Viki'],['ru','Иви']]);
+ assert.equal(externalTrailerOptions(catalog.find(f=>f.id==='1138111'))[0].provider,'Cine21');
+ assert.equal(trailerForFilm('3525'),'fwT4JyxY5ok');assert.equal(trailerForFilm('942190'),'VU1ah3RxIww');assert.equal(trailerForFilm('9333713'),'_Vyy45t6DFw');assert.equal(trailerForFilm('58349'),'AuKnK3Sxf2E');assert.equal(trailerForFilm('55521'),'1W7EIqjVtp8');assert.equal(trailerForFilm('64922'),'HkQDtUJIQqQ');
+});
