@@ -269,7 +269,7 @@ async function updateRating(id,value){
 function renderDetail(f){
   const s=getStatus(state,f.id);
   main.innerHTML=`<div class="detail-top"><button class="back" data-view="catalog">← &nbsp; В фильмотеку</button><span class="meta">Дорамы / ${esc(f.title)}</span></div>
-    <section class="hero detail-hero">${backdropImg(f,'class="hero-art" fetchpriority="high"')}<div class="detail-layout">${img(f.poster,f.title,'class="detail-poster"')}<div class="detail-summary"><div class="eyebrow">${esc(f.type)} · ${esc(f.country)}</div><h1>${esc(f.title)}</h1><p class="original">${esc(f.original)}</p><div class="fact-row">${[f.year||'',f.type==='Фильм'?'Фильм':f.episodes?f.episodes+' серий':'',f.runtime?'~'+f.runtime+(f.type==='Фильм'?' мин':' мин/серия'):'',...f.genres].filter(Boolean).map(x=>`<span class="fact">${esc(x)}</span>`).join('')}</div><p class="description">${esc(f.description)}</p>${f.cast.length?'<div class="actor-line"><strong>'+(f.type==='Шоу'?'Участники:':'В ролях:')+'</strong> '+esc(f.cast.join(', '))+'</div>':f.type==='Шоу'?'':'<div class="actor-line"><strong>В ролях:</strong> Уточняется</div>'}<div class="personal-actions" role="group" aria-label="Мои статус и оценка"><label class="sr" for="my-status">Мой статус просмотра</label><select id="my-status" class="status-select" data-status-for="${f.id}">${statusOptions(s)}</select>${ratingMarkup(f.id)}</div><div class="status-wrap">${quickWatch(f)}</div></div></div></section>
+    <section class="hero detail-hero">${backdropImg(f,'class="hero-art" fetchpriority="high"')}<div class="detail-layout">${img(f.poster,f.title,'class="detail-poster"')}<div class="detail-summary"><div class="detail-info"><div class="eyebrow">${esc(f.type)} · ${esc(f.country)}</div><h1>${esc(f.title)}</h1><p class="original">${esc(f.original)}</p><div class="fact-row">${[f.year||'',f.type==='Фильм'?'Фильм':f.episodes?f.episodes+' серий':'',f.runtime?'~'+f.runtime+(f.type==='Фильм'?' мин':' мин/серия'):'',...f.genres].filter(Boolean).map(x=>`<span class="fact">${esc(x)}</span>`).join('')}</div><p class="description">${esc(f.description)}</p>${f.cast.length?'<div class="actor-line"><strong>'+(f.type==='Шоу'?'Участники:':'В ролях:')+'</strong> '+esc(f.cast.join(', '))+'</div>':f.type==='Шоу'?'':'<div class="actor-line"><strong>В ролях:</strong> Уточняется</div>'}</div><div class="personal-actions" role="group" aria-label="Мои статус и оценка"><label class="sr" for="my-status">Мой статус просмотра</label><select id="my-status" class="status-select" data-status-for="${f.id}">${statusOptions(s)}</select>${ratingMarkup(f.id)}</div><div class="status-wrap">${quickWatch(f)}</div></div></div></section>
     <div class="detail-bottom"><div><section class="panel"><h2>Кадры</h2><div class="shots">${f.stills.length?f.stills.map((im,i)=>`<button class="shot" data-shot="${i}" data-id="${f.id}" aria-label="${esc(im.caption)}">${img(stillThumbnail(im),im.caption,'loading="lazy" decoding="async"')}</button>`).join(''):'<p class="hint">Подтверждённых кадров пока нет.</p>'}</div><div class="source-links">${external(f.source,f.sourceLabel|| (f.stillsSource?'Карточка и постер: TVmaze':'Карточка и фотографии: TVmaze'))+(f.gallerySource?external(f.gallerySource,'Кадры: '+f.stillsSource):f.stillsSource?'<span class="source-link">Кадры: '+esc(f.stillsSource)+'</span>':'')}</div></section><section class="panel comments" id="comments"><h2>Обсуждение</h2><div id="comments-list"></div><form class="comment-form" id="comment-form" data-id="${f.id}"><label class="sr" for="comment-text">Комментарий</label><textarea class="field" id="comment-text" required maxlength="1500" placeholder="Что думаешь об этой дораме?"></textarea><div class="form-actions"><label class="check"><input type="checkbox" id="comment-spoiler"> Есть спойлер</label><button class="primary" type="submit">Отправить</button></div></form></section></div><aside><section class="panel"><h2>Наш круг</h2><div class="watch-list" id="watch-list"></div><p class="hint">У каждого своя отметка и оценка.</p></section><section class="panel comments"><h2>Где смотреть</h2><div class="watch-options">${watchOptions(f)}</div><p class="hint">Доступность и озвучка могут измениться; подписка и регион проверяются на площадке. Сайт не хранит видео.</p>${external(f.source,'Информация о фильме или сериале')}</section></aside></div>`;
   renderComments(f.id);renderWatchers(f.id);
 }
@@ -353,7 +353,7 @@ function acceptDrive(){
     const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({requestName:requestDriveName,chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.21 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.22 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if(modal.open&&$('#drive-error')){ $('#drive-connect-options').hidden=false;$('#drive-join-step').innerHTML='';$('#drive-error').textContent=error.code==='CANCELED'?'':error.message }if(driveMode){driveNeedsAuth=true;refreshViewingLinks();updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
@@ -363,7 +363,7 @@ function leaveDrive(){
   wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.21';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.22';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -594,10 +594,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.21 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.22 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.21 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.22 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

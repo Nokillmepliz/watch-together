@@ -370,3 +370,22 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .trailer-icon-dailymotion{color:#90c5ff}
 .trailer-icon-letv{color:#ed7b73;font-size:13px}
 .trailer-icon-cine21{color:#8ec9a6;font-size:11px}
+
+/* Keep the existing desktop and phone layouts: only group the information
+   into a grid item when the tablet typography/layout is active. */
+.detail-info{display:contents}
+@media (min-width:600px) and (max-width:1023px), (min-width:1024px) and (max-width:1199px) and (pointer:coarse){
+ .detail-hero{min-height:0;align-items:flex-start}
+ .detail-layout{width:100%;grid-template-columns:clamp(170px,31vw,260px) minmax(0,1fr);padding:24px;column-gap:22px;row-gap:0;align-items:start}
+ .detail-hero .detail-poster{grid-column:1;grid-row:1;width:100%;height:auto;aspect-ratio:2/3;object-fit:cover;align-self:start}
+ .detail-summary{display:contents}
+ .detail-info{display:block;grid-column:2;grid-row:1;min-width:0}
+ .detail-info h1{font-size:clamp(28px,4vw,36px);overflow-wrap:anywhere}
+ .detail-info .original{overflow-wrap:anywhere}
+ .detail-info p.description{max-width:none}
+ .detail-layout .personal-actions{grid-column:1/-1;grid-row:2;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0 0;width:100%;align-items:start}
+ .detail-layout .personal-actions .status-select,.detail-layout .personal-actions .rating-editor{width:100%;max-width:100%;min-width:0;margin:0}
+ .detail-layout .personal-actions .rating-editor[open] .rating-picker{left:0;top:auto;bottom:calc(100% + 8px);max-width:100%}
+ .detail-layout .status-wrap{grid-column:1/-1;grid-row:3;width:100%;margin:16px 0 0;padding-top:0}
+ .detail-layout .trailer-row{flex-basis:100%}
+}
