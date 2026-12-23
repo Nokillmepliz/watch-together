@@ -34,6 +34,8 @@ add('75084','Иви','https://www.ivi.tv/watch/hvataj-son-dzhe-i-begi/season1','
 const wink='Площадка указывает бесплатные серии; доступ зависит от региона';
 for(const [id,path] of [['33840','moy-mister-year-2018'],['36183','chto-sluchilos-s-sekretarem-kim-year-2018'],['7269','vernutsya-v-1988-year-2015'],['42529','otel-del-luna-year-2019-111771860'],['9440','signal-year-2016'],['16150','demon-year-2016'],['86298','nashe-zolotoe-vremya-year-2025']])add(id,'Wink','https://wink.ru/series/'+path,wink);
 
+add('65502','DoramaLand','https://doramaland.studio/slava_25','На странице указаны все 16 серий с озвучкой SoftBox');
+
 // Defense in depth for future catalog entries; unverified and explicitly
 // unavailable links must never render as watch options.
 export function confirmedWatchLinks(filmId){

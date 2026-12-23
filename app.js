@@ -121,11 +121,11 @@ function renderGrid(){
     return `<article class="card"><button class="poster-link" data-film="${f.id}" aria-label="Открыть ${esc(f.title)}">${img(f.poster,f.title,'loading="lazy"')}${s==='none'?'':`<span class="badge ${s}">${esc(labels[s])}</span>`}</button><div class="card-body"><button class="card-title" data-film="${f.id}">${esc(f.title)}</button><div class="meta">${f.year} · ${f.episodes} сер. · ${esc(f.genres[0])}</div><div class="chatter"><span class="mini-avatars">${people.map(avatar).join('')}</span><span>${cs.length?'💬 '+cs.length:'Без обсуждения'}</span></div></div></article>`
   }).join(''):'<div class="empty"><h3>Ничего не нашли</h3><p>Попробуйте другое название или снимите фильтры.</p><button class="secondary" data-reset-filters>Сбросить фильтры</button></div>';
 }
-const providerIcons={'Кинопоиск':'К','Okko':'◉','Иви':'и','Wink':'W'};
+const providerIcons={'Кинопоиск':'К','Okko':'◉','Иви':'и','Wink':'W','DoramaLand':'D'};
 function providerButton(option,compact=false){
  const href=safeUrl(option.url),label=option.label;if(!href||option.playable!==true)return '';
  const name=compact?label:'Смотреть · '+label;
- return `<a href="${esc(href)}" class="secondary provider-button" target="_blank" rel="noopener noreferrer" title="${esc(option.note||'')}" aria-label="${esc('Смотреть · '+label)}"><span class="provider-icon provider-${['Кинопоиск','Okko','Иви','Wink'].indexOf(label)}" aria-hidden="true">${esc(providerIcons[label]||'↗')}</span>${esc(name)} ↗</a>`
+ return `<a href="${esc(href)}" class="secondary provider-button" target="_blank" rel="noopener noreferrer" title="${esc(option.note||'')}" aria-label="${esc('Смотреть · '+label)}"><span class="provider-icon provider-${Object.keys(providerIcons).indexOf(label)}" aria-hidden="true">${esc(providerIcons[label]||'↗')}</span>${esc(name)} ↗</a>`
 }
 function watchOptions(f){
  const options=confirmedWatchLinks(f.id);

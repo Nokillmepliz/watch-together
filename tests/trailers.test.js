@@ -14,9 +14,9 @@ test('every film has its own official, verified embed ID',()=>{
  }
  for(const bad of [null,'','../evil','<script>','https://x.com','x'.repeat(12)])assert.equal(trailerEmbed(bad),'');
 });
-test('only official provider URLs, in agreed order',()=>{
- const providers=['Кинопоиск','Okko','Иви','Wink'];
- const domains=['www.kinopoisk.ru','okko.tv','www.ivi.tv','wink.ru'];
+test('only approved provider URLs, in agreed order',()=>{
+ const providers=['Кинопоиск','Okko','Иви','Wink','DoramaLand'];
+ const domains=['www.kinopoisk.ru','okko.tv','www.ivi.tv','wink.ru','doramaland.studio'];
  for(const {id} of catalog){
   assert.ok(Array.isArray(watchLinks[id]));
   let prior=-1;
@@ -27,6 +27,11 @@ test('only official provider URLs, in agreed order',()=>{
    assert.equal(x.playable,true);
   }
  }
+});
+
+test('DoramaLand links directly to The Glory and appears only on its card',()=>{
+ const links=catalog.flatMap(({id})=>confirmedWatchLinks(id).filter(x=>x.label==='DoramaLand').map(x=>[id,x.url]));
+ assert.deepEqual(links,[['65502','https://doramaland.studio/slava_25']]);
 });
 
 test("unavailable and information-only providers are hidden",()=>{
