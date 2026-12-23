@@ -28,6 +28,7 @@ export function openDB(path){
  CREATE TABLE IF NOT EXISTS statuses (user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, film TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('want','watching','watched')), PRIMARY KEY(user,film));
  CREATE TABLE IF NOT EXISTS ratings (user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, film TEXT NOT NULL, rating INTEGER NOT NULL CHECK(rating BETWEEN 1 AND 10), PRIMARY KEY(user,film));
  CREATE TABLE IF NOT EXISTS comments (id TEXT PRIMARY KEY, film TEXT NOT NULL, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL, spoiler INTEGER NOT NULL DEFAULT 0);
+ CREATE TABLE IF NOT EXISTS notification_reads (user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, comment TEXT NOT NULL REFERENCES comments(id) ON DELETE CASCADE, PRIMARY KEY(user,comment));
  CREATE TABLE IF NOT EXISTS wishes (id TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('pending','done')));
  CREATE TABLE IF NOT EXISTS wish_questions (id TEXT PRIMARY KEY, wish TEXT NOT NULL REFERENCES wishes(id) ON DELETE CASCADE, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL, candidate TEXT, url TEXT);
  CREATE TABLE IF NOT EXISTS wish_replies (id TEXT PRIMARY KEY, question TEXT NOT NULL REFERENCES wish_questions(id) ON DELETE CASCADE, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL);
@@ -56,7 +57,8 @@ function sharedData(db,user){
    byWish.get(q.wish)?.clarifications.push(question);byQuestion.set(q.id,question);
  }
  for(const r of db.prepare('SELECT * FROM wish_replies ORDER BY rowid').all())byQuestion.get(r.question)?.replies.push({id:r.id,user:r.user,text:r.text,time:r.time});
- return {mode:'shared',user:{id:user.id,name:profiles[user.id].name,admin:profiles[user.id].admin},profiles,state:{version:1,profile:user.id,status,ratings,comments,wishes}};
+ const notificationReads=db.prepare('SELECT comment FROM notification_reads WHERE user=? ORDER BY rowid').all(user.id).map(r=>r.comment);
+ return {mode:'shared',user:{id:user.id,name:profiles[user.id].name,admin:profiles[user.id].admin},profiles,state:{version:1,profile:user.id,status,ratings,comments,wishes,notificationReads}};
 }
 function json(res,code,body,headers={}){res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(body))}
 function readJSON(req){return new Promise((ok,fail)=>{let buf=[];let n=0;req.on('data',c=>{n+=c.length;if(n>16000){fail(Error('request too large'));req.destroy()}else buf.push(c)});req.on('end',()=>{try{ok(JSON.parse(Buffer.concat(buf).toString('utf8')))}catch{fail(Error('invalid JSON'))}});req.on('error',fail)})}
@@ -74,6 +76,9 @@ function applyAction(db,user,body){
    else db.prepare('INSERT INTO ratings(user,film,rating) VALUES(?,?,?) ON CONFLICT(user,film) DO UPDATE SET rating=excluded.rating').run(user.id,film,body.rating);
  }else if(type==='comment'&&filmIds.has(film)&&text&&text.length<=1500){
    db.prepare('INSERT INTO comments VALUES(?,?,?,?,?,?)').run(randomUUID(),film,user.id,text,now,body.spoiler===true?1:0);
+ }else if(type==='notification-read'&&typeof id==='string'){
+   if(!db.prepare('SELECT id FROM comments WHERE id=? AND user<>?').get(id,user.id))return false;
+   db.prepare('INSERT OR IGNORE INTO notification_reads(user,comment) VALUES (?,?)').run(user.id,id);
  }else if(type==='wish'&&text&&text.length<=2000){
    db.prepare('INSERT INTO wishes VALUES(?,?,?,?,?)').run(randomUUID(),user.id,text,now,'pending');
  }else if(type==='delete-comment'&&typeof id==='string'){

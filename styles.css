@@ -256,3 +256,17 @@ img.image-error{visibility:hidden}.poster-link:has(img.image-error)::before{cont
 .wish-reply-form{display:grid;gap:8px;min-width:0}
 .wish-reply-form textarea{width:100%;resize:vertical;min-height:64px}
 .wish-reply-form .form-actions{justify-content:flex-end}
+
+.notification-wrap{position:relative;flex-shrink:0}
+.notification-bell{position:relative;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--muted);padding:0}
+.notification-bell:hover,.notification-bell[aria-expanded=true]{color:var(--text);border-color:#e4ba65}
+#notification-count{position:absolute;top:-8px;right:-7px;min-width:19px;height:19px;padding:0 4px;display:grid;place-items:center;border-radius:20px;background:#e4ba65;color:#171920;font:700 11px/1 system-ui;border:1px solid #171920}
+.notification-popup{position:absolute;top:calc(100% + 13px);right:0;width:min(330px,calc(100vw - 32px));max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:#20232b;box-shadow:0 16px 40px #0009;padding:14px;z-index:20}
+.notification-popup>strong{display:block;margin-bottom:10px;font-size:15px}
+.notification-item{display:flex;width:100%;text-align:left;gap:10px;align-items:flex-start;border:0;border-top:1px solid var(--line);border-radius:0;background:transparent;padding:12px 2px;color:inherit}
+.notification-item:hover{background:#ffffff09}.notification-item>span:last-child{min-width:0;display:grid;gap:4px;overflow-wrap:anywhere}
+.notification-item strong{font-size:13px}.notification-item small{font-size:11px;color:var(--muted)}.notification-item span span{font-size:13px}
+.notification-dot{width:9px;height:9px;border-radius:100%;flex-shrink:0;margin-top:5px;background:#81b8fb}
+.notification-item.wish .notification-dot{background:#e4ba65}.notification-item.wish strong{color:#e4ba65}.notification-item.comment strong{color:#81b8fb}
+.comment[data-comment-id],.wish-item[data-wish-id]{scroll-margin-top:135px}.comment[data-comment-id]:focus{outline:2px solid #81b8fb;outline-offset:3px}
+@media(max-width:760px){.notification-popup{position:fixed;top:86px;right:16px}}

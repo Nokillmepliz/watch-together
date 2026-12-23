@@ -45,7 +45,7 @@ const cleanAction=(body,filmIds)=>{
   if(body?.type==='rating'&&film&&Number.isInteger(body.rating)&&body.rating>=0&&body.rating<=10)return {type:'rating',film,rating:body.rating};
   if(body?.type==='comment'&&film){const text=textField(body.text,1500);return text?{type:'comment',film,text,spoiler:body.spoiler===true}:null}
   if(body?.type==='wish'){const text=textField(body.text,2000);return text?{type:'wish',text}:null}
-  if(['delete-comment','delete-wish'].includes(body?.type)&&typeof body.id==='string'&&EVENT_ID.test(body.id))return {type:body.type,id:body.id};
+  if(['delete-comment','delete-wish','notification-read'].includes(body?.type)&&typeof body.id==='string'&&EVENT_ID.test(body.id))return {type:body.type,id:body.id};
   if(body?.type==='wish-state'&&typeof body.id==='string'&&EVENT_ID.test(body.id)&&['pending','done'].includes(body.state))return {type:'wish-state',id:body.id,state:body.state};
   if(['wish-clarify','wish-reply'].includes(body?.type))return cleanClarification(body);
   return null;
@@ -66,7 +66,7 @@ function matchingHeader(rows){return Array.isArray(rows?.[0])&&DRIVE_HEADER.ever
  */
 export function replayDriveRows(rows,actor,filmIds=null){
   if(!matchingHeader(rows))throw problem('WRONG_SHEET','Это не таблица «Смотрим вместе»: проверьте вкладку WatchTogether и первую строку.');
-  const profiles={},status={},ratings={},comments=[],wishes=[],seen=new Set(),applied=new Set();
+  const profiles={},status={},ratings={},comments=[],wishes=[],notificationReads=new Set(),seen=new Set(),applied=new Set();
   for(const row of rows.slice(1)){
     const op=parseRow(row,filmIds);if(!op||seen.has(op.id))continue;
     seen.add(op.id);
@@ -87,6 +87,9 @@ export function replayDriveRows(rows,actor,filmIds=null){
       if(a.rating===0)delete ratings[who][a.film];else ratings[who][a.film]=a.rating;
     }else if(a.type==='comment'){
       comments.push({id,film:a.film,user:who,text:a.text,time,spoiler:a.spoiler});
+    }else if(a.type==='notification-read'){
+      if(!comments.some(c=>c.id===a.id&&c.user!==who))continue;
+      if(who===actor)notificationReads.add(a.id);
     }else if(a.type==='wish'){
       wishes.unshift({id,user:who,text:a.text,time,state:'pending',clarifications:[]});
     }else if(a.type==='delete-comment'||a.type==='delete-wish'){
@@ -107,11 +110,12 @@ export function replayDriveRows(rows,actor,filmIds=null){
     applied.add(id);
   }
   const member=Object.hasOwn(profiles,actor)?profiles[actor]:null;
-  return {data:{mode:'shared',user:member?{id:actor,name:member.name,admin:member.admin}:null,profiles,state:{version:1,profile:actor,status,ratings,comments,wishes}},seen,applied};
+  return {data:{mode:'shared',user:member?{id:actor,name:member.name,admin:member.admin}:null,profiles,state:{version:1,profile:actor,status,ratings,comments,wishes,notificationReads:[...notificationReads].filter(id=>comments.some(c=>c.id===id))}},seen,applied};
 }
 function allowed(action,data){
   if(!data.user||!action||action.type==='join')return false;
   const {state,user}=data;
+  if(action.type==='notification-read')return state.comments.some(c=>c.id===action.id&&c.user!==user.id);
   if(action.type==='delete-comment')return state.comments.some(c=>c.id===action.id&&c.user===user.id);
   if(action.type==='delete-wish')return state.wishes.some(w=>w.id===action.id&&w.user===user.id);
   if(action.type==='wish-clarify')return user.admin&&state.wishes.some(w=>w.id===action.id&&w.state==='pending');

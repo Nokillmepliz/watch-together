@@ -75,3 +75,14 @@ export function moveAvatarCrop(width,height,crop,dx,dy,previewSize){
  const current=avatarCropRect(width,height,crop.zoom,crop.cx,crop.cy);
  return avatarCropRect(width,height,current.zoom,current.cx-dx*current.size/(width*previewSize),current.cy-dy*current.size/(height*previewSize));
 }
+
+// Real shared events only. No comment text is exposed in the notification payload.
+export function unreadNotifications(state){
+ const read=new Set(Array.isArray(state.notificationReads)?state.notificationReads:[]);
+ const wishes=state.wishes.flatMap(w=>{
+  const q=w.clarifications?.at(-1);
+  return w.state==='pending'&&q&&!(q.replies?.length)?[{kind:'wish',id:w.id,question:q.id,time:q.time,candidate:q.candidate||''}]:[];
+ });
+ const comments=state.comments.filter(c=>c.user!==state.profile&&!read.has(c.id)).map(c=>({kind:'comment',id:c.id,film:c.film,user:c.user,time:c.time}));
+ return [...wishes,...comments].sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
+}

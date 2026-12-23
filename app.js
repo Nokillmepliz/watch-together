@@ -1,13 +1,13 @@
-import {catalog} from './catalog.js?v=0.5.1';
-import {trailerOptions,externalTrailerOptions,trailerForFilm,trailerUrl,trailerEmbed} from './trailers.js?v=0.5.3';
-import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?v=0.5.1';
-import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.5.1';
+import {catalog} from './catalog.js?v=0.5.5';
+import {trailerOptions,externalTrailerOptions,trailerForFilm,trailerUrl,trailerEmbed} from './trailers.js?v=0.5.5';
+import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?v=0.5.5';
+import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.5.5';
 const addedIds=new Set(['52863','2826']);
 const confirmedWatchLinks=id=>{const prior=priorWatchLinks(id);return prior.length||!addedIds.has(id)?prior:(updatedOfficialLinks[id]||[]).filter(x=>x.playable===true)};
-import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRating,isRating,averageRating,ratingLabel,formatAverageRating,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop} from './model.js?v=0.5.2';
+import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRating,isRating,averageRating,ratingLabel,formatAverageRating,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop,unreadNotifications} from './model.js?v=0.5.5';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
-import {DriveSyncClient,createDrivePoller,validAvatar} from './drive-sync.js?v=0.5.4';
+import {DriveSyncClient,createDrivePoller,validAvatar} from './drive-sync.js?v=0.5.5';
 // Separate Watch Together OAuth project. Do not copy QuietDay configuration.
 // Public OAuth client ID, website/API-restricted Picker key and separate project number.
 const drive=new DriveSyncClient({clientId:"96837150940-efq1sgmas57brb1fdft4lbhnobone88q.apps.googleusercontent.com",apiKey:"AIzaSyAikxTXRLpNAC7-Z5Ni0ujOyTEzk41Y72k",appId:"96837150940",filmIds:catalog.map(f=>f.id)});
@@ -23,6 +23,8 @@ const main=$('#main'), modal=$('#modal'),lightbox=$('#lightbox'),trailerDialog=$
 let state=readState(localStorage), filters={query:'',status:'all',genre:'all',sort:'default'}, wishFilter='pending', toastTimer, lastFocus;
 const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
 const imageUrl=url=>typeof url==='string'&&/^\.\/assets\/\d+-(poster(?:-large)?|backdrop(?:-large|-uhd)?|still-\d+(?:-full|-large|-uhd)?)\.webp$/.test(url)?url:safeUrl(url);
+const localImageUrl=url=>typeof url==='string'&&url.startsWith('./assets/')?imageUrl(url):null;
+const stillThumbnail=im=>localImageUrl(im.url)||localImageUrl(im.full)||im.url;
 const img=(url,alt,attrs='')=>imageUrl(url)?`<img src="${esc(imageUrl(url))}" alt="${esc(alt)}" ${attrs} draggable="false" referrerpolicy="no-referrer">`:'';
 const highDprMedia='(min-width:2200px), (min-width:1200px) and (min-resolution:1.5dppx)';
 function backdropImg(f,attrs=''){const u=imageUrl(f.backdropUhd||''),l=imageUrl(f.backdropLarge||'');return u||l?`<picture>${u?`<source media="${highDprMedia}" srcset="${esc(u)}">`:''}${l?`<source media="(min-width:1200px)" srcset="${esc(l)}">`:''}${img(f.backdrop,'',attrs)}</picture>`:img(f.backdrop,'',attrs)}
@@ -34,7 +36,41 @@ const external=(url,label,cls='source-link')=>safeUrl(url)?`<a href="${esc(safeU
 const filmById=id=>catalog.find(f=>f.id===id);
 function toast(message){const t=$('#toast');t.textContent=message;t.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('visible'),2800)}
 function persist(){if(shared)return; if(!saveState(localStorage,state))toast('Не удалось сохранить в браузере. Изменения пока только в этой вкладке.');updateHeader()}
+let notificationTarget=null;
+function closeNotifications(){const popup=$('#notification-popup');popup.hidden=true;$('#notification-bell').setAttribute('aria-expanded','false')}
+function updateNotifications(){
+ const wrap=$('#notification-wrap'),badge=$('#notification-count'),bell=$('#notification-bell');
+ wrap.hidden=!shared||!me;if(wrap.hidden){closeNotifications();return}
+ const items=unreadNotifications(state).filter(n=>n.kind==='wish'||filmById(n.film));
+ badge.textContent=items.length;badge.hidden=!items.length;
+ bell.setAttribute('aria-label','Уведомления'+(items.length?': '+items.length:''));
+ $('#notification-list').innerHTML=items.length?items.map(n=>`<button type="button" class="notification-item ${n.kind}" data-notification-kind="${n.kind}" data-notification-id="${esc(n.id)}"><span class="notification-dot" aria-hidden="true"></span><span><strong>${n.kind==='wish'?'Пупсик · Нужно уточнение':esc(profiles[n.user]?.name||'Участник')+' · Новый комментарий'}</strong><span>${esc(n.kind==='wish'?(n.candidate||'Пожелание ждёт ответа'):filmById(n.film)?.title)}</span><small>${esc(formatCommentTime(n.time))}</small></span></button>`).join(''):'<p class="hint">Новых уведомлений нет.</p>';
+}
+function finishNotificationNavigation(){
+ const target=notificationTarget;notificationTarget=null;
+ if(!target||target.actor!==me?.id)return;
+ const attr=target.kind==='wish'?'wishId':'commentId';
+ const selector=target.kind==='wish'?'.wish-item':'.comment';
+ const el=Array.from(document.querySelectorAll(selector)).find(e=>e.dataset[attr]===target.id);
+ if(!el)return;
+ el.scrollIntoView({block:'center'});
+ if(target.kind==='wish'){
+  const form=el.querySelector('.wish-reply-form');
+  if(form?.dataset.questionId===target.question)form.querySelector('textarea')?.focus({preventScroll:true});
+ }else{
+  el.focus({preventScroll:true});
+  remoteAction({type:'notification-read',id:target.id});
+ }
+}
+function openNotification(kind,id){
+ const n=unreadNotifications(state).find(item=>item.kind===kind&&item.id===id);if(!n||busy)return;
+ closeNotifications();notificationTarget={...n,actor:me.id};
+ if(kind==='wish')wishFilter='pending';
+ const hash=kind==='wish'?'wishlist':'film/'+n.film;
+ if(location.hash==='#'+hash){render();finishNotificationNavigation()}else navigate(hash);
+}
 function updateHeader(){
+  updateNotifications();
   const gb=$('#drive-button');gb.hidden=shared&&!driveMode;
   gb.textContent=driveNeedsAuth?'Войти снова':driveMode?'Диск подключён':'Google Drive';
   if(shared){
@@ -184,14 +220,14 @@ function renderDetail(f){
   const s=getStatus(state,f.id);
   main.innerHTML=`<div class="detail-top"><button class="back" data-view="catalog">← &nbsp; В фильмотеку</button><span class="meta">Дорамы / ${esc(f.title)}</span></div>
     <section class="hero detail-hero">${backdropImg(f,'class="hero-art" fetchpriority="high"')}<div class="detail-layout">${img(f.poster,f.title,'class="detail-poster"')}<div class="detail-summary"><div class="eyebrow">${esc(f.type)} · ${esc(f.country)}</div><h1>${esc(f.title)}</h1><p class="original">${esc(f.original)}</p><div class="fact-row">${[f.year||'',f.type==='Фильм'?'Фильм':f.episodes?f.episodes+' серий':'',f.runtime?'~'+f.runtime+(f.type==='Фильм'?' мин':' мин/серия'):'',...f.genres].filter(Boolean).map(x=>`<span class="fact">${esc(x)}</span>`).join('')}</div><p class="description">${esc(f.description)}</p>${f.cast.length?'<div class="actor-line"><strong>'+(f.type==='Шоу'?'Участники:':'В ролях:')+'</strong> '+esc(f.cast.join(', '))+'</div>':f.type==='Шоу'?'':'<div class="actor-line"><strong>В ролях:</strong> Уточняется</div>'}${ratingMarkup(f.id)}<div class="status-wrap"><label class="sr" for="my-status">Мой статус просмотра</label><select id="my-status" class="status-select" data-status-for="${f.id}">${statusOptions(s)}</select>${quickWatch(f)}</div></div></div></section>
-    <div class="detail-bottom"><div><section class="panel"><h2>Кадры</h2><div class="shots">${f.stills.length?f.stills.map((im,i)=>`<button class="shot" data-shot="${i}" data-id="${f.id}" aria-label="${esc(im.caption)}">${img(im.url,im.caption,'loading="lazy" decoding="async"')}</button>`).join(''):'<p class="hint">Подтверждённых кадров пока нет.</p>'}</div><div class="source-links">${external(f.source,f.sourceLabel|| (f.stillsSource?'Карточка и постер: TVmaze':'Карточка и фотографии: TVmaze'))+(f.stillsSource==='TMDB'?'<span class="source-link">Кадры: TMDB</span>':'')}</div></section><section class="panel comments" id="comments"><h2>Обсуждение</h2><div id="comments-list"></div><form class="comment-form" id="comment-form" data-id="${f.id}"><label class="sr" for="comment-text">Комментарий</label><textarea class="field" id="comment-text" required maxlength="1500" placeholder="Что думаешь об этой дораме?"></textarea><div class="form-actions"><label class="check"><input type="checkbox" id="comment-spoiler"> Есть спойлер</label><button class="primary" type="submit">Отправить</button></div></form></section></div><aside><section class="panel"><h2>Наш круг</h2><div class="watch-list" id="watch-list"></div><p class="hint">У каждого своя отметка и оценка.</p></section><section class="panel comments"><h2>Где смотреть</h2><div class="watch-options">${watchOptions(f)}</div><p class="hint">Доступность и озвучка могут измениться; подписка и регион проверяются на площадке. Сайт не хранит видео.</p>${external(f.source,'Информация о фильме или сериале')}</section></aside></div>`;
+    <div class="detail-bottom"><div><section class="panel"><h2>Кадры</h2><div class="shots">${f.stills.length?f.stills.map((im,i)=>`<button class="shot" data-shot="${i}" data-id="${f.id}" aria-label="${esc(im.caption)}">${img(stillThumbnail(im),im.caption,'loading="lazy" decoding="async"')}</button>`).join(''):'<p class="hint">Подтверждённых кадров пока нет.</p>'}</div><div class="source-links">${external(f.source,f.sourceLabel|| (f.stillsSource?'Карточка и постер: TVmaze':'Карточка и фотографии: TVmaze'))+(f.stillsSource==='TMDB'?'<span class="source-link">Кадры: TMDB</span>':'')}</div></section><section class="panel comments" id="comments"><h2>Обсуждение</h2><div id="comments-list"></div><form class="comment-form" id="comment-form" data-id="${f.id}"><label class="sr" for="comment-text">Комментарий</label><textarea class="field" id="comment-text" required maxlength="1500" placeholder="Что думаешь об этой дораме?"></textarea><div class="form-actions"><label class="check"><input type="checkbox" id="comment-spoiler"> Есть спойлер</label><button class="primary" type="submit">Отправить</button></div></form></section></div><aside><section class="panel"><h2>Наш круг</h2><div class="watch-list" id="watch-list"></div><p class="hint">У каждого своя отметка и оценка.</p></section><section class="panel comments"><h2>Где смотреть</h2><div class="watch-options">${watchOptions(f)}</div><p class="hint">Доступность и озвучка могут измениться; подписка и регион проверяются на площадке. Сайт не хранит видео.</p>${external(f.source,'Информация о фильме или сериале')}</section></aside></div>`;
   renderComments(f.id);renderWatchers(f.id);
 }
 function renderWatchers(id){const el=$('#watch-list');if(el)el.innerHTML=Object.keys(profiles).map(p=>{const s=getStatus(state,id,p),rating=getRating(state,id,p);return `<div class="watch-row">${avatar(p)}<div class="watch-person"><span class="watch-name">${esc(profiles[p].name)}${p===state.profile?' (вы)':''}</span><span class="state-text ${s}">${esc(labels[s])}</span></div>${rating?`<span class="watch-rating" aria-label="Оценка ${rating} из 10">★ ${rating}/10</span>`:''}</div>`}).join('')}
 function renderComments(id){
   const el=$('#comments-list');if(!el)return;
   const comments=state.comments.filter(c=>c.film===id);
-  el.innerHTML=comments.length?comments.map(c=>`<article class="comment">${avatar(c.user)}<div class="comment-content"><div class="comment-head"><strong>${esc(profiles[c.user].name)}</strong><span class="date">${esc(formatCommentTime(c.time))}</span>${c.user===state.profile?'<button class="text-btn delete" data-delete-comment="'+esc(c.id)+'">Удалить</button>':''}</div>${c.spoiler?'<details><summary class="hint">⚠ Спойлер — показать</summary><p>'+esc(c.text)+'</p></details>':'<p>'+esc(c.text)+'</p>'}</div></article>`).join(''):'<p class="hint">Пока тихо. Напишите первое впечатление!</p>';
+  el.innerHTML=comments.length?comments.map(c=>`<article class="comment" data-comment-id="${esc(c.id)}" tabindex="-1">${avatar(c.user)}<div class="comment-content"><div class="comment-head"><strong>${esc(profiles[c.user].name)}</strong><span class="date">${esc(formatCommentTime(c.time))}</span>${c.user===state.profile?'<button class="text-btn delete" data-delete-comment="'+esc(c.id)+'">Удалить</button>':''}</div>${c.spoiler?'<details><summary class="hint">⚠ Спойлер — показать</summary><p>'+esc(c.text)+'</p></details>':'<p>'+esc(c.text)+'</p>'}</div></article>`).join(''):'<p class="hint">Пока тихо. Напишите первое впечатление!</p>';
 }
 function renderWishlist(){
   const count=state.wishes.filter(w=>w.state==='pending').length;
@@ -216,7 +252,7 @@ function renderWishes(){
   const activeReply=document.activeElement?.closest?.('.wish-reply-form'),focused=activeReply?.dataset.questionId;
   const selection=focused?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null;
   // This render can be triggered by remote polling; retain focus and the cursor.
-  el.innerHTML=list.length?list.map(w=>`<article class="wish-item"><div class="comment-head">${avatar(w.user)}<strong>${esc(profiles[w.user].name)}</strong><span class="date">${esc(formatDate(w.time))}</span><span class="pill ${wishPill(w)[0]}">${wishPill(w)[1]}</span></div><p>${esc(w.text)}</p>${wishThread(w)}<div class="wish-actions">${isAdmin()?'<button class="smallbtn" data-toggle-wish="'+esc(w.id)+'">'+(w.state==='pending'?'Отметить готовым':'Вернуть в очередь')+'</button>':''}${w.user===state.profile?'<button class="text-btn delete" data-delete-wish="'+esc(w.id)+'">Удалить</button>':''}</div></article>`).join(''):`<div class="empty"><h3>${wishFilter==='pending'?'Очередь пуста':'Пока нет обработанных'}</h3><p>${wishFilter==='pending'?'Добавьте название или ссылку выше.':'Завершённые пожелания появятся здесь.'}</p></div>`;
+  el.innerHTML=list.length?list.map(w=>`<article class="wish-item" data-wish-id="${esc(w.id)}"><div class="comment-head">${avatar(w.user)}<strong>${esc(profiles[w.user].name)}</strong><span class="date">${esc(formatDate(w.time))}</span><span class="pill ${wishPill(w)[0]}">${wishPill(w)[1]}</span></div><p>${esc(w.text)}</p>${wishThread(w)}<div class="wish-actions">${isAdmin()?'<button class="smallbtn" data-toggle-wish="'+esc(w.id)+'">'+(w.state==='pending'?'Отметить готовым':'Вернуть в очередь')+'</button>':''}${w.user===state.profile?'<button class="text-btn delete" data-delete-wish="'+esc(w.id)+'">Удалить</button>':''}</div></article>`).join(''):`<div class="empty"><h3>${wishFilter==='pending'?'Очередь пуста':'Пока нет обработанных'}</h3><p>${wishFilter==='pending'?'Добавьте название или ссылку выше.':'Завершённые пожелания появятся здесь.'}</p></div>`;
   if(focused){const field=document.getElementById('reply-'+focused);if(field){field.focus({preventScroll:true});if(selection)field.setSelectionRange(...selection)}}
 }
 function openModal(title,content,trigger=document.activeElement){pauseCarousel();lastFocus=trigger;$('#modal-body').innerHTML=`<h2 id="modal-title">${esc(title)}</h2>${content}`;modal.showModal()}
@@ -246,7 +282,7 @@ function acceptDrive(){
     const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({name,chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.4 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.5 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if($('#drive-error'))$('#drive-error').textContent=error.message;if(driveMode){driveNeedsAuth=true;updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
@@ -256,7 +292,7 @@ function leaveDrive(){
   wishReplyDrafts.clear();
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.4';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.5';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -335,13 +371,13 @@ modal.addEventListener('submit',async e=>{
  if(!ok&&form.isConnected){button.disabled=false;const err=$('#rename-error');if(err)err.textContent='Не удалось сохранить профиль. Проверьте подключение и повторите.'}
 });
 function isAdmin(){return shared?!!me?.admin:state.profile==='alex'}
-function applyShared(data){shared=true;if(me?.id!==data.user?.id){slideId=null;wishReplyDrafts.clear();}me=data.user;if(!me)return;for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,data.profiles);state=data.state}
+function applyShared(data){shared=true;if(me?.id!==data.user?.id){closeNotifications();notificationTarget=null;slideId=null;wishReplyDrafts.clear();}me=data.user;if(!me)return;for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,data.profiles);state=data.state}
 async function remoteAction(action,done){
  if(busy)return false;busy=true;revision++;
  try{const data=await request('action',action);applyShared(data);updateHeader();done?.();return true}catch(e){driveAuthExpired(e);toast(e.message);return false}finally{busy=false}
 }
 function renderLogin(){
- wishReplyDrafts.clear();stopCarousel();
+ closeNotifications();notificationTarget=null;wishReplyDrafts.clear();stopCarousel();
  document.querySelectorAll('nav,.profile').forEach(el=>el.hidden=true);
  main.innerHTML='<section class="panel login-panel"><div class="eyebrow">ЗАКРЫТЫЙ КРУГ</div><h1>Смотрим вместе</h1><p class="hint">Войдите в свой аккаунт. Участников добавляет владелец фильмотеки.</p><form id="login-form" class="comment-form"><label for="username">Логин</label><input class="login-input" id="username" autocomplete="username" required><label for="password">Пароль</label><input class="login-input" id="password" type="password" autocomplete="current-password" required><button class="primary" type="submit">Войти</button><div id="login-error" role="alert" class="hint"></div></form></section>';
 }
@@ -360,8 +396,11 @@ async function refreshShared(manual=false){
 }
 function updateStatus(id,value){if(shared){remoteAction({type:'status',film:id,status:value},()=>{renderWatchers(id);if(route().view==='catalog')renderCatalog();else if($('#my-status'))$('#my-status').value=getStatus(state,id);toast(labels[value])});return}if(setStatus(state,id,value)){persist();renderWatchers(id);toast(value==='none'?'Отметка снята':labels[value])}}
 document.addEventListener('click',e=>{
+  if(!e.target.closest('#notification-wrap'))closeNotifications();
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
+  if(b.id==='notification-bell'){const popup=$('#notification-popup');if(popup.hidden){updateNotifications();popup.hidden=false;b.setAttribute('aria-expanded','true')}else closeNotifications();return}
+  if(d.notificationKind){openNotification(d.notificationKind,d.notificationId);return}
   if('close' in d){dismissModal();return}
   if('closeImage' in d){lightbox.close();return}
   if('closeTrailer' in d){trailerDialog.close();return}
@@ -423,7 +462,8 @@ main.addEventListener('submit',e=>{
   if(e.target.id==='comment-form'){const input=$('#comment-text'), spoiler=$('#comment-spoiler');if(addComment(state,e.target.dataset.id,input.value,spoiler.checked)){persist();input.value='';spoiler.checked=false;renderComments(e.target.dataset.id);toast('Комментарий добавлен')}else toast('Напишите комментарий')}
   if(e.target.id==='wish-form'){if(addWish(state,$('#wish-text').value)){persist();wishFilter='pending';renderWishlist();$('#wish-text').focus();toast('Пожелание в очереди')}else toast('Введите название или ссылку')}
 });
-window.addEventListener('hashchange',()=>{if(trailerDialog.open)trailerDialog.close();render();if(route().view==='catalog'&&savedCatalogView?.filters===JSON.stringify(filters)){while(gridRendered<savedCatalogView.count&&gridRendered<gridResults.length)appendGrid();window.scrollTo(0,savedCatalogView.scrollY);savedCatalogView=null}else window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{if(trailerDialog.open)trailerDialog.close();render();if(route().view==='catalog'&&savedCatalogView?.filters===JSON.stringify(filters)){while(gridRendered<savedCatalogView.count&&gridRendered<gridResults.length)appendGrid();window.scrollTo(0,savedCatalogView.scrollY);savedCatalogView=null}else window.scrollTo(0,0);finishNotificationNavigation()});
+window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#notification-popup').hidden){closeNotifications();$('#notification-bell').focus()}});
 window.addEventListener('storage',e=>{if(!shared&&e.key===key){const selected=state.profile;state=readState(localStorage);state.profile=selected;render();toast('Данные обновлены из другой вкладки')}});
 modal.addEventListener('click',e=>{if(e.target===modal)dismissModal()});
 let galleryFilm=null,galleryIndex=0,frameTouch=null;
@@ -431,20 +471,26 @@ function updateGallery(){
   const stills=galleryFilm?.stills||[],im=stills[galleryIndex];if(!im)return;
   const image=$('#large-image'),source=$('#large-source'),uhdSource=$('#uhd-source'),full=imageUrl(im.full||im.url),large=imageUrl(im.large||''),uhd=imageUrl(im.uhd||'');
   if(uhd)uhdSource.srcset=uhd;else uhdSource.removeAttribute('srcset');
-  image.classList.remove('image-error');if(large)source.srcset=large;else source.removeAttribute('srcset');image.src=full||'';image.alt=im.caption;
+  image.classList.remove('image-error');image.dataset.fallback=localImageUrl(im.full)||localImageUrl(im.url)||'';delete image.dataset.retried;if(large)source.srcset=large;else source.removeAttribute('srcset');image.src=full||'';image.alt=im.caption;
   $('#image-caption').textContent=im.caption+' · '+(im.sourceLabel||'TVmaze');$('#image-count').textContent=(galleryIndex+1)+' / '+stills.length;
   lightbox.querySelectorAll('.gallery-arrow').forEach(b=>b.hidden=stills.length<2);
 }
 function openGallery(f,i,trigger){galleryFilm=f;galleryIndex=i;lastFocus=trigger;updateGallery();lightbox.showModal();lightbox.querySelector('[data-close-image]').focus()}
 function moveGallery(delta){if(!galleryFilm||!lightbox.open)return;const n=galleryFilm.stills.length;galleryIndex=(galleryIndex+delta+n)%n;updateGallery()}
-lightbox.addEventListener('close',()=>{galleryFilm=null;frameTouch=null;$('#large-source').removeAttribute('srcset');$('#uhd-source').removeAttribute('srcset');$('#large-image').removeAttribute('src');lastFocus?.focus?.()});
+lightbox.addEventListener('close',()=>{galleryFilm=null;frameTouch=null;$('#large-source').removeAttribute('srcset');$('#uhd-source').removeAttribute('srcset');$('#large-image').removeAttribute('src');delete $('#large-image').dataset.fallback;delete $('#large-image').dataset.retried;lastFocus?.focus?.()});
 lightbox.addEventListener('click',e=>{if(e.target===lightbox)lightbox.close()});
 lightbox.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();moveGallery(e.key==='ArrowLeft'?-1:1)}});
 const stage=$('.gallery-stage',lightbox);
 stage.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){frameTouch={id:e.pointerId,x:e.clientX,y:e.clientY}}});
 stage.addEventListener('pointerup',e=>{if(!frameTouch||frameTouch.id!==e.pointerId)return;const dx=e.clientX-frameTouch.x,dy=e.clientY-frameTouch.y;frameTouch=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.25)moveGallery(dx<0?1:-1)});
 stage.addEventListener('pointercancel',()=>{frameTouch=null});
-document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.classList.add('image-error')},true);
+document.addEventListener('error',e=>{
+ const image=e.target;if(image.tagName!=='IMG')return;
+ if(image.id==='large-image'&&lightbox.open&&image.dataset.fallback&&!image.dataset.retried){
+  image.dataset.retried='1';$('#large-source').removeAttribute('srcset');$('#uhd-source').removeAttribute('srcset');image.src=image.dataset.fallback;return;
+ }
+ image.classList.add('image-error');
+},true);
 let trailerTrigger=null;
 function openTrailer(f,trigger,language='original'){
  if(!f)return;
@@ -465,10 +511,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.4 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.5 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.4 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.5 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

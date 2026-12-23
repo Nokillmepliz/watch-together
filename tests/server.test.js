@@ -25,6 +25,12 @@ test('private shared server: auth, isolated statuses, shared comments and wishes
   assert.equal((await call('session',{cookie:b.cookie})).body.state.comments[0].text,'Комментарий');
   const edit=await act(a,{type:'profile',name:'Саня',avatar:'data:image/jpeg;base64,/9j/2Q==',user:'friend'});assert.equal(edit.body.user.name,'Саня');assert.equal(edit.body.profiles.friend.name,'Друг');assert.equal(edit.body.profiles.alex.avatar,'data:image/jpeg;base64,/9j/2Q==');assert.equal(edit.body.state.comments[0].user,'alex');
   assert.equal((await act(b,{type:'delete-comment',id:comment.id})).code,403);
+  assert.equal((await act(a,{type:'notification-read',id:comment.id})).code,403);
+  assert.equal((await act(b,{type:'notification-read',id:'unknown'})).code,403);
+  assert.deepEqual((await act(b,{type:'notification-read',id:comment.id,user:'alex'})).body.state.notificationReads,[comment.id]);
+  assert.deepEqual((await call('session',{cookie:a.cookie})).body.state.notificationReads,[]);
+  assert.deepEqual((await call('session',{cookie:b.cookie})).body.state.notificationReads,[comment.id]);
+
   const wished=await act(b,{type:'wish',text:'Дорама\nhttps://example.com'}),wish=wished.body.state.wishes[0];
   assert.equal(wish.user,'friend');assert.equal((await act(b,{type:'wish-state',id:wish.id,state:'done'})).code,403);
   assert.equal((await act(b,{type:'wish-clarify',id:wish.id,text:'Не админ'})).code,403);

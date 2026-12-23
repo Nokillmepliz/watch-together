@@ -214,3 +214,25 @@ test('Drive clients share clarification and enforce latest-question and admin pe
   await b.c.action({type:'wish-reply',id:w.id,question:q.id,text:'Да'});
   const view=(await a.c.fetchSession()).state.wishes[0];assert.equal(view.state,'pending');assert.equal(view.clarifications[0].replies[0].text,'Да');
 });
+
+test('notification read events are actor-specific, durable and validated against other comments',()=>{
+ const rows=seed();
+ rows.push(row('premature',actor1,{type:'notification-read',id:'c2'}),row('c1',actor1,{type:'comment',film:'1',text:'Свой'}),row('c2',actor2,{type:'comment',film:'1',text:'Чужой'}),
+ row('invalid',actor1,{type:'notification-read',id:'c1'}),row('intruder','g_103',{type:'notification-read',id:'c2'}),row('r1',actor1,{type:'notification-read',id:'c2',user:actor2}));
+ let replay=replayDriveRows(rows,actor1);
+ assert.deepEqual(replay.data.state.notificationReads,['c2']);
+ assert.deepEqual(replayDriveRows(rows,actor2).data.state.notificationReads,[]);
+ for(const id of ['invalid','intruder','premature'])assert.ok(!replay.applied.has(id));
+ rows.push(row('r2',actor2,{type:'notification-read',id:'c1'}),row('d',actor2,{type:'delete-comment',id:'c2'}));
+ assert.deepEqual(replayDriveRows(rows,actor1).data.state.notificationReads,[]);
+ assert.deepEqual(replayDriveRows(rows,actor2).data.state.notificationReads,['c1']);
+});
+
+test('notification read operation works across two Google sessions and rejects own comments',async()=>{
+ const api=fakeGoogle(seed()),a=client(api,'101'),b=client(api,'102');await a.c.connect();await b.c.connect();
+ const written=await a.c.action({type:'comment',film:'1',text:'Привет'}),id=written.state.comments[0].id;
+ await assert.rejects(a.c.action({type:'notification-read',id}));
+ const read=await b.c.action({type:'notification-read',id});
+ assert.deepEqual(read.state.notificationReads,[id]);assert.deepEqual((await a.c.fetchSession()).state.notificationReads,[]);
+ b.c.disconnect();await b.c.connect();assert.deepEqual((await b.c.fetchSession()).state.notificationReads,[id]);
+});

@@ -74,3 +74,16 @@ test('ratings migrate old local saves, are independent, can be changed and reset
 import {averageRating,ratingLabel,formatAverageRating} from '../model.js';
 test('circle rating counts only existing nonzero participant scores',()=>{const s=createState();assert.deepEqual(averageRating(s,'62357'),{count:0,average:null});setRating(s,'62357',8);assert.deepEqual(averageRating(s,'62357'),{count:1,average:8});s.profile='friend';setRating(s,'62357',9);assert.deepEqual(averageRating(s,'62357'),{count:2,average:8.5});assert.equal(formatAverageRating(8.5),'8,5');assert.equal(ratingLabel(1),'оценка');assert.equal(ratingLabel(2),'оценки');setRating(s,'62357',0);assert.deepEqual(averageRating(s,'62357'),{count:1,average:8});s.ratings.outsider={'62357':10};assert.deepEqual(averageRating(s,'62357'),{count:1,average:8});s.profile='alex';setRating(s,'62357',0);assert.deepEqual(averageRating(s,'62357'),{count:0,average:null})});
 test('rating sort composes with existing filters, unrated last in both directions and ties stable',()=>{const s=createState(),films=catalog.slice(0,6);setRating(s,films[1].id,9);setRating(s,films[2].id,4);setRating(s,films[4].id,9);s.profile='friend';setRating(s,films[2].id,6);s.profile='alex';assert.deepEqual(filterCatalog(films,s,{sort:'rating-desc'}).map(x=>x.id),[films[1],films[4],films[2],films[0],films[3],films[5]].map(x=>x.id));assert.deepEqual(filterCatalog(films,s,{sort:'rating-asc'}).map(x=>x.id),[films[2],films[1],films[4],films[0],films[3],films[5]].map(x=>x.id));assert.deepEqual(filterCatalog(films,s,{status:'watched',sort:'rating-desc'}).map(x=>x.id),[films[1].id]);assert.deepEqual(filterCatalog(films,s,{sort:'default'}),films);assert.deepEqual(filterCatalog(films,s,{status:'unwatched',sort:'rating-desc'}).map(x=>x.id).slice(0,2),[films[4].id,films[2].id]);assert.equal(filterCatalog(films,s,{sort:'rating-asc',query:films[0].title})[0].id,films[0].id)});
+
+import {unreadNotifications} from '../model.js';
+test('notifications contain no spoiler content, no own comments and only latest unanswered questions',()=>{
+ const state=createState();state.comments[0].spoiler=true;state.comments[0].text='SECRET';
+ state.wishes[0].clarifications=[{id:'q0',time:'2026-12-20',replies:[]},{id:'q1',time:'2026-12-22',candidate:'Вариант',replies:[]}];
+ assert.deepEqual(unreadNotifications(state).map(n=>n.kind),['wish','comment']);
+ assert.equal(unreadNotifications(state)[0].question,'q1');
+ assert.doesNotMatch(JSON.stringify(unreadNotifications(state)),/SECRET/);
+ state.notificationReads=['demo-a'];assert.deepEqual(unreadNotifications(state).map(n=>n.kind),['wish']);
+ state.wishes[0].clarifications[1].replies.push({text:'Да'});assert.deepEqual(unreadNotifications(state),[]);
+ state.wishes[0].clarifications.push({id:'q2',time:'2026-12-23',replies:[]});assert.equal(unreadNotifications(state)[0].question,'q2');
+ state.wishes[0].state='done';assert.deepEqual(unreadNotifications(state),[]);
+});
