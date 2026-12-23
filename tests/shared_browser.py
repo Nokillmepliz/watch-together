@@ -27,7 +27,7 @@ with tempfile.TemporaryDirectory() as tmp:
                 page.locator('#username').fill(user)
                 page.locator('#password').fill(pw)
                 page.get_by_role('button',name='Войти').click()
-                expect(page.locator('.card')).to_have_count(16)
+                expect(page.locator('.card')).to_have_count(17)
                 expect(page.locator('#shared-name')).to_have_text(user)
                 expect(page.locator('#profile')).not_to_be_visible()
                 page.get_by_role('button',name='Подробнее').click()

@@ -16,7 +16,8 @@ export const trailers = Object.freeze({
   '42529': 'zMWpcJ_n3_o', // CJ ENM Global
   '65502': 'tqVVrTvrI8U', // Netflix K-Content
   '45540': 'NeaHNQJ1kCo', // Netflix K-Content
-  '9440': 'LVNFVj6j-ms' // tvN DRAMA
+  '9440': 'LVNFVj6j-ms', // tvN DRAMA
+  '86298': 'XVHdaWBA9ug' // KBS Drama official teaser (oEmbed verified)
 });
 export const trailerUrl = id => /^[A-Za-z0-9_-]{11}$/.test(id||'')?'https://www.youtube.com/watch?v='+id:'';
 export const trailerEmbed = id => trailerUrl(id)?'https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0':'';

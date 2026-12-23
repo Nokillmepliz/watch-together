@@ -1,6 +1,6 @@
 // Direct official pages checked 2026-12-22. No inferred streaming availability
 // from the mere existence of a title page.
-const ids={62357:4934994,42756:1267353,75084:5457394,64111:4504681,46260:1281965,33840:1048567,62248:4872515,36183:1112966,16150:996611,67633:5229364,7269:944829,52656:1398913,42529:1228049,65502:4308954,45540:1256366,9440:965848};
+const ids={62357:4934994,42756:1267353,75084:5457394,64111:4504681,46260:1281965,33840:1048567,62248:4872515,36183:1112966,16150:996611,67633:5229364,7269:944829,52656:1398913,42529:1228049,65502:4308954,45540:1256366,9440:965848,86298:8431509};
 const kpPlayable=[33840,16150,7269,9440];
 const kpSecondary=[36183,42529];
 export const watchLinks=Object.fromEntries(Object.entries(ids).map(([id,kp])=>[id,[{
@@ -19,3 +19,5 @@ const wink='Бесплатные серии указаны; доступ и оз
 for(const [id,path] of [[33840,'moy-mister-year-2018'],[36183,'chto-sluchilos-s-sekretarem-kim-year-2018'],[7269,'vernutsya-v-1988-year-2015'],[42529,'otel-del-luna-year-2019-111771860'],[9440,'signal-year-2016']])add(id,'Wink',`https://wink.ru/series/${path}`,wink);
 add(16150,'Wink','https://wink.ru/series/demon-year-2016','Бесплатные серии и русская версия указаны; доступ уточняйте');
 // Wink's Алхимия душ page explicitly showed playback unavailable, so omitted.
+
+add(86298,'Wink','https://wink.ru/series/nashe-zolotoe-vremya-year-2025','Все 50 серий указаны бесплатными; доступ по региону');

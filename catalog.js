@@ -1277,5 +1277,83 @@ export const catalog = [
       "backdropLarge": "https://static.tvmaze.com/uploads/images/original_untouched/220/551561.jpg"
     },
     "backdropLarge": "./assets/9440-backdrop-large.webp"
+  },
+  {
+    "id": "86298",
+    "title": "Наше золотое время",
+    "original": "Our Golden Days",
+    "year": 2025,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Драма",
+      "Семейный",
+      "Романтика"
+    ],
+    "episodes": 50,
+    "runtime": 67,
+    "poster": "./assets/86298-poster.webp",
+    "backdrop": "./assets/86298-backdrop.webp",
+    "backdropLarge": "./assets/86298-backdrop-large.webp",
+    "description": "Успешный, но убеждённый холостяк Ли Джихёк, его давний друг из обеспеченной семьи Пак Сонджэ и дизайнер Чи Ыно оказываются между любовью, дружбой и ожиданиями близких. Семейная история о том, как разные поколения находят свой золотой период жизни.",
+    "cast": [
+      "Чон Ир У",
+      "Чон Ин Сон",
+      "Юн Хён Мин",
+      "Чхон Хо Джин",
+      "Ли Тхэ Ран"
+    ],
+    "stills": [
+      {
+        "url": "./assets/86298-still-1.webp",
+        "full": "./assets/86298-still-1-full.webp",
+        "large": "./assets/86298-still-1-large.webp",
+        "caption": "Кадр из серии 1",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "./assets/86298-still-2.webp",
+        "full": "./assets/86298-still-2-full.webp",
+        "large": "./assets/86298-still-2-large.webp",
+        "caption": "Кадр из серии 2",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "./assets/86298-still-3.webp",
+        "full": "./assets/86298-still-3-full.webp",
+        "large": "./assets/86298-still-3-large.webp",
+        "caption": "Кадр из серии 3",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "./assets/86298-still-4.webp",
+        "full": "./assets/86298-still-4-full.webp",
+        "large": "./assets/86298-still-4-large.webp",
+        "caption": "Кадр из серии 4",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "./assets/86298-still-5.webp",
+        "full": "./assets/86298-still-5-full.webp",
+        "large": "./assets/86298-still-5-large.webp",
+        "caption": "Кадр из серии 5",
+        "sourceLabel": "TMDB"
+      }
+    ],
+    "source": "https://www.tvmaze.com/shows/86298/our-golden-days",
+    "watch": null,
+    "imageSources": {
+      "poster": "https://static.tvmaze.com/uploads/images/original_untouched/597/1494128.jpg",
+      "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/580/1452394.jpg",
+      "backdropLarge": "https://static.tvmaze.com/uploads/images/original_untouched/580/1452394.jpg",
+      "stills": [
+        "https://image.tmdb.org/t/p/original/svaZhEzdEgtUlhzP1Rjcz6IOb2R.jpg",
+        "https://image.tmdb.org/t/p/original/Av3T9pgHZ2rn9pA1yg3DTJ630h8.jpg",
+        "https://image.tmdb.org/t/p/original/cGFtvTQZVA3Fyi7YS6BxuQ1d3eg.jpg",
+        "https://image.tmdb.org/t/p/original/3BUdrQsDhFfKOJzQxG0RUXBHfu4.jpg",
+        "https://image.tmdb.org/t/p/original/dBpGcpFjqhaWkPh7i1b2YrdVBfG.jpg"
+      ]
+    },
+    "stillsSource": "TMDB"
   }
 ];

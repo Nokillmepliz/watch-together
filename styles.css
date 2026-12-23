@@ -210,3 +210,5 @@ img.image-error{visibility:hidden}.poster-link:has(img.image-error)::before{cont
 }
 
 @media(min-width:761px) and (max-width:1023px){.detail-layout{grid-template-columns:140px minmax(0,1fr);align-items:start;padding:24px;gap:20px}}
+
+.tmdb-credit{display:inline-flex;align-items:center;gap:5px}.tmdb-credit img{width:25px;height:18px;object-fit:contain}.tmdb-notice{font-size:11px;color:var(--muted);flex-basis:100%}
