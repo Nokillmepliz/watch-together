@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DriveSyncClient,DRIVE_HEADER,replayDriveRows,driveConfigured,drivePollDelay,createDrivePoller} from '../drive-sync.js';
+import {DriveSyncClient,DRIVE_HEADER,replayDriveRows,driveConfigured,validAvatar,drivePollDelay,createDrivePoller} from '../drive-sync.js';
 
 const config={clientId:'testing.apps.googleusercontent.com',appId:'1234',apiKey:'testing-public-key',filmIds:['1','2']};
 const time='2026-12-22T12:00:00.000Z';
@@ -105,4 +105,28 @@ test('polling stops hidden, refreshes immediately on return, reschedules and nev
   doc.hidden=true;listener();assert.equal(tasks.size,0);
   doc.hidden=false;listener();const [key,x]=[...tasks.entries()][0];assert.equal(x.delay,0);tasks.delete(key);await x.fn();
   assert.equal(counter,1);assert.equal([...tasks.values()][0].delay,5000);poll.stop();assert.equal(tasks.size,0);assert.equal(listener,null);
+});
+
+test('profile edit is limited to own identity and retains past comments/marks',async()=>{
+ const api=fakeGoogle(seed()),a=client(api,'101'),b=client(api,'102');
+ await a.c.connect();await b.c.connect();
+ const c=(await a.c.action({type:'comment',film:'1',text:'Старый комментарий'})).state.comments[0];
+ await a.c.action({type:'status',film:'1',status:'want'});
+ const avatar='data:image/jpeg;base64,/9j/2Q==';
+ assert.ok(validAvatar(avatar));assert.ok(!validAvatar('data:image/svg+xml;base64,PHN2Zz4='));
+ const data=await a.c.action({type:'profile',name:'Саня',avatar,actor:actor2});
+ assert.equal(data.user.id,actor1);assert.equal(data.user.name,'Саня');
+ assert.equal(data.profiles[actor1].avatar,avatar);assert.equal(data.profiles[actor2].name,'Друг');
+ assert.equal(data.state.comments[0].id,c.id);assert.equal(data.state.comments[0].user,actor1);
+ assert.equal(data.state.status[actor1]['1'],'want');
+ assert.equal((await b.c.fetchSession()).profiles[actor1].name,'Саня');
+ assert.equal((await b.c.fetchSession()).profiles[actor1].avatar,avatar);
+ a.c.disconnect();assert.equal((await a.c.connect({name:'Не менять'})).user.name,'Саня');
+ await assert.rejects(a.c.action({type:'profile',name:'',avatar}),{code:'INVALID_ACTION'});
+ await assert.rejects(a.c.action({type:'profile',name:'Саня',avatar:'data:image/svg+xml;base64,PHN2Zz4='}),{code:'INVALID_ACTION'});
+ await assert.rejects(a.c.action({type:'profile',name:'Саня',avatar:'data:image/jpeg;base64,'+'A'.repeat(11001)}),{code:'INVALID_ACTION'});
+ assert.equal((await a.c.action({type:'profile',name:'Саня',avatar:''})).profiles[actor1].avatar,'');
+ const rows=seed();rows.push(row('x1','g_103',{type:'profile',name:'Чужой',avatar}),row('x2',actor2,{type:'profile',name:'Новый друг',avatar}));
+ const replay=replayDriveRows(rows,actor1).data;
+ assert.equal(replay.profiles[actor1].name,'Саня');assert.equal(replay.profiles[actor2].name,'Новый друг');assert.ok(!replay.profiles.g_103);
 });

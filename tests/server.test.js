@@ -17,6 +17,7 @@ test('private shared server: auth, isolated statuses, shared comments and wishes
   const updated=await call('session',{cookie:a.cookie});assert.equal(updated.body.state.status.alex['62357'],'watched');assert.equal(updated.body.state.status.friend['62357'],'watching');
   const written=await act(a,{type:'comment',film:'62357',text:'Комментарий',spoiler:true,user:'friend'}),comment=written.body.state.comments[0];assert.equal(comment.user,'alex');
   assert.equal((await call('session',{cookie:b.cookie})).body.state.comments[0].text,'Комментарий');
+  const edit=await act(a,{type:'profile',name:'Саня',avatar:'data:image/jpeg;base64,/9j/2Q==',user:'friend'});assert.equal(edit.body.user.name,'Саня');assert.equal(edit.body.profiles.friend.name,'Друг');assert.equal(edit.body.profiles.alex.avatar,'data:image/jpeg;base64,/9j/2Q==');assert.equal(edit.body.state.comments[0].user,'alex');
   assert.equal((await act(b,{type:'delete-comment',id:comment.id})).code,403);
   const wished=await act(b,{type:'wish',text:'Дорама\nhttps://example.com'}),wish=wished.body.state.wishes[0];
   assert.equal(wish.user,'friend');assert.equal((await act(b,{type:'wish-state',id:wish.id,state:'done'})).code,403);

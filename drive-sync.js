@@ -16,10 +16,12 @@ export class DriveSyncError extends Error{
 }
 const problem=(code,message,cause)=>new DriveSyncError(code,message,cause);
 const textField=(v,max)=>typeof v==='string'&&v.trim()&&v.trim().length<=max?v.trim():null;
+export const validAvatar=value=>typeof value==='string'&&value.length<=11000&&(value===''||/^data:image\/(?:webp|jpeg);base64,[A-Za-z0-9+/]+={0,2}$/.test(value));
 const validTime=v=>typeof v==='string'&&Number.isFinite(Date.parse(v));
 const cleanAction=(body,filmIds)=>{
   const film=typeof body?.film==='string'&&FILM.test(body.film)&&(!filmIds||filmIds.has(body.film))?body.film:null;
-  if(body?.type==='join'){const name=textField(body.name,40);return name?{type:'join',name}:null}
+  if(body?.type==='profile'){const name=textField(body.name,40);return name&&validAvatar(body.avatar)?{type:'profile',name,avatar:body.avatar}:null}
+  if(['join','rename'].includes(body?.type)){const name=textField(body.name,40);return name?{type:body.type,name}:null}
   if(body?.type==='status'&&film&&STATUSES.has(body.status))return {type:'status',film,status:body.status};
   if(body?.type==='comment'&&film){const text=textField(body.text,1500);return text?{type:'comment',film,text,spoiler:body.spoiler===true}:null}
   if(body?.type==='wish'){const text=textField(body.text,2000);return text?{type:'wish',text}:null}
@@ -56,7 +58,9 @@ export function replayDriveRows(rows,actor,filmIds=null){
       continue;
     }
     if(!Object.hasOwn(profiles,who))continue;
-    if(a.type==='status'){
+    if(a.type==='rename'||a.type==='profile'){
+      profiles[who].name=a.name;profiles[who].letter=Array.from(a.name)[0].toLocaleUpperCase('ru');if(a.type==='profile')profiles[who].avatar=a.avatar;
+    }else if(a.type==='status'){
       if(a.status==='none')delete status[who][a.film];else status[who][a.film]=a.status;
     }else if(a.type==='comment'){
       comments.push({id,film:a.film,user:who,text:a.text,time,spoiler:a.spoiler});

@@ -9,6 +9,7 @@ import {readFileSync,statSync,mkdirSync} from 'node:fs';
 import {resolve,dirname,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {catalog} from './catalog.js';
+import {validAvatar} from './drive-sync.js';
 const root=dirname(fileURLToPath(import.meta.url));
 const validUser=/^[a-z0-9_-]{2,32}$/;
 const statuses=new Set(['none','want','watching','watched']);
@@ -27,7 +28,7 @@ export function openDB(path){
  CREATE TABLE IF NOT EXISTS statuses (user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, film TEXT NOT NULL, status TEXT NOT NULL CHECK(status IN ('want','watching','watched')), PRIMARY KEY(user,film));
  CREATE TABLE IF NOT EXISTS comments (id TEXT PRIMARY KEY, film TEXT NOT NULL, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL, spoiler INTEGER NOT NULL DEFAULT 0);
  CREATE TABLE IF NOT EXISTS wishes (id TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('pending','done')));
- `);return db;
+ `);if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='avatar'))db.exec("ALTER TABLE users ADD COLUMN avatar TEXT NOT NULL DEFAULT ''");return db;
 }
 export function createUser(db,id,name,password,admin=false){
  if(!validUser.test(id)||Object.hasOwn(Object.prototype,id)||typeof name!=='string'||!name.trim()||name.trim().length>40||typeof password!=='string'||password.length<12||password.length>256)throw Error('Use account id (a-z,0-9,_,-), display name <= 40, password >=12 characters');
@@ -40,18 +41,22 @@ function getUser(db,req){
  return db.prepare('SELECT users.id,users.name,users.admin FROM sessions JOIN users ON sessions.user=users.id WHERE token_hash=? AND expires>?').get(hash(token),Date.now())||null;
 }
 function sharedData(db,user){
- const people=db.prepare('SELECT id,name,admin FROM users ORDER BY id').all(), profiles=Object.fromEntries(people.map(p=>[p.id,{name:p.name,letter:Array.from(p.name)[0].toUpperCase(),admin:!!p.admin}]));
+ const people=db.prepare('SELECT id,name,admin,avatar FROM users ORDER BY id').all(), profiles=Object.fromEntries(people.map(p=>[p.id,{name:p.name,letter:Array.from(p.name)[0].toUpperCase(),admin:!!p.admin,avatar:p.avatar}]));
  const status=Object.fromEntries(people.map(p=>[p.id,{}]));
  for(const row of db.prepare('SELECT user,film,status FROM statuses').all())if(filmIds.has(row.film))status[row.user][row.film]=row.status;
  const comments=db.prepare('SELECT * FROM comments ORDER BY time,id').all().filter(c=>filmIds.has(c.film)).map(c=>({...c,spoiler:!!c.spoiler}));
  const wishes=db.prepare('SELECT * FROM wishes ORDER BY time DESC,id DESC').all();
- return {mode:'shared',user:{id:user.id,name:user.name,admin:!!user.admin},profiles,state:{version:1,profile:user.id,status,comments,wishes}};
+ return {mode:'shared',user:{id:user.id,name:profiles[user.id].name,admin:profiles[user.id].admin},profiles,state:{version:1,profile:user.id,status,comments,wishes}};
 }
 function json(res,code,body,headers={}){res.writeHead(code,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff',...headers});res.end(JSON.stringify(body))}
 function readJSON(req){return new Promise((ok,fail)=>{let buf=[];let n=0;req.on('data',c=>{n+=c.length;if(n>16000){fail(Error('request too large'));req.destroy()}else buf.push(c)});req.on('end',()=>{try{ok(JSON.parse(Buffer.concat(buf).toString('utf8')))}catch{fail(Error('invalid JSON'))}});req.on('error',fail)})}
 function applyAction(db,user,body){
  const {type,film,id}=body||{},text=typeof body?.text==='string'?body.text.trim():'',now=new Date().toISOString();
- if(type==='status'&&filmIds.has(film)&&statuses.has(body.status)){
+ if(type==='profile'&&typeof body.name==='string'&&body.name.trim()&&body.name.trim().length<=40&&validAvatar(body.avatar)){
+   db.prepare('UPDATE users SET name=?,avatar=? WHERE id=?').run(body.name.trim(),body.avatar,user.id);
+ }else if(type==='rename'&&typeof body.name==='string'&&body.name.trim()&&body.name.trim().length<=40){
+   db.prepare('UPDATE users SET name=? WHERE id=?').run(body.name.trim(),user.id);
+ }else if(type==='status'&&filmIds.has(film)&&statuses.has(body.status)){
    if(body.status==='none')db.prepare('DELETE FROM statuses WHERE user=? AND film=?').run(user.id,film);
    else db.prepare('INSERT INTO statuses(user,film,status) VALUES(?,?,?) ON CONFLICT(user,film) DO UPDATE SET status=excluded.status').run(user.id,film,body.status);
  }else if(type==='comment'&&filmIds.has(film)&&text&&text.length<=1500){
@@ -106,7 +111,7 @@ export function createServer({db,secure=false,origin=null}){
    if(!['GET','HEAD'].includes(method)){res.writeHead(405);res.end();return}
    const file=path==='/'?'index.html':path.slice(1);
    if(!staticFiles.has(file)&&!/^assets\/\d+-(poster(?:-large)?|backdrop(?:-large|-uhd)?|still-\d+(?:-full|-large|-uhd)?)\.webp$/.test(file)){res.writeHead(404);res.end('Not found');return}
-   const full=join(root,file),data=readFileSync(full);res.writeHead(200,{'Content-Type':MIME[file.split('.').at(-1)],'Content-Length':statSync(full).size,'Cache-Control':file.startsWith('assets/')?'public, max-age=86400':'no-cache','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; img-src 'self' https: blob:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-src https://www.youtube.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",'Referrer-Policy':'strict-origin-when-cross-origin'});res.end(method==='HEAD'?undefined:data);
+   const full=join(root,file),data=readFileSync(full);res.writeHead(200,{'Content-Type':MIME[file.split('.').at(-1)],'Content-Length':statSync(full).size,'Cache-Control':file.startsWith('assets/')?'public, max-age=86400':'no-cache','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; img-src 'self' https: blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-src https://www.youtube.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",'Referrer-Policy':'strict-origin-when-cross-origin'});res.end(method==='HEAD'?undefined:data);
   }catch(error){if(!res.headersSent&&!res.destroyed)json(res,400,{error:'Не удалось обработать запрос'});else res.end()}
  });
 }

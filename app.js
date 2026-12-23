@@ -4,10 +4,10 @@ import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?
 import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.4.1';
 const addedIds=new Set(['52863','2826']);
 const confirmedWatchLinks=id=>{const prior=priorWatchLinks(id);return prior.length||!addedIds.has(id)?prior:(updatedOfficialLinks[id]||[]).filter(x=>x.playable===true)};
-import {profiles,labels,readState,saveState,setStatus,getStatus,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText, safeUrl,key} from './model.js';
+import {profiles,labels,readState,saveState,setStatus,getStatus,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText, safeUrl,key,formatCommentTime} from './model.js?v=0.4.3';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
-import {DriveSyncClient,createDrivePoller} from './drive-sync.js';
+import {DriveSyncClient,createDrivePoller,validAvatar} from './drive-sync.js?v=0.4.3';
 // Separate Watch Together OAuth project. Do not copy QuietDay configuration.
 // Public OAuth client ID, website/API-restricted Picker key and separate project number.
 const drive=new DriveSyncClient({clientId:"96837150940-efq1sgmas57brb1fdft4lbhnobone88q.apps.googleusercontent.com",apiKey:"AIzaSyAikxTXRLpNAC7-Z5Ni0ujOyTEzk41Y72k",appId:"96837150940",filmIds:catalog.map(f=>f.id)});
@@ -27,7 +27,8 @@ const img=(url,alt,attrs='')=>imageUrl(url)?`<img src="${esc(imageUrl(url))}" al
 const highDprMedia='(min-width:2200px), (min-width:1200px) and (min-resolution:1.5dppx)';
 function backdropImg(f,attrs=''){const u=imageUrl(f.backdropUhd||''),l=imageUrl(f.backdropLarge||'');return u||l?`<picture>${u?`<source media="${highDprMedia}" srcset="${esc(u)}">`:''}${l?`<source media="(min-width:1200px)" srcset="${esc(l)}">`:''}${img(f.backdrop,'',attrs)}</picture>`:img(f.backdrop,'',attrs)}
 const formatDate=t=>{try{return new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}catch{return ''}};
-const avatar=p=>`<span class="avatar ${p==='friend'?'friend':''}" aria-label="${esc(profiles[p].name)}">${profiles[p].letter}</span>`;
+const avatarContent=p=>p?.avatar&&validAvatar(p.avatar)?`<img src="${esc(p.avatar)}" alt="">`:esc(p?.letter||'•');
+const avatar=p=>`<span class="avatar ${p==='friend'?'friend':''}" aria-label="${esc(profiles[p].name)}">${avatarContent(profiles[p])}</span>`;
 const statusOptions=selected=>Object.entries(labels).map(([v,l])=>`<option value="${v}" ${v===selected?'selected':''}>${l}</option>`).join('');
 const external=(url,label,cls='source-link')=>safeUrl(url)?`<a href="${esc(safeUrl(url))}" class="${cls}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`:'';
 const filmById=id=>catalog.find(f=>f.id===id);
@@ -37,10 +38,10 @@ function updateHeader(){
   const gb=$('#drive-button');gb.hidden=shared&&!driveMode;
   gb.textContent=driveMode?(driveNeedsAuth?'Войти снова': 'Диск подключён'):'Google Drive';
   if(shared){
-    $('#profile').hidden=true;$('#shared-name').hidden=false;$('#shared-name').textContent=me.name;$('#logout').hidden=false;
-    $('#profile-avatar').textContent=profiles[state.profile].letter;$('#wish-count').textContent=state.wishes.filter(w=>w.state==='pending').length;return;
+    $('#profile').hidden=true;$('#shared-name').hidden=false;$('#shared-name').textContent=me.name;$('#shared-name').title='Изменить имя профиля';$('#logout').hidden=false;
+    $('#profile-avatar').innerHTML=avatarContent(profiles[state.profile]);$('#wish-count').textContent=state.wishes.filter(w=>w.state==='pending').length;return;
   }
-  $('#profile').value=state.profile;const av=$('#profile-avatar');av.textContent=profiles[state.profile].letter;av.classList.toggle('friend',state.profile==='friend');$('#wish-count').textContent=state.wishes.filter(w=>w.state==='pending').length;
+  $('#profile').hidden=false;$('#shared-name').hidden=true;$('#logout').hidden=true;$('#profile').value=state.profile;const av=$('#profile-avatar');av.innerHTML=avatarContent(profiles[state.profile]);av.classList.toggle('friend',state.profile==='friend');$('#wish-count').textContent=state.wishes.filter(w=>w.state==='pending').length;
 }
 function route(){const hash=location.hash.slice(1);return hash.startsWith('film/')?{view:'detail',id:hash.slice(5)}:hash==='wishlist'?{view:'wishlist'}:{view:'catalog'}}
 let savedCatalogView=null;
@@ -162,7 +163,7 @@ function renderWatchers(id){const el=$('#watch-list');if(el)el.innerHTML=Object.
 function renderComments(id){
   const el=$('#comments-list');if(!el)return;
   const comments=state.comments.filter(c=>c.film===id);
-  el.innerHTML=comments.length?comments.map(c=>`<article class="comment">${avatar(c.user)}<div class="comment-content"><div class="comment-head"><strong>${esc(profiles[c.user].name)}</strong><span class="date">${esc(formatDate(c.time))}</span>${c.user===state.profile?'<button class="text-btn delete" data-delete-comment="'+esc(c.id)+'">Удалить</button>':''}</div>${c.spoiler?'<details><summary class="hint">⚠ Спойлер — показать</summary><p>'+esc(c.text)+'</p></details>':'<p>'+esc(c.text)+'</p>'}</div></article>`).join(''):'<p class="hint">Пока тихо. Напишите первое впечатление!</p>';
+  el.innerHTML=comments.length?comments.map(c=>`<article class="comment">${avatar(c.user)}<div class="comment-content"><div class="comment-head"><strong>${esc(profiles[c.user].name)}</strong><span class="date">${esc(formatCommentTime(c.time))}</span>${c.user===state.profile?'<button class="text-btn delete" data-delete-comment="'+esc(c.id)+'">Удалить</button>':''}</div>${c.spoiler?'<details><summary class="hint">⚠ Спойлер — показать</summary><p>'+esc(c.text)+'</p></details>':'<p>'+esc(c.text)+'</p>'}</div></article>`).join(''):'<p class="hint">Пока тихо. Напишите первое впечатление!</p>';
 }
 function renderWishlist(){
   const count=state.wishes.filter(w=>w.state==='pending').length;
@@ -202,7 +203,7 @@ function acceptDrive(){
   const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({name,chooseAccount,forcePicker}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.2 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.3 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if($('#drive-error'))$('#drive-error').textContent=error.message;if(driveMode){driveNeedsAuth=true;updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
@@ -211,8 +212,57 @@ function driveAuthExpired(error){
 function leaveDrive(){
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.2';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.4.3';render();toast('Вы вернулись в деморежим');
 }
+let profileAvatarDraft='',profileImageLoading=false;
+async function shrinkAvatar(file){
+ if(!file||!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>8*1024*1024)throw Error('Выберите JPG, PNG или WebP до 8 МБ.');
+ const url=URL.createObjectURL(file);
+ try{
+  const im=new Image();im.src=url;await im.decode();
+  if(!im.naturalWidth||!im.naturalHeight||im.naturalWidth*im.naturalHeight>40000000)throw Error('Слишком большое изображение.');
+  const canvas=document.createElement('canvas');canvas.width=canvas.height=96;const ctx=canvas.getContext('2d');
+  const size=Math.min(im.naturalWidth,im.naturalHeight);
+  ctx.fillStyle='#20232b';ctx.fillRect(0,0,96,96);
+  ctx.drawImage(im,(im.naturalWidth-size)/2,(im.naturalHeight-size)/2,size,size,0,0,96,96);
+  for(const quality of [.85,.7,.55,.4,.25]){
+   const value=canvas.toDataURL('image/jpeg',quality);if(validAvatar(value)&&value.length<=11000)return value;
+  }
+  throw Error('Не удалось уменьшить картинку. Выберите другую.');
+ }finally{URL.revokeObjectURL(url)}
+}
+function updateProfilePreview(form){
+ const input=form.querySelector('#profile-name'),name=input.value.trim()||me?.name||'';
+ form.querySelector('#avatar-preview').innerHTML=avatarContent({avatar:profileAvatarDraft,letter:Array.from(name)[0]?.toLocaleUpperCase('ru')||'•'});
+ form.querySelector('[data-avatar-remove]').hidden=!profileAvatarDraft;
+}
+function openProfileDialog(trigger){
+ if(!shared||!me)return;if(driveNeedsAuth){openDriveDialog();return}
+ profileAvatarDraft=profiles[me.id]?.avatar||'';profileImageLoading=false;
+ openModal('Мой профиль',`<form id="rename-form"><label for="profile-name">Как вас называть</label><input id="profile-name" class="login-input" maxlength="40" required value="${esc(me.name)}"><div class="profile-avatar-editor"><span class="avatar" id="avatar-preview"></span><div><label for="avatar-file">Аватар</label><input type="file" id="avatar-file" accept="image/jpeg,image/png,image/webp"><button type="button" class="text-btn" data-avatar-remove>Убрать аватар</button></div></div><p class="hint">Картинка уменьшится автоматически и будет видна вашему другу. Старые комментарии и отметки сохранятся.</p><div class="form-actions"><button type="button" class="secondary" data-close>Отмена</button><button type="submit" class="primary">Сохранить</button></div><p id="rename-error" role="alert" class="hint"></p></form>`,trigger);
+ updateProfilePreview($('#rename-form'))
+}
+modal.addEventListener('input',e=>{if(e.target.id==='profile-name')updateProfilePreview(e.target.form)});
+modal.addEventListener('change',async e=>{
+ if(e.target.id!=='avatar-file')return;const field=e.target,form=field.form,file=field.files[0];if(!file||profileImageLoading)return;
+ profileImageLoading=true;const submit=form.querySelector('button[type="submit"]'),err=form.querySelector('#rename-error'),del=form.querySelector('[data-avatar-remove]');
+ submit.disabled=true;field.disabled=true;del.disabled=true;err.textContent='';
+ try{const avatar=await shrinkAvatar(file);if(form===document.querySelector('#rename-form')&&modal.open){profileAvatarDraft=avatar;updateProfilePreview(form)}}
+ catch(error){if(form.isConnected)err.textContent=error.message}
+ finally{if(form===document.querySelector('#rename-form'))profileImageLoading=false;if(form.isConnected){submit.disabled=false;field.disabled=false;del.disabled=false;field.value=''}}
+});
+modal.addEventListener('submit',async e=>{
+ if(e.target.id!=='rename-form')return;e.preventDefault();if(busy||profileImageLoading||!shared||!me)return;
+ const name=$('#profile-name').value.trim();if(!name||name.length>40){$('#rename-error').textContent='Введите имя (до 40 символов).';return}
+ const currentAvatar=profiles[me.id]?.avatar||'';
+ if(name===me.name&&profileAvatarDraft===currentAvatar){dismissModal();return}
+ const form=e.target,button=form.querySelector('button[type="submit"]');button.disabled=true;
+ const ok=await remoteAction({type:'profile',name,avatar:profileAvatarDraft},()=>{
+  const r=route();if(r.view==='detail'){renderComments(r.id);renderWatchers(r.id)}else if(r.view==='wishlist')renderWishes();else renderGrid(true);
+  if(modal.open&&form.isConnected)dismissModal();toast('Профиль сохранён')
+ });
+ if(!ok&&form.isConnected){button.disabled=false;const err=$('#rename-error');if(err)err.textContent='Не удалось сохранить профиль. Проверьте подключение и повторите.'}
+});
 function isAdmin(){return shared?!!me?.admin:state.profile==='alex'}
 function applyShared(data){shared=true;if(me?.id!==data.user?.id)slideId=null;me=data.user;if(!me)return;for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,data.profiles);state=data.state}
 async function remoteAction(action,done){
@@ -226,7 +276,7 @@ function renderLogin(){
 }
 async function refreshShared(manual=false){
  if(!shared||!me||busy||document.hidden||driveNeedsAuth)return;
- const snapshot=revision;try{const data=await fetchSession();if(snapshot!==revision||busy||!me)return;if(!data?.user){me=null;renderLogin();return}if(JSON.stringify(data.state)!==JSON.stringify(state)){
+ const snapshot=revision;try{const data=await fetchSession();if(snapshot!==revision||busy||!me)return;if(!data?.user){me=null;renderLogin();return}if(JSON.stringify(data.state)!==JSON.stringify(state)||JSON.stringify(data.profiles)!==JSON.stringify(profiles)){
    const activeRoute=route(),oldMyStatus=JSON.stringify(state.status[state.profile]||{});applyShared(data);updateHeader();
    if(activeRoute.view==='detail'&&filmById(activeRoute.id)&&$('#comments-list')){
      renderComments(activeRoute.id);renderWatchers(activeRoute.id);if($('#my-status'))$('#my-status').value=getStatus(state,activeRoute.id);
@@ -250,6 +300,8 @@ document.addEventListener('click',e=>{
   if('refresh' in d){refreshShared(true);return}
   if('driveOpen' in d){openDriveDialog();return}
   if('driveConnect' in d){acceptDrive();return}
+  if(b.id==='shared-name'){openProfileDialog(b);return}
+  if('avatarRemove' in d){profileAvatarDraft='';updateProfilePreview(b.form);return}
   if(b.id==='logout'&&driveMode){leaveDrive();return}
   if(b.id==='logout'&&shared){revision++;request('logout',{}).then(()=>{me=null;renderLogin()}).catch(e=>toast(e.message));return}
   if('loadMore' in d){appendGrid();return}
@@ -333,7 +385,7 @@ trailerDialog.addEventListener('click',e=>{if(e.target===trailerDialog)trailerDi
 async function boot(){
  try{
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.2 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.3 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

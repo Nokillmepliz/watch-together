@@ -39,3 +39,5 @@ export function featuredCatalog(catalog,state,limit=5){
   const other=catalog.filter(f=>!['want','watched'].includes(getStatus(state,f.id)));
   return [...want,...other].slice(0,Math.max(0,limit));
 }
+
+export function formatCommentTime(t){const d=new Date(t);return Number.isFinite(d.getTime())?d.toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'}):''}
