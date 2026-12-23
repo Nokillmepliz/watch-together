@@ -1,5 +1,5 @@
-import {catalog} from './catalog.js?v=0.4.1';
-import {trailers,trailerUrl,trailerEmbed} from './trailers.js?v=0.4.7';
+import {catalog} from './catalog.js?v=0.4.8';
+import {trailerOptions,trailerForFilm,trailerUrl,trailerEmbed} from './trailers.js?v=0.4.8';
 import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?v=0.4.0-2';
 import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.4.1';
 const addedIds=new Set(['52863','2826']);
@@ -151,7 +151,7 @@ function watchOptions(f){
  const options=confirmedWatchLinks(f.id);
  return options.length?options.map(x=>`<div class="watch-option">${providerButton(x)}<small>${esc(x.note||'')}</small></div>`).join(''):'<p class="hint">Подтверждённого российского сервиса пока не нашли.</p>';
 }
-function quickWatch(f){return (confirmedWatchLinks(f.id)).map(x=>providerButton(x,true)).join('')+(trailers[f.id]?`<button type="button" class="primary trailer-button" data-trailer="${esc(f.id)}">▶ &nbsp; Трейлер</button>`:'')}
+function quickWatch(f){return (confirmedWatchLinks(f.id)).map(x=>providerButton(x,true)).join('')+trailerOptions(f.id).map(t=>`<button type="button" class="primary trailer-button" data-trailer="${esc(f.id)}" data-trailer-lang="${t.language}">▶ &nbsp; ${t.label}</button>`).join('')}
 function renderDetail(f){
   const s=getStatus(state,f.id);
   main.innerHTML=`<div class="detail-top"><button class="back" data-view="catalog">← &nbsp; В фильмотеку</button><span class="meta">Дорамы / ${esc(f.title)}</span></div>
@@ -203,7 +203,7 @@ function acceptDrive(){
     const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({name,chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.7 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.8 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if($('#drive-error'))$('#drive-error').textContent=error.message;if(driveMode){driveNeedsAuth=true;updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
@@ -212,7 +212,7 @@ function driveAuthExpired(error){
 function leaveDrive(){
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.4.7';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.4.8';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -321,7 +321,7 @@ document.addEventListener('click',e=>{
   if('close' in d){dismissModal();return}
   if('closeImage' in d){lightbox.close();return}
   if('closeTrailer' in d){trailerDialog.close();return}
-  if(d.trailer){openTrailer(filmById(d.trailer),b);return}
+  if(d.trailer){openTrailer(filmById(d.trailer),b,d.trailerLang);return}
   if('galleryPrev' in d){moveGallery(-1);return}
   if('galleryNext' in d){moveGallery(1);return}
   if('refresh' in d){refreshShared(true);return}
@@ -395,11 +395,11 @@ stage.addEventListener('pointerup',e=>{if(!frameTouch||frameTouch.id!==e.pointer
 stage.addEventListener('pointercancel',()=>{frameTouch=null});
 document.addEventListener('error',e=>{if(e.target.tagName==='IMG')e.target.classList.add('image-error')},true);
 let trailerTrigger=null;
-function openTrailer(f,trigger){
- if(!f||!trailers[f.id])return;
- const id=trailers[f.id],url=trailerEmbed(id);if(!url)return;
+function openTrailer(f,trigger,language='original'){
+ if(!f)return;
+ const id=trailerForFilm(f.id,language),url=trailerEmbed(id);if(!url)return;
  lastFocus=trigger;trailerTrigger=trigger;
- $('#trailer-title').textContent=f.title+' · Трейлер';
+ $('#trailer-title').textContent=f.title+(language==='ru'?' · Русский трейлер':' · Трейлер');
  $('#trailer-original').href=trailerUrl(id);
  const frame=document.createElement('iframe');frame.title=f.title+' — официальный трейлер';
  frame.allow='accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share; fullscreen';
@@ -414,10 +414,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.7 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.8 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.7 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.8 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

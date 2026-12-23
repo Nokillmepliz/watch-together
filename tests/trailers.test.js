@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {catalog} from '../catalog.js';
 import {watchLinks as originalWatchLinks} from '../watch-links.js';
 import {newWatchLinks} from '../catalog-added.js';
-import {trailers,trailerUrl,trailerEmbed} from '../trailers.js';
+import {trailers,trailerOptions,trailerForFilm,trailerUrl,trailerEmbed} from '../trailers.js';
 import {watchLinks,confirmedWatchLinks} from '../watch-links-expanded.js';
 test('all available trailers have unique verified embed IDs; unavailable trailer is hidden',()=>{
  assert.ok(Object.keys(trailers).length>100);
@@ -66,8 +66,14 @@ test("restored direct cinema pages, not generic title catalog",()=>{
  assert.deepEqual(confirmedWatchLinks("7269").map(x=>x.label),["Okko","Wink","DoramClub"]);
 });
 
-test('localized Seobok trailer takes priority over the original',()=>{
+test('localized Seobok trailer is a separate optional choice',()=>{
  assert.equal(catalog.find(f=>f.id==='9586047').title,'Со Бок');
- assert.equal(trailers['9586047'],'t-aLb-zN660');
- assert.equal(new URL(trailerEmbed(trailers['9586047'])).pathname,'/embed/t-aLb-zN660');
+ assert.equal(trailers['9586047'],'JbHK_OKf7L0');
+ assert.deepEqual(trailerOptions('9586047'),[
+  {language:'original',label:'Трейлер',id:'JbHK_OKf7L0'},
+  {language:'ru',label:'Русский трейлер',id:'t-aLb-zN660'}
+ ]);
+ assert.equal(new URL(trailerEmbed(trailerForFilm('9586047','ru'))).pathname,'/embed/t-aLb-zN660');
+ assert.equal(trailerOptions('62357').length,1);
+ assert.deepEqual(trailerOptions('unknown'),[]);
 });
