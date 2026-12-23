@@ -279,3 +279,46 @@ test('private bookmarks load only after Google membership and clear on logout',a
  assert.equal(Object.keys(parsePrivateLinks([['wrong header']],new Set(['1']))).length,0);
  const third=client(api,'103');await assert.rejects(third.c.connect(),{code:'FULL'});assert.equal(Object.keys(third.c.privateLinks).length,0);
 });
+
+test('existing profile on a fresh phone asks no name and restores shared data without writing',async()=>{
+ const avatar='data:image/jpeg;base64,/9j/2Q==';
+ const api=fakeGoogle([...seed(),row('p1',actor1,{type:'profile',name:'Саня',avatar}),row('s1',actor1,{type:'status',film:'1',status:'watched'}),row('r1',actor1,{type:'rating',film:'1',rating:8})]);
+ const phone=client(api,'101');let prompts=0;
+ const data=await phone.c.connect({requestName:async()=>{prompts++;return 'Не менять'}});
+ assert.equal(phone.picks(),1);assert.equal(prompts,0);
+ assert.equal(data.user.name,'Саня');assert.equal(data.profiles[actor1].avatar,avatar);
+ assert.equal(data.state.status[actor1]['1'],'watched');assert.equal(data.state.ratings[actor1]['1'],8);
+ assert.equal(api.calls.filter(c=>c.options.method==='POST').length,0);
+});
+
+test('new participant asks name only after verified identity, spreadsheet selection and read',async()=>{
+ const api=fakeGoogle(seed().slice(0,2)),phone=client(api,'102');let prompts=0;
+ const data=await phone.c.connect({requestName:async()=>{
+  prompts++;assert.equal(phone.picks(),1);
+  assert.ok(api.calls.some(c=>c.url.includes('userinfo')));
+  assert.ok(api.calls.some(c=>c.url.includes('/values/')));
+  assert.equal(api.rows.length,2);
+  return 'Друг';
+ }});
+ assert.equal(prompts,1);assert.equal(data.user.name,'Друг');
+ assert.equal(api.rows.length,3);
+});
+
+test('cancel name, expired token, or full group never appends a join',async()=>{
+ const api=fakeGoogle(seed().slice(0,2)),phone=client(api,'102');
+ await assert.rejects(phone.c.connect({requestName:async()=>null}),{code:'CANCELED'});
+ assert.equal(api.rows.length,2);assert.equal(phone.c.connected,false);
+ let now=Date.parse(time);const exp=client(api,'102',memoryStorage(),()=>now);
+ await assert.rejects(exp.c.connect({requestName:async()=>{now+=3601000;return 'Друг'}}),{code:'AUTH_REQUIRED'});
+ assert.equal(api.rows.length,2);
+ const full=client(fakeGoogle(seed()),'103');
+ await assert.rejects(full.c.connect({requestName:async()=>{assert.fail('must not ask name')}}),{code:'FULL'});
+});
+
+test('joining on desktop while the phone name dialog is open reuses the saved profile',async()=>{
+ const api=fakeGoogle(seed().slice(0,2)),phone=client(api,'102'),desktop=client(api,'102');
+ const data=await phone.c.connect({requestName:async()=>{
+  await desktop.c.connect({name:'Имя с компьютера'});return 'Имя с телефона';
+ }});
+ assert.equal(data.user.name,'Имя с компьютера');assert.equal(api.rows.length,3);
+});

@@ -284,7 +284,7 @@ export class DriveSyncClient{
    * Connect/reauthorize from a click handler; the optional short session lives in sessionStorage only.
    * If no remembered file exists, Google Picker must be used for per-file access.
    */
-  async connect({name='',forcePicker=false,chooseAccount=false,rememberTab=true}={}){
+  async connect({name='',requestName,forcePicker=false,chooseAccount=false,rememberTab=true}={}){
     if(!this.configured)throw problem('NOT_CONFIGURED','Общий режим Google пока не настроен.');
     if(this.connecting||this.busy)throw problem('BUSY','Подождите завершения текущего действия.');
     this.connecting=true;const generation=++this.generation;this.connection=null;this.privateLinks=Object.create(null);this.last=null;this.forgetTabSession();
@@ -308,14 +308,25 @@ export class DriveSyncClient{
       let state=this.replay(rows,c);
       if(!state.data.user){
         if(Object.keys(state.data.profiles).length>=2)throw problem('FULL','К этой фильмотеке уже подключены два участника.');
-        const displayName=textField(name,40);
-        if(!displayName)throw problem('NAME_REQUIRED','Введите имя для общей фильмотеки.');
         if(generation!==this.generation)throw problem('CANCELED','Подключение отменено.');
-        const op={id:this.uuid(),actor,time:new Date(this.now()).toISOString(),action:{type:'join',name:displayName}};
-        // A lost response must not prevent a successfully appended join from being detected.
-        try{await this.append(op,c)}catch(e){if(!uncertain(e))throw e}
-        rows=await this.read(c);state=this.replay(rows,c);
-        if(!state.data.user)throw problem('JOIN_FAILED','Не удалось добавить участника. Попробуйте подключиться ещё раз.');
+        if(typeof requestName==='function'){
+          name=await requestName();
+          if(name==null||generation!==this.generation)throw problem('CANCELED','Подключение отменено.');
+          if(c.expiresAt<=this.now()+1000)throw problem('AUTH_REQUIRED','Срок входа в Google истёк. Подключитесь снова.');
+          // The participant may have joined on another device while the name dialog was open.
+          rows=await this.read(c);state=this.replay(rows,c);
+        }
+        if(!state.data.user){
+          if(Object.keys(state.data.profiles).length>=2)throw problem('FULL','К этой фильмотеке уже подключены два участника.');
+          const displayName=textField(name,40);
+          if(!displayName)throw problem('NAME_REQUIRED','Введите имя для общей фильмотеки.');
+          if(generation!==this.generation)throw problem('CANCELED','Подключение отменено.');
+          const op={id:this.uuid(),actor,time:new Date(this.now()).toISOString(),action:{type:'join',name:displayName}};
+          // A lost response must not prevent a successfully appended join from being detected.
+          try{await this.append(op,c)}catch(e){if(!uncertain(e))throw e}
+          rows=await this.read(c);state=this.replay(rows,c);
+          if(!state.data.user)throw problem('JOIN_FAILED','Не удалось добавить участника. Попробуйте подключиться ещё раз.');
+        }
       }
       if(generation!==this.generation)throw problem('CANCELED','Подключение отменено.');
       if(this.pending&&this.pending.key!==actor+'|'+fileId)this.pending=null;

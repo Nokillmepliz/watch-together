@@ -7,7 +7,7 @@ const confirmedWatchLinks=id=>{const prior=priorWatchLinks(id);const publicLinks
 import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRating,isRating,averageRating,ratingLabel,formatAverageRating,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,shuffleCatalog,pendingText,wishCategoryOf, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop,unreadNotifications} from './model.js?v=0.5.15';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
-import {DriveSyncClient,createDrivePoller,validAvatar} from './drive-sync.js?v=0.5.14';
+import {DriveSyncClient,createDrivePoller,validAvatar} from './drive-sync.js?v=0.5.16';
 // Separate Watch Together OAuth project. Do not copy QuietDay configuration.
 // Public OAuth client ID, website/API-restricted Picker key and separate project number.
 const drive=new DriveSyncClient({clientId:"96837150940-efq1sgmas57brb1fdft4lbhnobone88q.apps.googleusercontent.com",apiKey:"AIzaSyAikxTXRLpNAC7-Z5Ni0ujOyTEzk41Y72k",appId:"96837150940",filmIds:catalog.map(f=>f.id)});
@@ -274,28 +274,46 @@ function confirmDelete(collection,id,trigger){openModal('Удалить запи
 function refreshWishes(keepText=''){renderWishlist();$('#wish-text').value=keepText}
 function copyWishes(){const t=pendingText(state,wishCategory);if(!t)return;openModal('Список для Пупсика',`<p>Скопируйте этот текст и пришлите в чат. ${wishCategory==='feedback'?'Я ознакомлюсь с замечаниями и идеями.':'Я найду информацию и добавлю карточки в каталог.'}</p><textarea class="field" id="wish-export" readonly rows="8">${esc(t)}</textarea><div class="form-actions" style="margin-top:12px"><button class="secondary" data-download-wishes>Скачать .txt</button><button class="primary" data-copy-text>Копировать</button></div>`)}
 function resetFilters(){filters={query:'',status:'all',genre:'all',sort:'default'};renderCatalog()}
-function readLocalDisplayName(){try{return localStorage.getItem('watch-together-display-name')||''}catch{return ''}}
 function prepareDrive(){
   if(!drive.configured||driveReady||driveLoading)return;
-  driveLoading=true;drive.prepare().then(()=>{driveReady=true;if(modal.open&&$('#drive-name'))refreshDriveDialogButton()}).catch(()=>{if(modal.open&&$('#drive-name'))refreshDriveDialogButton(true)}).finally(()=>{driveLoading=false})
+  driveLoading=true;drive.prepare().then(()=>{driveReady=true;if(modal.open&&$('[data-drive-connect]'))refreshDriveDialogButton()}).catch(()=>{if(modal.open&&$('[data-drive-connect]'))refreshDriveDialogButton(true)}).finally(()=>{driveLoading=false})
 }
 function refreshDriveDialogButton(failed=false){
   const b=$('[data-drive-connect]');if(!b)return;b.disabled=!driveReady;
   b.textContent=driveReady?'Подключить Google':failed?'Не удалось загрузить Google':'Загрузка Google…';
 }
 function openDriveDialog(){
+  if(busy)return;
   if(!drive.configured){openModal('Общая фильмотека через Google Drive','<p>Общий режим для двух человек подготовлен, но пока не подключён к отдельному Google-проекту. Демо продолжит работать в этом браузере.</p><p>Данные «Тихого дня» не используются.</p><button class="secondary" data-close>Понятно</button>');return}
-  openModal('Общая фильмотека',`<p>Подключите свой Google-аккаунт и выберите общую таблицу на Google Диске. Её видят только приглашённые участники.</p><label for="drive-name">Как вас называть (при первом подключении)</label><input id="drive-name" class="login-input" maxlength="40" value="${esc(driveMode?me?.name||'':readLocalDisplayName())}"><div class="form-actions"><label class="check"><input id="drive-choose" type="checkbox"> Выбрать другой аккаунт</label><label class="check"><input id="drive-pick" type="checkbox"> Выбрать другую таблицу</label></div><label class="check"><input id="drive-remember-tab" type="checkbox" checked> Сохранить вход при обновлении этой вкладки (до часа, только на доверенном устройстве)</label><div class="form-actions"><button class="secondary" data-close>Отмена</button><button class="primary" data-drive-connect>Подключить Google</button></div><p id="drive-error" class="hint" role="alert"></p>`);
+  openModal('Общая фильмотека',`<p>Подключите свой Google-аккаунт и выберите общую таблицу на Google Диске. Её видят только приглашённые участники.</p><div id="drive-connect-options"><div class="form-actions"><label class="check"><input id="drive-choose" type="checkbox"> Выбрать другой аккаунт</label><label class="check"><input id="drive-pick" type="checkbox"> Выбрать другую таблицу</label></div><label class="check"><input id="drive-remember-tab" type="checkbox" checked> Сохранить вход при обновлении этой вкладки (до часа, только на доверенном устройстве)</label><div class="form-actions"><button class="secondary" data-close>Отмена</button><button class="primary" data-drive-connect>Подключить Google</button></div></div><div id="drive-join-step"></div><p id="drive-error" class="hint" role="alert"></p>`);
   prepareDrive();refreshDriveDialogButton();
+}
+function requestDriveName(){
+  if(!modal.open||!$('[data-drive-connect]'))return Promise.resolve(null);
+  const options=$('#drive-connect-options'),step=$('#drive-join-step');
+  options.hidden=true;
+  step.innerHTML='<form id="drive-join-form"><p>Вы впервые подключаетесь к этой фильмотеке.</p><label for="drive-name">Как вас называть</label><input id="drive-name" class="login-input" maxlength="40" required autocomplete="nickname"><div class="form-actions"><button type="button" class="secondary" data-close>Отмена</button><button type="submit" class="primary">Войти</button></div><p class="hint" id="drive-name-error" role="alert"></p></form>';
+  return new Promise(resolve=>{
+    const form=$('#drive-join-form'),input=$('#drive-name');
+    function finish(value){modal.removeEventListener('close',cancel);form.removeEventListener('submit',submit);resolve(value)}
+    function cancel(){finish(null)}
+    function submit(e){
+      e.preventDefault();const name=input.value.trim();
+      if(!name||name.length>40){$('#drive-name-error').textContent='Введите имя (до 40 символов).';return}
+      form.querySelectorAll('input,button').forEach(el=>el.disabled=true);
+      finish(name)
+    }
+    modal.addEventListener('close',cancel,{once:true});form.addEventListener('submit',submit);input.focus()
+  })
 }
 function acceptDrive(){
   if(!driveReady||driveLoading||busy)return;
-  const name=$('#drive-name').value.trim(),chooseAccount=$('#drive-choose').checked,forcePicker=$('#drive-pick').checked,rememberTab=$('#drive-remember-tab').checked;
+  const chooseAccount=$('#drive-choose').checked,forcePicker=$('#drive-pick').checked,rememberTab=$('#drive-remember-tab').checked;
     const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
-  drive.connect({name,chooseAccount,forcePicker,rememberTab}).then(data=>{
+  drive.connect({requestName:requestDriveName,chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.15 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
-  }).catch(error=>{if($('#drive-error'))$('#drive-error').textContent=error.message;if(driveMode){driveNeedsAuth=true;refreshViewingLinks();updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.16 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+  }).catch(error=>{if(modal.open&&$('#drive-error')){ $('#drive-connect-options').hidden=false;$('#drive-join-step').innerHTML='';$('#drive-error').textContent=error.code==='CANCELED'?'':error.message }if(driveMode){driveNeedsAuth=true;refreshViewingLinks();updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
   if(driveMode&&['AUTH_REQUIRED','PERMISSION','NOT_FOUND'].includes(error?.code)){drive.forgetTabSession();driveNeedsAuth=true;drive.privateLinks=Object.create(null);drivePoller.stop();updateHeader();refreshViewingLinks();toast(error.message)}
@@ -304,7 +322,7 @@ function leaveDrive(){
   wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.15';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.16';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -530,10 +548,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.15 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.16 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.15 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.16 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }
