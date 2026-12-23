@@ -55,6 +55,7 @@ const iviTrailer=(path,season)=>({
   label:season?'Русский трейлер · сезон '+season:'Русский трейлер'
 });
 export const externalTrailers=Object.freeze({
+  '9426': [{language:'ru',provider:'Кинопоиск',url:'https://www.kinopoisk.ru/film/963340/video/133642/',label:'Русский трейлер'}], // Потомки солнца: пользователь подтвердил русский звук
   // Verified provider materials in Russian; playback may vary by region.
   '33840': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/moj-mister/trailers/55014",label:"Русский фрагмент"}],
   '36183': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/chto-sluchilos-s-sekretarem-kim/trailers/55105?serieId=443043",label:"Русский фрагмент"}],
