@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {DriveSyncClient,DRIVE_HEADER,replayDriveRows,driveConfigured,validAvatar,drivePollDelay,createDrivePoller} from '../drive-sync.js';
+import {DriveSyncClient,DRIVE_HEADER,TAB_SESSION_KEY,replayDriveRows,driveConfigured,validAvatar,drivePollDelay,createDrivePoller} from '../drive-sync.js';
 
 const config={clientId:'testing.apps.googleusercontent.com',appId:'1234',apiKey:'testing-public-key',filmIds:['1','2']};
 const time='2026-12-22T12:00:00.000Z';
@@ -57,7 +57,7 @@ function fakeGoogle(initialRows=[[...DRIVE_HEADER]]){
   }
   return {rows,calls,fetch,loseNextResponse(){breakAppend=true}};
 }
-function memoryStorage(){const values=new Map();return {values,getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v)}}
+function memoryStorage(){const values=new Map();return {values,getItem:k=>values.get(k),setItem:(k,v)=>values.set(k,v),removeItem:k=>values.delete(k)}}
 function client(api,sub,storage=memoryStorage(),now=()=>Date.parse(time)){
   let seq=0,picks=0;
   const c=new DriveSyncClient(config,{fetch:api.fetch,storage,now,uuid:()=>sub+'-'+(++seq),getToken:async()=>({token:'token-'+sub,expiresIn:3600}),chooseSheet:async()=>{picks++;return 'shared-sheet'}});
@@ -129,4 +129,26 @@ test('profile edit is limited to own identity and retains past comments/marks',a
  const rows=seed();rows.push(row('x1','g_103',{type:'profile',name:'Чужой',avatar}),row('x2',actor2,{type:'profile',name:'Новый друг',avatar}));
  const replay=replayDriveRows(rows,actor1).data;
  assert.equal(replay.profiles[actor1].name,'Саня');assert.equal(replay.profiles[actor2].name,'Новый друг');assert.ok(!replay.profiles.g_103);
+});
+
+test('reload restores a verified Google tab session without OAuth popup, Picker, or appending rows',async()=>{
+ const api=fakeGoogle(seed()),remembered=memoryStorage(),tab=memoryStorage();let now=Date.parse(time),popups=0,pickers=0;
+ const make=()=>new DriveSyncClient(config,{fetch:api.fetch,storage:remembered,sessionStorage:tab,now:()=>now,uuid:()=>crypto.randomUUID(),getToken:async()=>{popups++;return {token:'token-101',expiresIn:3600}},chooseSheet:async()=>{pickers++;return 'shared-sheet'}});
+ const a=make();await a.connect();await a.action({type:'status',film:'1',status:'want'});assert.equal(popups,1);assert.equal(pickers,1);
+ const stored=JSON.parse(tab.getItem(TAB_SESSION_KEY));assert.equal(stored.expiresAt,now+3600000);assert.ok(!JSON.stringify([...remembered.values]).includes('token-101'));
+ const before=api.rows.length; {
+ const b=make();now+=120000;const data=await b.restore();assert.equal(data.user.id,actor1);assert.equal(data.state.status[actor1]['1'],'want');
+ assert.equal(api.rows.length,before);assert.equal(popups,1);assert.equal(pickers,1);assert.equal(JSON.parse(tab.getItem(TAB_SESSION_KEY)).expiresAt,stored.expiresAt);
+ b.disconnect();assert.equal(tab.getItem(TAB_SESSION_KEY),undefined);assert.equal(await make().restore(),null)
+ }
+ a.disconnect()
+});
+test('no saved token when checkbox disabled, and expired or invalid identity cannot resume',async()=>{
+ const api=fakeGoogle(seed()),remembered=memoryStorage(),tab=memoryStorage();let now=Date.parse(time);
+ const make=()=>new DriveSyncClient(config,{fetch:api.fetch,storage:remembered,sessionStorage:tab,now:()=>now,getToken:async()=>({token:'token-101',expiresIn:3600}),chooseSheet:async()=> 'shared-sheet'});
+ const a=make();await a.connect({rememberTab:false});assert.equal(tab.getItem(TAB_SESSION_KEY),undefined);assert.equal(await make().restore(),null);
+ await a.connect();const saved=JSON.parse(tab.getItem(TAB_SESSION_KEY));tab.setItem(TAB_SESSION_KEY,JSON.stringify({...saved,actor:actor2}));
+ await assert.rejects(make().restore(),{code:'IDENTITY'});assert.equal(tab.getItem(TAB_SESSION_KEY),undefined);
+ await a.connect();now+=3601000;assert.equal(await make().restore(),null);assert.equal(tab.getItem(TAB_SESSION_KEY),undefined);
+ a.disconnect()
 });

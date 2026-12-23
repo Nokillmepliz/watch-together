@@ -4,6 +4,7 @@ export const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
 export const DRIVE_HEADER=Object.freeze(['watch-together-v1','actor','time','event']);
 const SHEET_RANGE="'WatchTogether'!A:D";
 const REMEMBERED='watch-together-drive-v1';
+export const TAB_SESSION_KEY='watch-together-google-tab-v1';
 const STATUSES=new Set(['none','want','watching','watched']);
 const ID=/^[A-Za-z0-9_-]{1,128}$/;
 const ACTOR=/^g_[A-Za-z0-9_-]{1,128}$/;
@@ -157,6 +158,8 @@ export class DriveSyncClient{
     this.config=config;this.filmIds=config.filmIds?new Set(config.filmIds):null;
     this.fetch=dependencies.fetch||globalThis.fetch?.bind(globalThis);
     this.storage=dependencies.storage===undefined?globalThis.localStorage:dependencies.storage;
+    try{this.sessionStorage=dependencies.sessionStorage===undefined?globalThis.sessionStorage:dependencies.sessionStorage}catch{this.sessionStorage=null}
+    this.expiryTimer=null;
     this.now=dependencies.now||Date.now;
     this.uuid=dependencies.uuid||(()=>globalThis.crypto.randomUUID());
     this.getToken=dependencies.getToken||acquireToken;this.chooseSheet=dependencies.chooseSheet||pickSheet;
@@ -165,15 +168,51 @@ export class DriveSyncClient{
   prepare(){return prepareGoogleDrive()}
   get configured(){return driveConfigured(this.config)}
   get connected(){return !!this.connection&&this.connection.expiresAt>this.now()+1000&&!!this.connection.fileId}
+  forgetTabSession(){
+    if(this.expiryTimer!==null){clearTimeout(this.expiryTimer);this.expiryTimer=null}
+    try{this.sessionStorage?.removeItem(TAB_SESSION_KEY)}catch{}
+  }
+  readTabSession(){
+    let c;
+    try{c=JSON.parse(this.sessionStorage?.getItem(TAB_SESSION_KEY)||'null')}catch{this.forgetTabSession();return null}
+    if(!c)return null;
+    if(c.clientId!==this.config.clientId||typeof c.token!=='string'||!c.token||c.token.length>4096||/\s/.test(c.token)||!Number.isFinite(c.expiresAt)||c.expiresAt<=this.now()+1000||c.expiresAt>this.now()+3600*1000||typeof c.actor!=='string'||!ACTOR.test(c.actor)||typeof c.fileId!=='string'||!ID.test(c.fileId)){this.forgetTabSession();return null}
+    return {token:c.token,expiresAt:c.expiresAt,actor:c.actor,fileId:c.fileId}
+  }
+  rememberTabSession(c){
+    if(!this.sessionStorage)return;
+    this.forgetTabSession();
+    // Short-lived access token only; no refresh token, no journal, no localStorage.
+    try{this.sessionStorage.setItem(TAB_SESSION_KEY,JSON.stringify({...c,clientId:this.config.clientId}))}catch{return}
+    this.expiryTimer=setTimeout(()=>{if(this.connection?.expiresAt<=this.now()+1000)this.connection=null;this.forgetTabSession()},Math.max(0,c.expiresAt-this.now()));this.expiryTimer?.unref?.()
+  }
+  async restore(){
+    if(!this.configured||this.connecting||this.busy)return null;
+    const c=this.readTabSession();if(!c)return null;
+    this.connecting=true;const generation=++this.generation;
+    try{
+      // Revalidate both the actual Google identity and access to the same sheet; never append during restore.
+      const identity=await this.api('https://openidconnect.googleapis.com/v1/userinfo',c.token);
+      if('g_'+identity.sub!==c.actor)throw problem('IDENTITY','Не удалось подтвердить сохранённый аккаунт.');
+      const state=this.replay(await this.read(c),c);
+      if(!state.data.user)throw problem('PERMISSION','Этот аккаунт больше не входит в общую фильмотеку.');
+      if(generation!==this.generation)throw problem('CANCELED','Подключение отменено.');
+      if(c.expiresAt<=this.now()+1000)throw problem('AUTH_REQUIRED','Срок входа в Google истёк.');
+      this.connection=c;this.last=state;this.rememberTabSession(c);return state.data
+    }catch(error){
+      if(generation===this.generation){this.connection=null;this.last=null;this.forgetTabSession()}
+      throw error
+    }finally{this.connecting=false}
+  }
   requireConnection(){
-    if(!this.connection||this.connection.expiresAt<=this.now()+1000)throw problem('AUTH_REQUIRED','Нужно снова войти в Google.');
+    if(!this.connection||this.connection.expiresAt<=this.now()+1000){this.forgetTabSession();throw problem('AUTH_REQUIRED','Нужно снова войти в Google.')};
     if(!this.connection.fileId)throw problem('NOT_FOUND','Выберите общую таблицу.');
     return this.connection;
   }
   async api(url,token,options={}){
     let r;try{r=await this.fetch(url,{...options,cache:'no-store',headers:{Accept:'application/json',...(options.body?{'Content-Type':'application/json'}:{}),Authorization:'Bearer '+token},credentials:'omit',referrerPolicy:'no-referrer'})}
     catch(cause){throw problem('NETWORK','Нет связи с Google. Проверьте подключение.',cause)}
-    if(!r.ok)throw apiError(r.status);
+    if(!r.ok){if(r.status===401)this.forgetTabSession();throw apiError(r.status)}
     try{return await r.json()}catch(cause){throw problem('RESPONSE','Некорректный ответ Google.',cause)}
   }
   url(fileId){return 'https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(fileId)+'/values/'+encodeURIComponent(SHEET_RANGE)}
@@ -185,13 +224,13 @@ export class DriveSyncClient{
   }
   replay(rows,c=this.requireConnection()){return replayDriveRows(rows,c.actor,this.filmIds)}
   /**
-   * Connect/reauthorize from a click handler. No OAuth tokens are persisted.
+   * Connect/reauthorize from a click handler; the optional short session lives in sessionStorage only.
    * If no remembered file exists, Google Picker must be used for per-file access.
    */
-  async connect({name='',forcePicker=false,chooseAccount=false}={}){
+  async connect({name='',forcePicker=false,chooseAccount=false,rememberTab=true}={}){
     if(!this.configured)throw problem('NOT_CONFIGURED','Общий режим Google пока не настроен.');
     if(this.connecting||this.busy)throw problem('BUSY','Подождите завершения текущего действия.');
-    this.connecting=true;const generation=++this.generation;this.connection=null;this.last=null;
+    this.connecting=true;const generation=++this.generation;this.connection=null;this.last=null;this.forgetTabSession();
     try{
       const remembered=readRemembered(this.storage);
       // First await invokes getToken immediately from the click handler.
@@ -199,7 +238,7 @@ export class DriveSyncClient{
       const identity=await this.api('https://openidconnect.googleapis.com/v1/userinfo',granted.token);
       if(typeof identity.sub!=='string'||!ID.test(identity.sub))throw problem('IDENTITY','Не удалось подтвердить Google-аккаунт.');
       const actor='g_'+identity.sub;
-      const expiresAt=this.now()+Math.max(1,granted.expiresIn)*1000;
+      const expiresAt=this.now()+Math.min(3600,Math.max(1,granted.expiresIn))*1000;
       const c={token:granted.token,expiresAt,actor,fileId:null};
       let fileId=!forcePicker&&remembered.files?.[actor];
       if(typeof fileId!=='string'||!ID.test(fileId))fileId=null;
@@ -225,6 +264,7 @@ export class DriveSyncClient{
       if(this.pending&&this.pending.key!==actor+'|'+fileId)this.pending=null;
       this.connection=c;this.last=state;
       remember(this.storage,{lastSub:identity.sub,files:{...(remembered.files||{}),[actor]:fileId}});
+      if(rememberTab)this.rememberTabSession(c);
       return state.data;
     }finally{this.connecting=false}
   }
@@ -264,7 +304,7 @@ export class DriveSyncClient{
     }finally{this.busy=false}
   }
   request(path,data){if(path==='action')return this.action(data);if(path==='logout')return Promise.resolve(this.disconnect());return Promise.reject(problem('INVALID_ACTION','Используйте вход через Google.'))}
-  disconnect(){this.generation++;this.connection=null;this.last=null;this.pending=null;return {mode:'shared',user:null}}
+  disconnect(){this.generation++;this.forgetTabSession();this.connection=null;this.last=null;this.pending=null;return {mode:'shared',user:null}}
 }
 export const drivePollDelay=(view,hidden=false)=>hidden?null:view==='detail'?5000:30000;
 /** Polling has no overlapping requests, no traffic from hidden pages, and
