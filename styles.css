@@ -261,8 +261,8 @@ img.image-error{visibility:hidden}.poster-link:has(img.image-error)::before{cont
 .wish-reply-form .form-actions{justify-content:flex-end}
 
 .notification-wrap{position:relative;flex-shrink:0}
-.notification-bell{position:relative;display:grid;place-items:center;width:36px;height:36px;border:1px solid var(--line);border-radius:11px;background:var(--surface2);color:var(--muted);padding:0}
-.notification-bell:hover,.notification-bell[aria-expanded=true]{color:var(--text);border-color:#e4ba65}
+.notification-bell{position:relative;display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:11px;background:transparent;color:var(--accent);padding:0}
+.notification-bell:hover,.notification-bell[aria-expanded=true]{color:#ffcb86}
 #notification-count{position:absolute;top:-8px;right:-7px;min-width:19px;height:19px;padding:0 4px;display:grid;place-items:center;border-radius:20px;background:#e4ba65;color:#171920;font:700 11px/1 system-ui;border:1px solid #171920}
 .notification-popup{position:absolute;top:calc(100% + 13px);right:0;width:min(330px,calc(100vw - 32px));max-height:70vh;overflow:auto;border:1px solid var(--line);border-radius:14px;background:#20232b;box-shadow:0 16px 40px #0009;padding:14px;z-index:20}
 .notification-popup>strong{display:block;margin-bottom:10px;font-size:15px}
