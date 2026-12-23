@@ -194,6 +194,27 @@ function apiError(status){
 const uncertain=error=>['NETWORK','TEMPORARY','RESPONSE'].includes(error?.code);
 
 const PRIVATE_LINKS_RANGE="'PrivateLinks'!A:E";
+const PRIVATE_ICONS_RANGE="'PrivateLinkIcons'!A:B";
+export function validPrivateIcon(value){
+ if(typeof value!=='string'||value.length>16000||!/^data:image\/png;base64,iVBORw0KGgo[A-Za-z0-9+/]+={0,2}$/.test(value))return false;
+ try{
+  const header=atob(value.slice('data:image/png;base64,'.length,'data:image/png;base64,'.length+32));
+  if(header.length<24||header.slice(12,16)!=='IHDR')return false;
+  const dimension=i=>header.charCodeAt(i)*16777216+header.charCodeAt(i+1)*65536+header.charCodeAt(i+2)*256+header.charCodeAt(i+3);
+  return dimension(16)>0&&dimension(16)<=256&&dimension(20)>0&&dimension(20)<=256;
+ }catch{return false}
+}
+export function parsePrivateIcons(rows){
+ const icons=Object.create(null);
+ if(!Array.isArray(rows)||JSON.stringify(rows[0])!==JSON.stringify(['label','icon_png']))return icons;
+ for(const row of rows.slice(1,65)){
+  if(!Array.isArray(row))continue;
+  const label=textField(row[0],80),icon=row[1];
+  if(label&&validPrivateIcon(icon)&&!Object.hasOwn(icons,label))icons[label]=icon;
+ }
+ return icons;
+}
+
 export function parsePrivateLinks(rows,filmIds=null){
  const links=Object.create(null);
  if(!Array.isArray(rows)||JSON.stringify(rows[0])!==JSON.stringify(['film_id','label','url','note','season']))return links;
@@ -216,7 +237,7 @@ export class DriveSyncClient{
     this.now=dependencies.now||Date.now;
     this.uuid=dependencies.uuid||(()=>globalThis.crypto.randomUUID());
     this.getToken=dependencies.getToken||acquireToken;this.chooseSheet=dependencies.chooseSheet||pickSheet;
-    this.connection=null;this.privateLinks=Object.create(null);this.pending=null;this.busy=false;this.connecting=false;this.generation=0;this.last=null;
+    this.connection=null;this.privateLinks=Object.create(null);this.privateIcons=Object.create(null);this.pending=null;this.busy=false;this.connecting=false;this.generation=0;this.last=null;
   }
   prepare(){return prepareGoogleDrive()}
   get configured(){return driveConfigured(this.config)}
@@ -237,7 +258,7 @@ export class DriveSyncClient{
     this.forgetTabSession();
     // Short-lived access token only; no refresh token, no journal, no localStorage.
     try{this.sessionStorage.setItem(TAB_SESSION_KEY,JSON.stringify({...c,clientId:this.config.clientId}))}catch{return}
-    this.expiryTimer=setTimeout(()=>{if(this.connection?.expiresAt<=this.now()+1000){this.connection=null;this.privateLinks=Object.create(null);this.onPrivateLinksCleared?.()}this.forgetTabSession()},Math.max(0,c.expiresAt-this.now()));this.expiryTimer?.unref?.()
+    this.expiryTimer=setTimeout(()=>{if(this.connection?.expiresAt<=this.now()+1000){this.connection=null;this.privateLinks=Object.create(null);this.privateIcons=Object.create(null);this.onPrivateLinksCleared?.()}this.forgetTabSession()},Math.max(0,c.expiresAt-this.now()));this.expiryTimer?.unref?.()
   }
   async restore(){
     if(!this.configured||this.connecting||this.busy)return null;
@@ -251,8 +272,8 @@ export class DriveSyncClient{
       if(!state.data.user)throw problem('PERMISSION','Этот аккаунт больше не входит в общую фильмотеку.');
       if(generation!==this.generation)throw problem('CANCELED','Подключение отменено.');
       if(c.expiresAt<=this.now()+1000)throw problem('AUTH_REQUIRED','Срок входа в Google истёк.');
-      const privateLinks=await this.readPrivateLinks(c);if(generation!==this.generation)throw problem('CANCELED','Подключение отменено.');
-      this.connection=c;this.privateLinks=privateLinks;this.last=state;this.rememberTabSession(c);return state.data
+      const {links:privateLinks,icons:privateIcons}=await this.readPrivateLinks(c);if(generation!==this.generation)throw problem('CANCELED','Подключение отменено.');
+      this.connection=c;this.privateLinks=privateLinks;this.privateIcons=privateIcons;this.last=state;this.rememberTabSession(c);return state.data
     }catch(error){
       if(generation===this.generation){this.connection=null;this.last=null;this.forgetTabSession()}
       throw error
@@ -274,7 +295,13 @@ export class DriveSyncClient{
     return (await this.api(this.url(c.fileId)+'?valueRenderOption=UNFORMATTED_VALUE',c.token)).values||[];
   }
   async readPrivateLinks(c){
-    try{const response=await this.api('https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(c.fileId)+'/values/'+encodeURIComponent(PRIVATE_LINKS_RANGE)+'?valueRenderOption=UNFORMATTED_VALUE',c.token);return parsePrivateLinks(response.values,this.filmIds)}catch(e){if(e.code==='AUTH_REQUIRED')throw e;return Object.create(null)}
+    const base='https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(c.fileId)+'/values/';
+    const read=async range=>{
+      try{return (await this.api(base+encodeURIComponent(range)+'?valueRenderOption=UNFORMATTED_VALUE',c.token)).values||[]}
+      catch(e){if(e.code==='AUTH_REQUIRED')throw e;return []}
+    };
+    const [rows,iconRows]=await Promise.all([read(PRIVATE_LINKS_RANGE),read(PRIVATE_ICONS_RANGE)]);
+    return {links:parsePrivateLinks(rows,this.filmIds),icons:parsePrivateIcons(iconRows)};
   }
   async append(op,c=this.requireConnection()){
     return this.api(this.url(c.fileId)+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',c.token,{method:'POST',body:JSON.stringify({majorDimension:'ROWS',values:[encodeEvent(op)]})});
@@ -287,7 +314,7 @@ export class DriveSyncClient{
   async connect({name='',requestName,forcePicker=false,chooseAccount=false,rememberTab=true}={}){
     if(!this.configured)throw problem('NOT_CONFIGURED','Общий режим Google пока не настроен.');
     if(this.connecting||this.busy)throw problem('BUSY','Подождите завершения текущего действия.');
-    this.connecting=true;const generation=++this.generation;this.connection=null;this.privateLinks=Object.create(null);this.last=null;this.forgetTabSession();
+    this.connecting=true;const generation=++this.generation;this.connection=null;this.privateLinks=Object.create(null);this.privateIcons=Object.create(null);this.last=null;this.forgetTabSession();
     try{
       const remembered=readRemembered(this.storage);
       // First await invokes getToken immediately from the click handler.
@@ -330,8 +357,8 @@ export class DriveSyncClient{
       }
       if(generation!==this.generation)throw problem('CANCELED','Подключение отменено.');
       if(this.pending&&this.pending.key!==actor+'|'+fileId)this.pending=null;
-      const privateLinks=await this.readPrivateLinks(c);if(generation!==this.generation)throw problem('CANCELED','Подключение отменено.');
-      this.connection=c;this.privateLinks=privateLinks;this.last=state;
+      const {links:privateLinks,icons:privateIcons}=await this.readPrivateLinks(c);if(generation!==this.generation)throw problem('CANCELED','Подключение отменено.');
+      this.connection=c;this.privateLinks=privateLinks;this.privateIcons=privateIcons;this.last=state;
       remember(this.storage,{lastSub:identity.sub,files:{...(remembered.files||{}),[actor]:fileId}});
       if(rememberTab)this.rememberTabSession(c);
       return state.data;
@@ -342,8 +369,8 @@ export class DriveSyncClient{
     const state=this.replay(await this.read(c),c);
     if(c!==this.connection||generation!==this.generation)throw problem('CANCELED','Подключение изменилось.');
     if(!state.data.user)throw problem('PERMISSION','Этот аккаунт больше не входит в общую фильмотеку.');
-    const privateLinks=await this.readPrivateLinks(c);if(c!==this.connection||generation!==this.generation)throw problem('CANCELED','Подключение изменилось.');
-    this.privateLinks=privateLinks;this.last=state;return state.data;
+    const {links:privateLinks,icons:privateIcons}=await this.readPrivateLinks(c);if(c!==this.connection||generation!==this.generation)throw problem('CANCELED','Подключение изменилось.');
+    this.privateLinks=privateLinks;this.privateIcons=privateIcons;this.last=state;return state.data;
   }
   async action(body){
     if(this.busy||this.connecting)throw problem('BUSY','Дождитесь сохранения предыдущего действия.');
@@ -374,7 +401,7 @@ export class DriveSyncClient{
     }finally{this.busy=false}
   }
   request(path,data){if(path==='action')return this.action(data);if(path==='logout')return Promise.resolve(this.disconnect());return Promise.reject(problem('INVALID_ACTION','Используйте вход через Google.'))}
-  disconnect(){this.generation++;this.forgetTabSession();this.connection=null;this.privateLinks=Object.create(null);this.last=null;this.pending=null;return {mode:'shared',user:null}}
+  disconnect(){this.generation++;this.forgetTabSession();this.connection=null;this.privateLinks=Object.create(null);this.privateIcons=Object.create(null);this.last=null;this.pending=null;return {mode:'shared',user:null}}
 }
 export const drivePollDelay=(view,hidden=false)=>hidden?null:view==='detail'?5000:30000;
 /** Polling has no overlapping requests, no traffic from hidden pages, and

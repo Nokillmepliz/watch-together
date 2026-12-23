@@ -356,3 +356,17 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
  .detail-summary h1,.detail-summary .original{overflow-wrap:anywhere}
 }
 @media(max-width:340px){.detail-summary h1{font-size:22px}}
+
+/* Private bookmark icons are validated PNG data loaded after authorization. */
+.private-provider-icon{width:20px;height:20px;display:block;object-fit:contain;flex:none}
+
+.youtube-icon>span{display:grid;place-items:center;width:20px;height:14px;border-radius:4px;background:#ff0033}
+.youtube-icon>span::after{content:"";width:0;height:0;border-top:4px solid transparent;border-bottom:4px solid transparent;border-left:7px solid #fff;margin-left:1px}
+
+.trailer-row .trailer-button{max-width:100%;min-width:0;white-space:normal;text-align:left}
+.trailer-label{min-width:0;overflow-wrap:anywhere}
+.trailer-external-arrow{flex:none}
+.trailer-icon-viki{color:#6cafff}
+.trailer-icon-dailymotion{color:#90c5ff}
+.trailer-icon-letv{color:#ed7b73;font-size:13px}
+.trailer-icon-cine21{color:#8ec9a6;font-size:11px}

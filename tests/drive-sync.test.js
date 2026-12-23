@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {unreadNotifications} from '../model.js';
-import {DriveSyncClient,DRIVE_HEADER,TAB_SESSION_KEY,parsePrivateLinks,replayDriveRows,driveConfigured,validAvatar,drivePollDelay,createDrivePoller} from '../drive-sync.js';
+import {DriveSyncClient,DRIVE_HEADER,TAB_SESSION_KEY,parsePrivateLinks,parsePrivateIcons,validPrivateIcon,replayDriveRows,driveConfigured,validAvatar,drivePollDelay,createDrivePoller} from '../drive-sync.js';
 
 const config={clientId:'testing.apps.googleusercontent.com',appId:'1234',apiKey:'testing-public-key',filmIds:['1','2']};
 const time='2026-12-22T12:00:00.000Z';
@@ -41,13 +41,14 @@ test('unknown or blank spreadsheet is refused',()=>{
   assert.throws(()=>replayDriveRows([],actor1),{code:'WRONG_SHEET'});
   assert.throws(()=>replayDriveRows([['id','actor','time','event']],actor1),{code:'WRONG_SHEET'});
 });
-function fakeGoogle(initialRows=[[...DRIVE_HEADER]],privateRows=[]){
+function fakeGoogle(initialRows=[[...DRIVE_HEADER]],privateRows=[],iconRows=[]){
   const rows=structuredClone(initialRows),calls=[];
   let breakAppend=false,breakRead=false;
   async function fetch(url,options){
     calls.push({url,options});
     const token=options.headers.Authorization;
     if(url.includes('userinfo'))return {ok:true,json:async()=>({sub:token.split('-').at(-1)})};
+    if(url.includes('PrivateLinkIcons'))return {ok:true,json:async()=>({values:structuredClone(iconRows)})};
     if(url.includes('PrivateLinks'))return {ok:true,json:async()=>({values:structuredClone(privateRows)})};
     if(url.includes(':append')){
       const op=JSON.parse(options.body).values[0];rows.push(op);
@@ -321,4 +322,29 @@ test('joining on desktop while the phone name dialog is open reuses the saved pr
   await desktop.c.connect({name:'Имя с компьютера'});return 'Имя с телефона';
  }});
  assert.equal(data.user.name,'Имя с компьютера');assert.equal(api.rows.length,3);
+});
+
+test('private provider icons load in memory only for verified members and clear on logout',async()=>{
+ const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a+8sAAAAASUVORK5CYII=';
+ const icons=[['label','icon_png'],['Private test',png],['Bad','https://example.com/icon.png'],['Unsafe','data:image/svg+xml;base64,PHN2Zz4=']];
+ const rows=[['film_id','label','url','note','season'],['1','Private test','https://example.com/film','','']];
+ const api=fakeGoogle(seed(),rows,icons),a=client(api,'101');
+ assert.equal(validPrivateIcon(png),true);
+ assert.equal(Object.keys(a.c.privateIcons).length,0);
+ assert.equal(api.calls.length,0);
+ await a.c.connect();
+ assert.equal(a.c.privateIcons['Private test'],png);
+ assert.equal(a.c.privateIcons.Bad,undefined);assert.equal(a.c.privateIcons.Unsafe,undefined);
+ assert.ok(!JSON.stringify([...a.storage.values]).includes(png));
+ assert.ok(!Object.hasOwn(a.c.connection,'privateIcons'));
+ a.c.disconnect();assert.equal(Object.keys(a.c.privateIcons).length,0);
+ assert.equal(Object.keys(a.c.privateLinks).length,0);
+ const third=client(api,'103');await assert.rejects(third.c.connect(),{code:'FULL'});
+ assert.equal(Object.keys(third.c.privateIcons).length,0);
+});
+test('private icon parser accepts only genuine PNG data URI shape and expected header',()=>{
+ const png='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+a+8sAAAAASUVORK5CYII=';
+ assert.equal(parsePrivateIcons([['label','icon_png'],['OK',png]]).OK,png);
+ assert.deepEqual(Object.keys(parsePrivateIcons([['wrong','header'],['OK',png]])),[]);
+ for(const value of [null,'data:image/png;base64,AAAAAAAA','javascript:alert(1)','data:image/svg+xml;base64,iVBORw0KGgo','data:image/png;base64,iVBORw0KGgo'+ 'A'.repeat(16000)])assert.equal(validPrivateIcon(value),false);
 });
