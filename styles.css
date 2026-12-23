@@ -280,7 +280,13 @@ img.image-error{visibility:hidden}.poster-link:has(img.image-error)::before{cont
 .personal-actions .status-select,.personal-actions .rating-editor summary{box-sizing:border-box;height:44px;min-height:44px;border-radius:10px;font-size:14px;font-weight:650}
 .personal-actions .status-select{padding:9px 12px}
 .personal-actions .rating-editor summary{width:100%;max-width:100%;padding:9px 12px;flex-wrap:nowrap;justify-content:space-between}
-.personal-actions .rating-picker{max-width:100%}
+/* Keep the expanded 1–10 picker out of the hero's layout. */
+.personal-actions{position:relative;container-type:inline-size;container-name:rating-actions}
+.personal-actions .rating-editor[open] .rating-picker{position:absolute;z-index:6;left:0;bottom:calc(100% + 8px);width:max-content;max-width:100%;margin:0;box-sizing:border-box;box-shadow:0 12px 30px #0008}
+.personal-actions .rating-editor .rating-option{flex:none}
+@container rating-actions (min-width:945px){
+ .personal-actions .rating-editor[open] .rating-picker{left:460px;top:0;bottom:auto;max-width:calc(100% - 460px)}
+}
 .detail-summary .personal-actions + .status-wrap{margin-top:16px;padding-top:0}
 @media(max-width:460px){
  .detail-summary .personal-actions{margin-left:-94px;margin-top:14px}
