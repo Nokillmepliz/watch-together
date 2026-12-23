@@ -57,3 +57,6 @@ TVmaze: [карточка](https://www.tvmaze.com/shows/86298/our-golden-days), 
 - 77943: 1 — https://www.scenerove.com/en/stills/tv/246748-the-tyrant/
 - 9801604: 5 — https://jinjja.club/en/movies/unbroken-aufgeben-ist-keine-option
 Кадры шоу «Экстремальный дебют: Дикий айдол» и «На краю френдзоны», фильма «У бабули есть талант» не добавлены: не подтверждены подходящие дополнительные сцены.
+
+## Салон красоты в Сеуле (2023)
+Постер: [TMDB](https://www.themoviedb.org/movie/1138111/images/posters), 697×985. Пять отдельных кадров 1000×625 и фон из шестой, другой сцены: [Cine21](https://cine21.com/movie/info/?movie_id=60644). Нативные размеры без искусственного увеличения. Трейлер открывается на странице Cine21. Официальное описание и премьера: [Indieground](https://www.indieground.kr/indie/movieLibraryView.do?seq=5125&type=D).

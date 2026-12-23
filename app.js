@@ -1,7 +1,7 @@
-import {catalog} from './catalog.js?v=0.4.9';
-import {trailerOptions,trailerForFilm,trailerUrl,trailerEmbed} from './trailers.js?v=0.4.8';
-import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?v=0.4.0-2';
-import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.4.1';
+import {catalog} from './catalog.js?v=0.5.1';
+import {trailerOptions,trailerForFilm,trailerUrl,trailerEmbed} from './trailers.js?v=0.5.1';
+import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?v=0.5.1';
+import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.5.1';
 const addedIds=new Set(['52863','2826']);
 const confirmedWatchLinks=id=>{const prior=priorWatchLinks(id);return prior.length||!addedIds.has(id)?prior:(updatedOfficialLinks[id]||[]).filter(x=>x.playable===true)};
 import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRating,isRating,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop} from './model.js?v=0.5.0';
@@ -149,9 +149,9 @@ function providerButton(option,compact=false){
 }
 function watchOptions(f){
  const options=confirmedWatchLinks(f.id);
- return options.length?options.map(x=>`<div class="watch-option">${providerButton(x)}<small>${esc(x.note||'')}</small></div>`).join(''):'<p class="hint">Подтверждённого российского сервиса пока не нашли.</p>';
+ return options.length?options.map(x=>`<div class="watch-option">${providerButton(x)}<small>${esc(x.note||'')}</small></div>`).join(''):'<p class="hint">Подтверждённого российского сервиса пока не нашли.</p>'+(f.officialPage?external(f.officialPage,'Карточка на Apple TV (Корея)'):'');
 }
-function quickWatch(f){return (confirmedWatchLinks(f.id)).map(x=>providerButton(x,true)).join('')+trailerOptions(f.id).map(t=>`<button type="button" class="primary trailer-button" data-trailer="${esc(f.id)}" data-trailer-lang="${t.language}">▶ &nbsp; ${t.label}</button>`).join('')}
+function quickWatch(f){return (confirmedWatchLinks(f.id)).map(x=>providerButton(x,true)).join('')+trailerOptions(f.id).map(t=>`<button type="button" class="primary trailer-button" data-trailer="${esc(f.id)}" data-trailer-lang="${t.language}">▶ &nbsp; ${t.label}</button>`).join('')+(f.trailerPage&&!trailerOptions(f.id).length?external(f.trailerPage,'▶ Трейлер','secondary trailer-button'):'')}
 function ratingSummary(id){const rating=getRating(state,id);return `<span>Моя оценка</span><strong class="rating-score${rating?' rated':''}">${rating?'★ '+rating+'/10':'☆ Оценить'}</strong><span class="rating-caret" aria-hidden="true">▾</span>`}
 function ratingMarkup(id){const rating=getRating(state,id);return `<details class="rating-editor" id="rating-editor"><summary id="rating-summary">${ratingSummary(id)}</summary><div class="rating-picker" role="group" aria-label="Оценка от 1 до 10">${Array.from({length:10},(_,i)=>i+1).map(n=>`<button type="button" class="rating-option${n===rating?' selected':''}" data-rating-value="${n}" data-rating-film="${esc(id)}" aria-label="Оценить на ${n} из 10" aria-pressed="${n===rating}">${n}</button>`).join('')}<button type="button" class="text-btn rating-reset" data-rating-value="0" data-rating-film="${esc(id)}" ${rating?'':'disabled'}>Сбросить</button></div></details>`}
 function refreshRating(id,close=false){
@@ -223,7 +223,7 @@ function acceptDrive(){
     const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({name,chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.0 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.1 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if($('#drive-error'))$('#drive-error').textContent=error.message;if(driveMode){driveNeedsAuth=true;updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
@@ -232,7 +232,7 @@ function driveAuthExpired(error){
 function leaveDrive(){
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.0';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.1';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -435,10 +435,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.0 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.1 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.0 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.1 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }
