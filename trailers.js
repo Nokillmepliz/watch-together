@@ -3,6 +3,7 @@ import {newTrailers} from './catalog-added.js?v=0.4.1';
 // on 2026-12-22; actual playback may vary by region or change over time.
 export const trailers = Object.freeze({
   ...newTrailers,
+  '9586047': 't-aLb-zN660', // Со Бок / Первый клон — Вольга, Russian ASR and embed verified 2026-12-23
   '62357': 'MxeXECe2t-c', // Netflix K-Content
   '42756': 'eXMjTXL2Vks', // Netflix K-Content
   '75084': '5kk0dYa8Ccc', // CJ ENM Global

@@ -65,3 +65,9 @@ test("restored direct cinema pages, not generic title catalog",()=>{
  }
  assert.deepEqual(confirmedWatchLinks("7269").map(x=>x.label),["Okko","Wink","DoramClub"]);
 });
+
+test('localized Seobok trailer takes priority over the original',()=>{
+ assert.equal(catalog.find(f=>f.id==='9586047').title,'Со Бок');
+ assert.equal(trailers['9586047'],'t-aLb-zN660');
+ assert.equal(new URL(trailerEmbed(trailers['9586047'])).pathname,'/embed/t-aLb-zN660');
+});
