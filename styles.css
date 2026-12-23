@@ -273,3 +273,16 @@ img.image-error{visibility:hidden}.poster-link:has(img.image-error)::before{cont
 .notification-item.wish .notification-dot{background:#e4ba65}.notification-item.wish strong{color:#e4ba65}.notification-item.comment strong{color:#81b8fb}
 .comment[data-comment-id],.wish-item[data-wish-id]{scroll-margin-top:135px}.comment[data-comment-id]:focus{outline:2px solid #81b8fb;outline-offset:3px}
 @media(max-width:760px){.notification-popup{position:fixed;top:86px;right:16px}}
+
+/* Personal controls are separate from viewing providers and trailers. */
+.personal-actions{display:flex;align-items:flex-start;flex-wrap:wrap;gap:10px;margin-top:14px;min-width:0}
+.personal-actions .status-select,.personal-actions .rating-editor{box-sizing:border-box;width:220px;max-width:100%;min-width:0;flex:0 1 220px;margin:0}
+.personal-actions .status-select,.personal-actions .rating-editor summary{box-sizing:border-box;height:44px;min-height:44px;border-radius:10px;font-size:14px;font-weight:650}
+.personal-actions .status-select{padding:9px 12px}
+.personal-actions .rating-editor summary{width:100%;max-width:100%;padding:9px 12px;flex-wrap:nowrap;justify-content:space-between}
+.personal-actions .rating-picker{max-width:100%}
+.detail-summary .personal-actions + .status-wrap{margin-top:16px;padding-top:0}
+@media(max-width:460px){
+ .detail-summary .personal-actions{margin-left:-94px;margin-top:14px}
+ .personal-actions .rating-editor{margin-left:0;margin-top:0;max-width:100%}
+}
