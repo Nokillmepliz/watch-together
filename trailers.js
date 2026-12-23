@@ -55,6 +55,7 @@ const iviTrailer=(path,season)=>({
   label:season?'Русский трейлер · сезон '+season:'Русский трейлер'
 });
 export const externalTrailers=Object.freeze({
+  '16150': [{language:'ru',provider:'Иви',url:'https://www.ivi.tv/watch/goblin-tokkebi/trailers/34001?serieId=61721',label:'Русский фрагмент'}], // Токкэби: фрагмент 1:29, не трейлер
   '75084': [iviTrailer('hvataj-son-dzhe-i-begi/trailers/69610')], // Хватай Сон Джэ и беги
   '3704': [iviTrailer('chelovek-so-zvezdyi/trailers/98325')], // Человек со звезды
   '47199': [iviTrailer('myi-vse-mertvyi/trailers/52373')], // Мы все мертвы
