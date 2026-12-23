@@ -298,3 +298,41 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 #main.shell{flex:1 0 auto;width:100%;margin:0 auto}
 .footer{flex:none;width:100%;margin:0 auto}
 .wish-tabs{margin-bottom:20px}
+
+/* Mobile-only profile disclosure. The existing topbar background and separator stay unchanged. */
+.mobile-profile{display:none}
+@media(max-width:760px){
+ .top-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px 10px}
+ .top-inner .brand{min-width:0;justify-self:start;white-space:nowrap}
+ .top-inner nav{grid-column:1/-1;width:100%;margin:0}
+ .top-inner .profile{grid-column:2;grid-row:1;margin:0;gap:8px;justify-self:end}
+ .profile>#profile-avatar,.profile>#guest-name,.profile>#shared-name,.profile>#drive-button,.profile>#logout{display:none!important}
+ .mobile-profile{display:block;position:relative;flex-shrink:0}
+ .mobile-profile-toggle{display:flex;align-items:center;gap:5px;min-height:40px;padding:2px 0 2px 2px;background:transparent;color:var(--muted)}
+ .mobile-profile-toggle[aria-expanded=true]{color:var(--text)}
+ .mobile-profile-toggle[aria-expanded=true]>svg{transform:rotate(180deg)}
+ .mobile-avatar-wrap{position:relative;display:grid;place-items:center}
+ .mobile-profile-toggle .avatar{width:32px;height:32px}
+ .mobile-drive-dot{position:absolute;right:0;bottom:0;width:10px;height:10px;border:2px solid #171920;border-radius:50%;background:var(--green)}
+ .mobile-profile-popup{position:absolute;right:0;top:calc(100% + 6px);width:min(270px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--surface2);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px #0009;padding:5px 12px;z-index:20}
+ .mobile-profile-heading{display:flex;align-items:center;gap:10px;padding:12px 4px 14px}
+ .mobile-profile-heading .avatar{width:36px;height:36px;font-size:14px}
+ .mobile-profile-heading>div{min-width:0}
+ .mobile-profile-heading strong{display:block;overflow-wrap:anywhere;font-size:15px}
+ .mobile-profile-heading small,.mobile-menu-action small{display:block;color:var(--muted);font-size:11px;margin-top:3px}
+ .mobile-menu-action{display:flex;align-items:center;gap:10px;min-height:44px;width:100%;border:0;border-top:1px solid var(--line);background:transparent;padding:10px 4px;text-align:left;color:var(--text);font-size:14px}
+ .mobile-menu-action>svg{width:18px;height:18px;flex-shrink:0;color:var(--muted)}
+ .mobile-menu-action>span:nth-child(2){min-width:0}
+ .mobile-menu-action:hover,.mobile-menu-action:focus-visible{background:#ffffff08}
+ .mobile-menu-status{width:9px;height:9px;border-radius:50%;background:var(--muted);flex-shrink:0;margin:0 4px}
+ .mobile-menu-status.connected{background:var(--green)}.mobile-menu-action small.connected{color:var(--green)}
+ .mobile-menu-chevron{margin-left:auto;color:var(--muted);font-size:22px;line-height:1}
+ .mobile-menu-logout,.mobile-menu-logout>svg{color:var(--accent)}
+ .notification-popup{top:62px;right:16px}
+}
+@media(max-width:340px){
+ .top-inner{padding-left:12px;padding-right:12px;column-gap:5px}
+ .top-inner .brand{font-size:14px;gap:5px}.top-inner .brand small{font-size:6px;letter-spacing:1px}
+ .top-inner .brand .logo{width:25px;height:25px}
+ .top-inner .profile{gap:5px}.notification-bell{width:32px;height:34px}.mobile-profile-toggle .avatar{width:30px;height:30px}
+}
