@@ -55,6 +55,41 @@ const iviTrailer=(path,season)=>({
   label:season?'Русский трейлер · сезон '+season:'Русский трейлер'
 });
 export const externalTrailers=Object.freeze({
+  // Verified provider materials in Russian; playback may vary by region.
+  '33840': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/moj-mister/trailers/55014",label:"Русский фрагмент"}],
+  '36183': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/chto-sluchilos-s-sekretarem-kim/trailers/55105?serieId=443043",label:"Русский фрагмент"}],
+  '7269': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/vernutsya-v-1988/trailers/55101",label:"Русский фрагмент"}],
+  '42529': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/otel-del-luna/trailers/52910?serieId=438901",label:"Русский фрагмент"}],
+  '50469': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/penthaus/trailers/54115?serieId=500386",label:"Русский фрагмент"}],
+  '51568': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/koroleva-chhorin/trailers/54412",label:"Русский трейлер"}],
+  '18628': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/legenda-sinego-morya/trailers/30765",label:"Русский фрагмент"}],
+  '14844': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/lyubov-v-lunnom-svetelunnyij-svet-narisovannyij-oblakami/trailers/55131",label:"Русский фрагмент"}],
+  '54146': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/razrushenie-k-vashim-uslugam/trailers/55088",label:"Русский фрагмент"}],
+  '34433': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/smeh-v-vajkiki/trailers/55083?serieId=479233",label:"Русский фрагмент"}],
+  '55452': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/dyavolskij-sudia/trailers/53359?serieId=494457",label:"Русский фрагмент"}],
+  '40402': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/tan-edinstvennaya-lyubov-poslednyaya-missiya-angela-lyubov/trailers/55099?serieId=465316",label:"Русский фрагмент"}],
+  '52346': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/moj-sosed-kumiho/trailers/55216?serieId=513265",label:"Русский фрагмент"}],
+  '37455': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/30-no-17/trailers/55117?serieId=450283",label:"Русский фрагмент"}],
+  '58876': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/plohoj-i-sumasshedshij/trailers/55012?serieId=513136",label:"Русский фрагмент"}],
+  '60970': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/padayuschaya-zvezda-2022/trailers/55103?serieId=502781",label:"Русский фрагмент"}],
+  '42120': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/doktor-yo-han--vrach-yo-han/trailers/55129?serieId=499291",label:"Русский фрагмент"}],
+  '31843': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/nasha-pervaya-zhizn/trailers/55087?serieId=479255",label:"Русский фрагмент"}],
+  '38468': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/vnutrennyaya-krasota/trailers/55098?serieId=473830",label:"Русский фрагмент"}],
+  '56089': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/chernoe-solntse/trailers/53032",label:"Русский фрагмент"}],
+  '36718': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/priberis-poluchshe/trailers/53529?serieId=496182",label:"Русский фрагмент"}],
+  '61812': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/eva-/trailers/54229?serieId=502773",label:"Русский фрагмент"}],
+  '45541': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/igra-obratnyij-otschet/trailers/81100",label:"Русский фрагмент"}],
+  '58028': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/schaste/trailers/53690",label:"Русский фрагмент"}],
+  '38716': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/bojfrend/trailers/55133",label:"Русский фрагмент"}],
+  '46325': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/memorist/trailers/55116",label:"Русский фрагмент"}],
+  '65508': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/reklamnoe-agentstvo/trailers/58960",label:"Русский фрагмент"}],
+  '68335': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/bitva-za-schaste/trailers/65760",label:"Русский фрагмент"}],
+  '15495': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/ya-tebya-slyishu/trailers/55124",label:"Русский фрагмент"}],
+  '26157': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/podozritelnyij-partner/trailers/55115",label:"Русский фрагмент"}],
+  '32213': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/dva-sapoga-para/trailers/81091",label:"Русский фрагмент"}],
+  '84279': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/akula-burya/trailers/130474",label:"Русский фрагмент"}],
+  '2826': [{language:'ru',provider:"Иви",url:"https://www.ivi.tv/watch/tajna/trailers/55094",label:"Русский фрагмент"}],
+  '42966': [{language:'ru',provider:"Кинопоиск",url:"https://www.kinopoisk.ru/film/1278808/video/172282/",label:"Русский тизер"}],
   '16150': [{language:'ru',provider:'Иви',url:'https://www.ivi.tv/watch/goblin-tokkebi/trailers/34001?serieId=61721',label:'Русский фрагмент'}], // Токкэби: фрагмент 1:29, не трейлер
   '75084': [iviTrailer('hvataj-son-dzhe-i-begi/trailers/69610')], // Хватай Сон Джэ и беги
   '3704': [iviTrailer('chelovek-so-zvezdyi/trailers/98325')], // Человек со звезды
