@@ -129,3 +129,10 @@ test('Russian videos keep one original, use distinct links and label teasers and
  assert.equal(trailerOptions('49996')[1].label,'Русский тизер');
  assert.deepEqual(externalTrailerOptions('56626').map(t=>t.label),['Русский трейлер · сезон 2','Русский трейлер · сезон 3']);
 });
+
+ test('Kinopoisk HD trailer buttons are available for the 21 verified pages, with language unconfirmed',()=>{
+ const hd=catalog.flatMap(f=>externalTrailerOptions(f).filter(t=>t.language==='unverified').map(t=>({...t,film:f.id})));
+ assert.equal(hd.length,21);assert.equal(new Set(hd.map(t=>t.film)).size,21);
+ for(const t of hd){assert.equal(t.label,'Трейлер · Кинопоиск');assert.equal(t.provider,'Кинопоиск');assert.match(t.url,/^https:\/\/hd\.kinopoisk\.ru\/film\/[a-f0-9]{32}$/);}
+ assert.equal(externalTrailerOptions('49996').find(t=>t.language==='unverified').provider,'Кинопоиск');
+ });
