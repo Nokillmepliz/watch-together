@@ -17,17 +17,40 @@ test('all available trailers have unique verified embed IDs; unavailable trailer
  for(const bad of [null,'','../evil','<script>','https://x.com','x'.repeat(12)])assert.equal(trailerEmbed(bad),'');
 });
 test('approved provider URLs follow the agreed order without duplicates',()=>{
- const providers=['Кинопоиск','Okko','Иви','Wink','DoramaLand','DoramClub'];
- const domains=['www.kinopoisk.ru','okko.tv','www.ivi.tv','wink.ru','doramaland.studio','www.doramclub.com'];
+ const providers=['Кинопоиск','Okko','Иви','Wink','DoramaLand','DoramClub','Doramastart','Doramy.info','PREMIER','viju','Netflix','Dorama.city','WeTV'];
+ const domains=['www.kinopoisk.ru','okko.tv','www.ivi.tv','wink.ru','doramaland.studio','www.doramclub.com','doramastart.org','doramy.info','premier.one','viju.ru','www.netflix.com','dorama.city','wetv.vip'];
  for(const {id} of catalog){
   assert.ok(Array.isArray(watchLinks[id]));let prior=-1;
-  for(const x of watchLinks[id]){
-   const position=providers.indexOf(x.label);assert.ok(position>prior);prior=position;
+  for(const [i,x] of watchLinks[id].entries()){
+   const position=providers.indexOf(x.label);
+   const previous=watchLinks[id][i-1];
+   if(position===prior && previous?.season===1)assert.equal(x.season,2);
+   else assert.ok(position>prior);
+   prior=position;
    const u=new URL(x.url);assert.equal(u.protocol,'https:');
    assert.ok(u.hostname===domains[position]||u.hostname===domains[position].replace(/^www\./,'')||(position===0&&u.hostname==='hd.kinopoisk.ru'));
    assert.equal(x.playable,true);
   }
  }
+});
+test('the nine remaining titles have direct viewing pages, including separate seasons',()=>{
+ const expected={
+  '9735168':['Doramastart'], '52514':['Doramastart','Doramastart'],
+  '9333713':['Doramastart','Doramy.info'], '91057001':['PREMIER','viju'],
+  '65269':['Doramastart','Doramastart'], '942190':['Doramastart','Doramy.info'],
+  '42966':['Netflix'], '1138111':['Dorama.city'], '75589':['Doramastart','Doramy.info','WeTV']
+ };
+ for(const [id,labels] of Object.entries(expected)){
+  const pages=confirmedWatchLinks(id);
+  assert.deepEqual(pages.map(p=>p.label),labels,id);
+  assert.equal(new Set(pages.map(p=>p.url)).size,labels.length);
+  if(id==='52514'||id==='65269')assert.deepEqual(pages.map(p=>p.season),[1,2]);
+ }
+ assert.deepEqual(confirmedWatchLinks('9333713').map(p=>p.url),[
+  'https://doramastart.org/dorama/u-babuli-est-talant/',
+  'https://doramy.info/11716-chertova-babulja.html'
+ ]);
+ for(const film of catalog)assert.ok(confirmedWatchLinks(film.id).length,film.title);
 });
 test('title pages follow the original links and point to distinct titles',()=>{
  const land=new Set(),club=new Set();

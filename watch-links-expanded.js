@@ -1,5 +1,5 @@
 import {watchLinks as existing} from './watch-links.js?v=0.4.0';
-import {newWatchLinks} from './catalog-added.js?v=0.5.7';
+import {newWatchLinks} from './catalog-added.js?v=0.5.8';
 
 export const watchLinks={...existing,...newWatchLinks};
 
@@ -139,6 +139,30 @@ addPages('72131', null, '21-love-beyond-the-grave'); // Любовь за гра
 addPages('83378', 'istinnoe_obrazovanie_2026_204', '6516-istinnoe-obrazovanie-2026'); // Истинное образование
 addPages('90035', 'vtoroy_brak_imperatritsy_2026_250', '6844-vtoroj-brak-imperatricy'); // Второй брак императрицы
 addPages('78050', null, '954-good-partner'); // Хороший партнёр
+
+// Direct viewing pages for titles outside the original provider lists.
+function addWatchPage(id, label, url, note, season) {
+  const page = {label, url, note, playable:true};
+  if (season) page.season = season;
+  watchLinks[id] = [...watchLinks[id], page];
+}
+
+addWatchPage('9735168', 'Doramastart', 'https://doramastart.org/dorama/ya-vsegda-budu-lyubit-tebya/', 'Фильм 2020 года с субтитрами «АрхиАзия».');
+addWatchPage('52514', 'Doramastart', 'https://doramastart.org/dorama/moej-zvezde/', 'Первый сезон «Моей звезде» (2021).', 1);
+addWatchPage('52514', 'Doramastart', 'https://doramastart.org/dorama/moej-zvezde-2-nasha-nezakonchennaya-istoriya/', 'Второй сезон «Наша незаконченная история» (2022).', 2);
+addWatchPage('9333713', 'Doramastart', 'https://doramastart.org/dorama/u-babuli-est-talant/', 'На выбор есть озвучки «Колобок» и Puski Production.');
+addWatchPage('9333713', 'Doramy.info', 'https://doramy.info/11716-chertova-babulja.html', 'Фильм называется «Чёртова бабуля». Озвучка «Колобок».');
+addWatchPage('91057001', 'PREMIER', 'https://premier.one/show/naslednik-2023', 'Фильм вышел под названием «Наследник» (2023). Нужна подписка.');
+addWatchPage('91057001', 'viju', 'https://viju.ru/movies/naslednik/', 'Ищите фильм под названием «Наследник» (2023). Доступ по подписке.');
+addWatchPage('65269', 'Doramastart', 'https://doramastart.org/dorama/edem-potomki-instinkta/', 'Для всех восьми серий выберите «vk — субтитры». Озвучены отдельные серии.', 1);
+addWatchPage('65269', 'Doramastart', 'https://doramastart.org/dorama/edem-potomki-instinkta-2/', 'Второй сезон с озвучкой Sound Film или субтитрами.', 2);
+addWatchPage('942190', 'Doramastart', 'https://doramastart.org/dorama/klassika/', 'Фильм 2003 года с озвучкой или субтитрами.');
+addWatchPage('942190', 'Doramy.info', 'https://doramy.info/6342-klassika.html', 'Есть озвучка SoftBox и одноголосый перевод.');
+addWatchPage('42966', 'Netflix', 'https://www.netflix.com/title/80232398', 'Нужна подписка Netflix. Доступ и языки зависят от страны.');
+addWatchPage('1138111', 'Dorama.city', 'https://dorama.city/7454-salon-krasoty-v-seule.html', 'Фильм «Салон в Сеуле» (2023). Перевод AniStar & DEEP.');
+addWatchPage('75589', 'Doramastart', 'https://doramastart.org/dorama/filtr/', 'Все 32 серии. Есть озвучка DubLik.Tv.');
+addWatchPage('75589', 'Doramy.info', 'https://doramy.info/21626-filtr.html', 'На выбор есть озвучки Unicorn и DubLik.Tv, а также субтитры.');
+addWatchPage('75589', 'WeTV', 'https://wetv.vip/en/play/1ijyvjw08wkemg5-Filter/g4100iwyu4n-EP01%3A%20Filter', 'Первая серия на WeTV с английскими субтитрами. Доступ зависит от региона.');
 
 export function confirmedWatchLinks(id){
   return (watchLinks[id]||[]).filter(x=>x.playable===true);

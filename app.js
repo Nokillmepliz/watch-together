@@ -1,13 +1,13 @@
-import {catalog} from './catalog.js?v=0.5.7';
-import {trailerOptions,externalTrailerOptions,trailerForFilm,trailerUrl,trailerEmbed} from './trailers.js?v=0.5.7';
-import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?v=0.5.7';
-import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.5.7';
+import {catalog} from './catalog.js?v=0.5.8';
+import {trailerOptions,externalTrailerOptions,trailerForFilm,trailerUrl,trailerEmbed} from './trailers.js?v=0.5.8';
+import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?v=0.5.8';
+import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.5.8';
 const addedIds=new Set(['52863','2826']);
 const confirmedWatchLinks=id=>{const prior=priorWatchLinks(id);return prior.length||!addedIds.has(id)?prior:(updatedOfficialLinks[id]||[]).filter(x=>x.playable===true)};
-import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRating,isRating,averageRating,ratingLabel,formatAverageRating,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop,unreadNotifications} from './model.js?v=0.5.7';
+import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRating,isRating,averageRating,ratingLabel,formatAverageRating,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop,unreadNotifications} from './model.js?v=0.5.8';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
-import {DriveSyncClient,createDrivePoller,validAvatar} from './drive-sync.js?v=0.5.7';
+import {DriveSyncClient,createDrivePoller,validAvatar} from './drive-sync.js?v=0.5.8';
 // Separate Watch Together OAuth project. Do not copy QuietDay configuration.
 // Public OAuth client ID, website/API-restricted Picker key and separate project number.
 const drive=new DriveSyncClient({clientId:"96837150940-efq1sgmas57brb1fdft4lbhnobone88q.apps.googleusercontent.com",apiKey:"AIzaSyAikxTXRLpNAC7-Z5Ni0ujOyTEzk41Y72k",appId:"96837150940",filmIds:catalog.map(f=>f.id)});
@@ -185,15 +185,18 @@ function renderGrid(preserveCount=false){
   appendGrid();while(gridRendered<oldCount&&gridRendered<gridResults.length)appendGrid();
   if(gridRendered<gridResults.length&&'IntersectionObserver' in window){gridObserver=new IntersectionObserver(([entry])=>{if(entry.isIntersecting)appendGrid()},{rootMargin:'400px'});gridObserver.observe($('#catalog-more'))}
 }
-const providerIcons={'Кинопоиск':'К','Okko':'◉','Иви':'и','Wink':'W','DoramaLand':'D','DoramClub':'C'};
+const providerIcons={'Кинопоиск':'К','Okko':'◉','Иви':'и','Wink':'W','DoramaLand':'D','DoramClub':'C',
+ 'Doramastart':'D','Doramy.info':'D','PREMIER':'P','viju':'v','Netflix':'N','Dorama.city':'D','WeTV':'W'};
 function providerButton(option,compact=false){
  const href=safeUrl(option.url),label=option.label;if(!href||option.playable!==true)return '';
- const name=compact?label:'Смотреть · '+label;
- return `<a href="${esc(href)}" class="secondary provider-button" target="_blank" rel="noopener noreferrer" title="${esc(option.note||'')}" aria-label="${esc('Смотреть · '+label)}"><span class="provider-icon provider-${Object.keys(providerIcons).indexOf(label)}" aria-hidden="true">${esc(providerIcons[label]||'↗')}</span>${esc(name)} ↗</a>`
+ const title=option.season?label+' · '+option.season+' сезон':label;
+ const name=compact?title:'Смотреть · '+title;
+ return `<a href="${esc(href)}" class="secondary provider-button" target="_blank" rel="noopener noreferrer" title="${esc(option.note||'')}" aria-label="${esc('Смотреть · '+title)}"><span class="provider-icon provider-${Object.keys(providerIcons).indexOf(label)}" aria-hidden="true">${esc(providerIcons[label]||'↗')}</span>${esc(name)} ↗</a>`
 }
 function watchOptions(f){
  const options=confirmedWatchLinks(f.id);
- return options.length?options.map(x=>`<div class="watch-option">${providerButton(x)}<small>${esc(x.note||'')}</small></div>`).join(''):'<p class="hint">Подтверждённого российского сервиса пока не нашли.</p>'+(f.officialPage?external(f.officialPage,'Карточка на Apple TV (Корея)'):'');
+ const buttons=options.length?options.map(x=>`<div class="watch-option">${providerButton(x)}<small>${esc(x.note||'')}</small></div>`).join(''):'<p class="hint">Подтверждённого российского сервиса пока не нашли.</p>';
+ return buttons+(f.officialPage?external(f.officialPage,'Карточка на Apple TV (Корея)'):'');
 }
 function quickWatch(f){return (confirmedWatchLinks(f.id)).map(x=>providerButton(x,true)).join('')+trailerOptions(f.id).map(t=>`<button type="button" class="primary trailer-button" data-trailer="${esc(f.id)}" data-trailer-lang="${t.language}">▶ &nbsp; ${t.label}</button>`).join('')+externalTrailerOptions(f).map(t=>external(t.url,'▶ '+t.label,'secondary trailer-button')).join('')}
 function ratingSummary(id){const rating=getRating(state,id);return `<span>Моя оценка</span><strong class="rating-score${rating?' rated':''}">${rating?'★ '+rating+'/10':'☆ Оценить'}</strong><span class="rating-caret" aria-hidden="true">▾</span>`}
@@ -282,7 +285,7 @@ function acceptDrive(){
     const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({name,chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.7 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.8 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if($('#drive-error'))$('#drive-error').textContent=error.message;if(driveMode){driveNeedsAuth=true;updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
@@ -292,7 +295,7 @@ function leaveDrive(){
   wishReplyDrafts.clear();
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.7';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.8';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -517,10 +520,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.7 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.8 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.7 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.8 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }
