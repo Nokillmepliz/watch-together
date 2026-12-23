@@ -44,7 +44,7 @@ const cleanAction=(body,filmIds)=>{
   if(body?.type==='status'&&film&&STATUSES.has(body.status))return {type:'status',film,status:body.status};
   if(body?.type==='rating'&&film&&Number.isInteger(body.rating)&&body.rating>=0&&body.rating<=10)return {type:'rating',film,rating:body.rating};
   if(body?.type==='comment'&&film){const text=textField(body.text,1500);return text?{type:'comment',film,text,spoiler:body.spoiler===true}:null}
-  if(body?.type==='wish'){const text=textField(body.text,2000);return text?{type:'wish',text}:null}
+  if(['wish','feedback'].includes(body?.type)){const text=textField(body.text,2000);return text?{type:body.type,text}:null}
   if(['delete-comment','delete-wish','notification-read'].includes(body?.type)&&typeof body.id==='string'&&EVENT_ID.test(body.id))return {type:body.type,id:body.id};
   if(body?.type==='wish-state'&&typeof body.id==='string'&&EVENT_ID.test(body.id)&&['pending','done'].includes(body.state))return {type:'wish-state',id:body.id,state:body.state};
   if(['wish-clarify','wish-reply'].includes(body?.type))return cleanClarification(body);
@@ -93,8 +93,8 @@ export function replayDriveRows(rows,actor,filmIds=null){
     }else if(a.type==='notification-read'){
       if(!comments.some(c=>c.id===a.id&&c.user!==who))continue;
       if(who===actor)notificationReads.add(a.id);
-    }else if(a.type==='wish'){
-      wishes.unshift({id,user:who,text:a.text,time,state:'pending',clarifications:[]});
+    }else if(a.type==='wish'||a.type==='feedback'){
+      wishes.unshift({id,user:who,text:a.text,time,state:'pending',clarifications:[],...(a.type==='feedback'?{category:'feedback'}:{})});
     }else if(a.type==='delete-comment'||a.type==='delete-wish'){
       const list=a.type==='delete-comment'?comments:wishes;const i=list.findIndex(x=>x.id===a.id&&x.user===who);
       if(i<0)continue;list.splice(i,1);

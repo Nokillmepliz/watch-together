@@ -50,6 +50,11 @@ test('private shared server: auth, isolated statuses, shared comments and wishes
   assert.equal((await act(a,{type:'wish-clarify',id:wish.id,text:'После закрытия'})).code,403);
   assert.equal((await call('session',{cookie:b.cookie})).body.state.wishes[0].clarifications.length,2);
 
+  const sentFeedback=await act(b,{type:'feedback',text:'Пустая галерея'});
+  assert.equal(sentFeedback.code,200);
+  const feedback=sentFeedback.body.state.wishes[0];assert.equal(feedback.category,'feedback');
+  assert.equal((await call('session',{cookie:a.cookie})).body.state.wishes.find(x=>x.id===feedback.id).text,'Пустая галерея');
+  assert.equal((await act(a,{type:'wish-state',id:feedback.id,state:'done'})).body.state.wishes.find(x=>x.id===feedback.id).state,'done');
   assert.equal((await act(a,{type:'delete-wish',id:wish.id})).code,403);
   assert.equal((await act(a,{type:'wish',text:'CSRF'},'https://evil.example')).code,403);
   assert.equal((await act(a,{type:'status',film:'unknown',status:'watched'})).code,403);

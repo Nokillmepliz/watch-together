@@ -4,10 +4,10 @@ import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?
 import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.5.8';
 const addedIds=new Set(['52863','2826']);
 const confirmedWatchLinks=id=>{const prior=priorWatchLinks(id);return prior.length||!addedIds.has(id)?prior:(updatedOfficialLinks[id]||[]).filter(x=>x.playable===true)};
-import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRating,isRating,averageRating,ratingLabel,formatAverageRating,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop,unreadNotifications} from './model.js?v=0.5.8';
+import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRating,isRating,averageRating,ratingLabel,formatAverageRating,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText,wishCategoryOf, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop,unreadNotifications} from './model.js?v=0.5.13';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
-import {DriveSyncClient,createDrivePoller,validAvatar} from './drive-sync.js?v=0.5.12';
+import {DriveSyncClient,createDrivePoller,validAvatar} from './drive-sync.js?v=0.5.13';
 // Separate Watch Together OAuth project. Do not copy QuietDay configuration.
 // Public OAuth client ID, website/API-restricted Picker key and separate project number.
 const drive=new DriveSyncClient({clientId:"96837150940-efq1sgmas57brb1fdft4lbhnobone88q.apps.googleusercontent.com",apiKey:"AIzaSyAikxTXRLpNAC7-Z5Ni0ujOyTEzk41Y72k",appId:"96837150940",filmIds:catalog.map(f=>f.id)});
@@ -20,7 +20,7 @@ const drivePoller=createDrivePoller({refresh:()=>refreshShared(),getView:()=>rou
 let shared=false, me=null, busy=false, revision=0;
 const $=(s,el=document)=>el.querySelector(s);
 const main=$('#main'), modal=$('#modal'),lightbox=$('#lightbox'),trailerDialog=$('#trailer-dialog');
-let state=readState(localStorage), filters={query:'',status:'all',genre:'all',sort:'default'}, wishFilter='pending', toastTimer, lastFocus;
+let state=readState(localStorage), filters={query:'',status:'all',genre:'all',sort:'default'}, wishFilter='pending', wishCategory='film', toastTimer, lastFocus;
 const esc=s=>String(s??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
 const imageUrl=url=>typeof url==='string'&&/^\.\/assets\/\d+-(poster(?:-large)?|backdrop(?:-large|-uhd)?|still-\d+(?:-full|-large|-uhd)?)\.webp$/.test(url)?url:safeUrl(url);
 const localImageUrl=url=>typeof url==='string'&&url.startsWith('./assets/')?imageUrl(url):null;
@@ -44,7 +44,7 @@ function updateNotifications(){
  const items=unreadNotifications(state).filter(n=>n.kind==='wish'||filmById(n.film));
  badge.textContent=items.length;badge.hidden=!items.length;
  bell.setAttribute('aria-label','Уведомления'+(items.length?': '+items.length:''));
- $('#notification-list').innerHTML=items.length?items.map(n=>`<button type="button" class="notification-item ${n.kind}" data-notification-kind="${n.kind}" data-notification-id="${esc(n.id)}"><span class="notification-dot" aria-hidden="true"></span><span><strong>${n.kind==='wish'?'Пупсик · Нужно уточнение':esc(profiles[n.user]?.name||'Участник')+' · Новый комментарий'}</strong><span>${esc(n.kind==='wish'?(n.candidate||'Пожелание ждёт ответа'):filmById(n.film)?.title)}</span><small>${esc(formatCommentTime(n.time))}</small></span></button>`).join(''):'<p class="hint">Новых уведомлений нет.</p>';
+ $('#notification-list').innerHTML=items.length?items.map(n=>`<button type="button" class="notification-item ${n.kind}" data-notification-kind="${n.kind}" data-notification-id="${esc(n.id)}"><span class="notification-dot" aria-hidden="true"></span><span><strong>${n.kind==='wish'?'Пупсик · Нужно уточнение':esc(profiles[n.user]?.name||'Участник')+' · Новый комментарий'}</strong><span>${esc(n.kind==='wish'?(n.candidate||(state.wishes.find(w=>w.id===n.id)?.category==='feedback'?'Обратная связь ждёт ответа':'Пожелание ждёт ответа')):filmById(n.film)?.title)}</span><small>${esc(formatCommentTime(n.time))}</small></span></button>`).join(''):'<p class="hint">Новых уведомлений нет.</p>';
 }
 function finishNotificationNavigation(){
  const target=notificationTarget;notificationTarget=null;
@@ -65,7 +65,7 @@ function finishNotificationNavigation(){
 function openNotification(kind,id){
  const n=unreadNotifications(state).find(item=>item.kind===kind&&item.id===id);if(!n||busy)return;
  closeNotifications();notificationTarget={...n,actor:me.id};
- if(kind==='wish')wishFilter='pending';
+ if(kind==='wish'){wishFilter='pending';wishCategory=wishCategoryOf(state.wishes.find(w=>w.id===id));}
  const hash=kind==='wish'?'wishlist':'film/'+n.film;
  if(location.hash==='#'+hash){render();finishNotificationNavigation()}else navigate(hash);
 }
@@ -236,10 +236,13 @@ function renderComments(id){
   const comments=state.comments.filter(c=>c.film===id);
   el.innerHTML=comments.length?comments.map(c=>`<article class="comment" data-comment-id="${esc(c.id)}" tabindex="-1">${avatar(c.user)}<div class="comment-content"><div class="comment-head"><strong>${esc(profiles[c.user].name)}</strong><span class="date">${esc(formatCommentTime(c.time))}</span>${c.user===state.profile?'<button class="text-btn delete" data-delete-comment="'+esc(c.id)+'">Удалить</button>':''}</div>${c.spoiler?'<details><summary class="hint">⚠ Спойлер — показать</summary><p>'+esc(c.text)+'</p></details>':'<p>'+esc(c.text)+'</p>'}</div></article>`).join(''):'<p class="hint">Пока тихо. Напишите первое впечатление!</p>';
 }
+const categoryPending=()=>state.wishes.filter(w=>w.state==='pending'&&wishCategoryOf(w)===wishCategory).length;
+const categoryDrafts={film:'',feedback:''};
 function renderWishlist(){
-  const count=state.wishes.filter(w=>w.state==='pending').length;
-  main.innerHTML=`<div class="demo-banner">${shared?'<span><strong>Закрытый круг</strong> · Общие пожелания</span><button class="text-btn" data-refresh>Обновить</button>':'<span><strong>Локальный режим</strong> · Пожелания сохраняются в этом браузере</span><button class="text-btn" data-info>Подробнее</button>'}</div><div class="wish-header"><div><div class="eyebrow">ИДЕИ НА БУДУЩЕЕ</div><h1>Пожелания</h1><p>Кидайте названия или ссылки — позже соберём из них красивые карточки.</p></div><button class="secondary" data-copy-wishes ${count?'':'disabled'}>⧉ &nbsp; Скопировать для Пупсика</button></div>
-  <div class="wish-layout"><section class="panel"><h2>Предложить фильм или дораму</h2><form id="wish-form" class="comment-form"><label class="sr" for="wish-text">Название, ссылка или произвольный текст</label><textarea class="field" id="wish-text" required maxlength="2000" rows="4" placeholder="Например: Алхимия душ, Деловое предложение, ссылка на интересную дораму…"></textarea><div class="form-actions"><span class="hint">Можно написать сразу несколько названий.</span><button type="submit" class="primary">＋ Добавить</button></div></form><hr style="border:0;border-top:1px solid var(--line);margin:24px 0"><div class="filters"><button class="filter ${wishFilter==='pending'?'active':''}" data-wish-filter="pending" aria-pressed="${wishFilter==='pending'}">Ожидают (${count})</button><button class="filter ${wishFilter==='done'?'active':''}" data-wish-filter="done" aria-pressed="${wishFilter==='done'}">Готово</button></div><div class="wish-list" id="wish-list"></div></section><aside class="panel"><h2>Как это работает</h2><p class="hint"><strong>1.</strong> Каждый добавляет идеи свободным текстом.<br><br><strong>2.</strong> По вашей команде Пупсик изучает список и создаёт карточки с описаниями, постерами и ссылками.<br><br><strong>3.</strong> Если нужен ответ, Пупсик задаст вопрос прямо в пожелании. Ответьте здесь, чтобы продолжить.<br><br><strong>4.</strong> Готовые пожелания уходят в обработанные.</p><p class="hint">${shared?'Автоматизация пока отключена. Запросы сохраняются в общей очереди.':'Подключите Google Drive для общей очереди. Локальные пожелания можно проверить в этом браузере.'}</p></aside></div>`;
+  const count=categoryPending(),feedback=wishCategory==='feedback';
+  main.innerHTML=`<div class="demo-banner">${shared?'<span><strong>Закрытый круг</strong> · Общие пожелания</span><button class="text-btn" data-refresh>Обновить</button>':'<span><strong>Локальный режим</strong> · Пожелания сохраняются в этом браузере</span><button class="text-btn" data-info>Подробнее</button>'}</div><div class="wish-header"><div><div class="eyebrow">ИДЕИ НА БУДУЩЕЕ</div><h1>Пожелания</h1><p>${feedback?'Расскажите о проблеме, неточности в карточке или предложите улучшение.':'Кидайте названия или ссылки — позже соберём из них красивые карточки.'}</p></div><button class="secondary" data-copy-wishes ${count?'':'disabled'}>⧉ &nbsp; Скопировать для Пупсика</button></div>
+  <div class="filters wish-tabs" role="group" aria-label="Раздел пожеланий"><button type="button" class="filter ${!feedback?'active':''}" data-wish-category="film" aria-pressed="${!feedback}">Фильмы и сериалы</button><button type="button" class="filter ${feedback?'active':''}" data-wish-category="feedback" aria-pressed="${feedback}">Обратная связь</button></div>
+  <div class="wish-layout"><section class="panel"><h2>${feedback?'Оставить обратную связь':'Предложить фильм или дораму'}</h2><form id="wish-form" class="comment-form"><label class="sr" for="wish-text">Название, ссылка или произвольный текст</label><textarea class="field" id="wish-text" required maxlength="2000" rows="4" placeholder="${feedback?'Например: не открывается трейлер, ошибка в описании, идея для сайта…':'Например: Алхимия душ, Деловое предложение, ссылка на интересную дораму…'}"></textarea><div class="form-actions"><span class="hint">${feedback?'Можно описать всё своими словами.':'Можно написать сразу несколько названий.'}</span><button type="submit" class="primary">＋ Добавить</button></div></form><hr style="border:0;border-top:1px solid var(--line);margin:24px 0"><div class="filters"><button class="filter ${wishFilter==='pending'?'active':''}" data-wish-filter="pending" aria-pressed="${wishFilter==='pending'}">Ожидают (${count})</button><button class="filter ${wishFilter==='done'?'active':''}" data-wish-filter="done" aria-pressed="${wishFilter==='done'}">Готово</button></div><div class="wish-list" id="wish-list"></div></section><aside class="panel"><h2>Как это работает</h2><p class="hint"><strong>1.</strong> Каждый добавляет идеи свободным текстом.<br><br><strong>2.</strong> ${feedback?'Обсудим замечание и решим, как улучшить сайт.':'Пупсик изучает список и создаёт карточки с описаниями, постерами и ссылками.'}<br><br><strong>3.</strong> Если нужен ответ, Пупсик задаст вопрос прямо в пожелании. Ответьте здесь, чтобы продолжить.<br><br><strong>4.</strong> Готовые пожелания уходят в обработанные.</p><p class="hint">${shared?'Запросы сохраняются в общей очереди.':'Подключите Google Drive для общей очереди. Локальные пожелания можно проверить в этом браузере.'}</p></aside></div>`;
   renderWishes();
 }
 // A draft is tied to a specific question ID so polling must not attach old text to a new question.
@@ -255,11 +258,11 @@ function wishThread(w){
 }
 function renderWishes(){
   const el=$('#wish-list');if(!el)return;
-  const list=state.wishes.filter(w=>w.state===wishFilter);
+  const list=state.wishes.filter(w=>w.state===wishFilter&&wishCategoryOf(w)===wishCategory);
   const activeReply=document.activeElement?.closest?.('.wish-reply-form'),focused=activeReply?.dataset.questionId;
   const selection=focused?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null;
   // This render can be triggered by remote polling; retain focus and the cursor.
-  el.innerHTML=list.length?list.map(w=>`<article class="wish-item" data-wish-id="${esc(w.id)}"><div class="comment-head">${avatar(w.user)}<strong>${esc(profiles[w.user].name)}</strong><span class="date">${esc(formatDate(w.time))}</span><span class="pill ${wishPill(w)[0]}">${wishPill(w)[1]}</span></div><p>${esc(w.text)}</p>${wishThread(w)}<div class="wish-actions">${isAdmin()?'<button class="smallbtn" data-toggle-wish="'+esc(w.id)+'">'+(w.state==='pending'?'Отметить готовым':'Вернуть в очередь')+'</button>':''}${w.user===state.profile?'<button class="text-btn delete" data-delete-wish="'+esc(w.id)+'">Удалить</button>':''}</div></article>`).join(''):`<div class="empty"><h3>${wishFilter==='pending'?'Очередь пуста':'Пока нет обработанных'}</h3><p>${wishFilter==='pending'?'Добавьте название или ссылку выше.':'Завершённые пожелания появятся здесь.'}</p></div>`;
+  el.innerHTML=list.length?list.map(w=>`<article class="wish-item" data-wish-id="${esc(w.id)}"><div class="comment-head">${avatar(w.user)}<strong>${esc(profiles[w.user].name)}</strong><span class="date">${esc(formatDate(w.time))}</span><span class="pill ${wishPill(w)[0]}">${wishPill(w)[1]}</span></div><p>${esc(w.text)}</p>${wishThread(w)}<div class="wish-actions">${isAdmin()?'<button class="smallbtn" data-toggle-wish="'+esc(w.id)+'">'+(w.state==='pending'?'Отметить готовым':'Вернуть в очередь')+'</button>':''}${w.user===state.profile?'<button class="text-btn delete" data-delete-wish="'+esc(w.id)+'">Удалить</button>':''}</div></article>`).join(''):`<div class="empty"><h3>${wishFilter==='pending'?'Очередь пуста':'Пока нет обработанных'}</h3><p>${wishFilter==='pending'?(wishCategory==='feedback'?'Оставьте замечание или идею выше.':'Добавьте название или ссылку выше.'):'Завершённые пожелания появятся здесь.'}</p></div>`;
   if(focused){const field=document.getElementById('reply-'+focused);if(field){field.focus({preventScroll:true});if(selection)field.setSelectionRange(...selection)}}
 }
 function openModal(title,content,trigger=document.activeElement){pauseCarousel();lastFocus=trigger;$('#modal-body').innerHTML=`<h2 id="modal-title">${esc(title)}</h2>${content}`;modal.showModal()}
@@ -267,7 +270,7 @@ function dismissModal(){modal.close();lastFocus?.focus?.()}
 function info(){openModal('Локальный режим',`<p>Пока Google Диск не подключён, вы гость. Ваши локальные отметки, прежние демо-комментарии и пожелания остаются только в этом браузере.</p><p>Для общей фильмотеки подключите свой Google-аккаунт и выберите приватную таблицу. Локальные данные не объединяются с общими автоматически.</p><button class="secondary" data-close>Понятно</button>`)}
 function confirmDelete(collection,id,trigger){openModal('Удалить запись?',`<p>Удалится только эта ваша запись. Остальные комментарии и пожелания не изменятся.</p><div class="form-actions"><button class="secondary" data-close>Отмена</button><button class="primary" data-confirm-delete="${collection}" data-id="${esc(id)}">Удалить</button></div>`,trigger)}
 function refreshWishes(keepText=''){renderWishlist();$('#wish-text').value=keepText}
-function copyWishes(){const t=pendingText(state);if(!t)return;openModal('Список для Пупсика',`<p>Скопируйте этот текст и пришлите в чат. Я найду информацию и добавлю карточки в каталог.</p><textarea class="field" id="wish-export" readonly rows="8">${esc(t)}</textarea><div class="form-actions" style="margin-top:12px"><button class="secondary" data-download-wishes>Скачать .txt</button><button class="primary" data-copy-text>Копировать</button></div>`)}
+function copyWishes(){const t=pendingText(state,wishCategory);if(!t)return;openModal('Список для Пупсика',`<p>Скопируйте этот текст и пришлите в чат. ${wishCategory==='feedback'?'Я ознакомлюсь с замечаниями и идеями.':'Я найду информацию и добавлю карточки в каталог.'}</p><textarea class="field" id="wish-export" readonly rows="8">${esc(t)}</textarea><div class="form-actions" style="margin-top:12px"><button class="secondary" data-download-wishes>Скачать .txt</button><button class="primary" data-copy-text>Копировать</button></div>`)}
 function resetFilters(){filters={query:'',status:'all',genre:'all',sort:'default'};renderCatalog()}
 function readLocalDisplayName(){try{return localStorage.getItem('watch-together-display-name')||''}catch{return ''}}
 function prepareDrive(){
@@ -289,17 +292,17 @@ function acceptDrive(){
     const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({name,chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.12 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.13 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if($('#drive-error'))$('#drive-error').textContent=error.message;if(driveMode){driveNeedsAuth=true;updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
   if(driveMode&&['AUTH_REQUIRED','PERMISSION','NOT_FOUND'].includes(error?.code)){drive.forgetTabSession();driveNeedsAuth=true;drivePoller.stop();updateHeader();toast(error.message)}
 }
 function leaveDrive(){
-  wishReplyDrafts.clear();
+  wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.12';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.13';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -378,24 +381,24 @@ modal.addEventListener('submit',async e=>{
  if(!ok&&form.isConnected){button.disabled=false;const err=$('#rename-error');if(err)err.textContent='Не удалось сохранить профиль. Проверьте подключение и повторите.'}
 });
 function isAdmin(){return shared?!!me?.admin:state.profile==='alex'}
-function applyShared(data){shared=true;if(me?.id!==data.user?.id){closeNotifications();notificationTarget=null;slideId=null;wishReplyDrafts.clear();}me=data.user;if(!me)return;for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,data.profiles);state=data.state}
+function applyShared(data){shared=true;if(me?.id!==data.user?.id){closeNotifications();notificationTarget=null;slideId=null;wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';}me=data.user;if(!me)return;for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,data.profiles);state=data.state}
 async function remoteAction(action,done){
  if(busy)return false;busy=true;revision++;
  try{const data=await request('action',action);applyShared(data);updateHeader();done?.();return true}catch(e){driveAuthExpired(e);toast(e.message);return false}finally{busy=false}
 }
 function renderLogin(){
- closeNotifications();notificationTarget=null;wishReplyDrafts.clear();stopCarousel();
+ closeNotifications();notificationTarget=null;wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';stopCarousel();
  document.querySelectorAll('nav,.profile').forEach(el=>el.hidden=true);
  main.innerHTML='<section class="panel login-panel"><div class="eyebrow">ЗАКРЫТЫЙ КРУГ</div><h1>Смотрим вместе</h1><p class="hint">Войдите в свой аккаунт. Участников добавляет владелец фильмотеки.</p><form id="login-form" class="comment-form"><label for="username">Логин</label><input class="login-input" id="username" autocomplete="username" required><label for="password">Пароль</label><input class="login-input" id="password" type="password" autocomplete="current-password" required><button class="primary" type="submit">Войти</button><div id="login-error" role="alert" class="hint"></div></form></section>';
 }
 async function refreshShared(manual=false){
  if(!shared||!me||busy||document.hidden||driveNeedsAuth)return;
- const snapshot=revision;try{const data=await fetchSession();if(snapshot!==revision||busy||!me)return;if(!data?.user){me=null;wishReplyDrafts.clear();renderLogin();return}if(JSON.stringify(data.state)!==JSON.stringify(state)||JSON.stringify(data.profiles)!==JSON.stringify(profiles)){
+ const snapshot=revision;try{const data=await fetchSession();if(snapshot!==revision||busy||!me)return;if(!data?.user){me=null;wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';renderLogin();return}if(JSON.stringify(data.state)!==JSON.stringify(state)||JSON.stringify(data.profiles)!==JSON.stringify(profiles)){
    const activeRoute=route(),oldMyStatus=JSON.stringify(state.status[state.profile]||{});applyShared(data);updateHeader();
    if(activeRoute.view==='detail'&&filmById(activeRoute.id)&&$('#comments-list')){
      renderComments(activeRoute.id);renderWatchers(activeRoute.id);refreshRating(activeRoute.id);if($('#my-status'))$('#my-status').value=getStatus(state,activeRoute.id);
    }else if(activeRoute.view==='wishlist'&&$('#wish-list')){
-     renderWishes();const pending=$('[data-wish-filter="pending"]');if(pending)pending.textContent='Ожидают ('+state.wishes.filter(w=>w.state==='pending').length+')';const copy=$('[data-copy-wishes]');if(copy)copy.disabled=!state.wishes.some(w=>w.state==='pending');
+     renderWishes();const pending=$('[data-wish-filter="pending"]');if(pending)pending.textContent='Ожидают ('+categoryPending()+')';const copy=$('[data-copy-wishes]');if(copy)copy.disabled=!categoryPending();
    }else if($('#grid')){
      renderGrid(true);if(oldMyStatus!==JSON.stringify(state.status[state.profile]||{})){const old=$('[data-carousel]')||$('.demo-banner+section');if(old){stopCarousel();old.outerHTML=hero();initCarousel()}}else refreshHeroRatings()
    }else render();
@@ -430,7 +433,7 @@ document.addEventListener('click',e=>{
   if('carouselIndex' in d){selectSlide(Number(d.carouselIndex),true);return}
   if(d.view){navigate(d.view);return}
   if(d.film){navigate('film/'+d.film);return}
-  if('newWish' in d){navigate('wishlist');requestAnimationFrame(()=>$('#wish-text')?.focus());return}
+  if('newWish' in d){wishCategory='film';wishFilter='pending';navigate('wishlist');requestAnimationFrame(()=>$('#wish-text')?.focus());return}
   if(b.id==='demo-info'||'info' in d){info();return}
   if(d.heroWant){const s=getStatus(state,d.heroWant);if(s==='none'||s==='want'){updateStatus(d.heroWant,s==='want'?'none':'want');if(!shared)renderCatalog()}else navigate('film/'+d.heroWant);return}
   if(d.filter){filters.status=d.filter;document.querySelectorAll('[data-filter]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))});renderGrid();return}
@@ -440,12 +443,13 @@ document.addEventListener('click',e=>{
   if(d.deleteWish){confirmDelete('wishes',d.deleteWish,b);return}
   if(d.confirmDelete&&shared){const collection=d.confirmDelete,id=d.id,draft=$('#wish-text')?.value||'';dismissModal();remoteAction({type:collection==='comments'?'delete-comment':'delete-wish',id},()=>{if(collection==='comments')renderComments(route().id);else refreshWishes(draft);toast('Запись удалена')});return}
   if(d.confirmDelete){const draft=$('#wish-text')?.value||'';if(removeOwn(state,d.confirmDelete,d.id)){persist();if(d.confirmDelete==='comments')renderComments(route().id);else refreshWishes(draft);toast('Запись удалена')}dismissModal();return}
+  if(d.wishCategory){if(!busy&&d.wishCategory!==wishCategory){categoryDrafts[wishCategory]=$('#wish-text')?.value||'';wishCategory=d.wishCategory;wishFilter='pending';refreshWishes(categoryDrafts[wishCategory]);}return}
   if(d.wishFilter){wishFilter=d.wishFilter;refreshWishes($('#wish-text')?.value||'');return}
   if(d.toggleWish&&shared&&isAdmin()){const w=state.wishes.find(x=>x.id===d.toggleWish);if(w){const draft=$('#wish-text')?.value||'';remoteAction({type:'wish-state',id:w.id,state:w.state==='pending'?'done':'pending'},()=>refreshWishes(draft))}return}
   if(d.toggleWish&&isAdmin()){const w=state.wishes.find(x=>x.id===d.toggleWish);if(w){w.state=w.state==='pending'?'done':'pending';persist();refreshWishes($('#wish-text')?.value||'');toast(w.state==='done'?'Пожелание отмечено готовым':'Пожелание в очереди')}return}
   if('copyWishes' in d){copyWishes();return}
   if('copyText' in d){const field=$('#wish-export');const t=field.value;const fallback=()=>{field.focus();field.select();try{if(document.execCommand('copy')){toast('Скопировано');return}}catch{}toast('Выделено — нажмите Ctrl+C')};if(navigator.clipboard?.writeText)navigator.clipboard.writeText(t).then(()=>toast('Скопировано')).catch(fallback);else fallback();return}
-  if('downloadWishes' in d){const url=URL.createObjectURL(new Blob([pendingText(state)],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='watch-together-wishes.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return}
+  if('downloadWishes' in d){const url=URL.createObjectURL(new Blob([pendingText(state,wishCategory)],{type:'text/plain;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='watch-together-wishes.txt';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);return}
 });
 main.addEventListener('input',e=>{if(e.target.id==='search'){filters.query=e.target.value;renderGrid()}});
 document.addEventListener('change',e=>{
@@ -465,9 +469,9 @@ main.addEventListener('submit',e=>{
     const {wishId,questionId}=e.target.dataset,input=e.target.querySelector('textarea');if(!input.value.trim())return;
     remoteAction({type:'wish-reply',id:wishId,question:questionId,text:input.value},()=>{wishReplyDrafts.delete(questionId);renderWishes();toast('Ответ отправлен Пупсику')});return;
   }
-  if(e.target.id==='wish-form'&&shared){const input=$('#wish-text');if(!input.value.trim())return;remoteAction({type:'wish',text:input.value},()=>{wishFilter='pending';renderWishlist();$('#wish-text').focus();toast('Пожелание в очереди')});return}
+  if(e.target.id==='wish-form'&&shared){const input=$('#wish-text');if(!input.value.trim())return;remoteAction({type:wishCategory==='feedback'?'feedback':'wish',text:input.value},()=>{categoryDrafts[wishCategory]='';wishFilter='pending';renderWishlist();$('#wish-text').focus();toast('Пожелание в очереди')});return}
   if(e.target.id==='comment-form'){const input=$('#comment-text'), spoiler=$('#comment-spoiler');if(addComment(state,e.target.dataset.id,input.value,spoiler.checked)){persist();input.value='';spoiler.checked=false;renderComments(e.target.dataset.id);toast('Комментарий добавлен')}else toast('Напишите комментарий')}
-  if(e.target.id==='wish-form'){if(addWish(state,$('#wish-text').value)){persist();wishFilter='pending';renderWishlist();$('#wish-text').focus();toast('Пожелание в очереди')}else toast('Введите название или ссылку')}
+  if(e.target.id==='wish-form'){if(addWish(state,$('#wish-text').value,undefined,undefined,wishCategory)){categoryDrafts[wishCategory]='';persist();wishFilter='pending';renderWishlist();$('#wish-text').focus();toast('Пожелание в очереди')}else toast('Введите название или ссылку')}
 });
 window.addEventListener('hashchange',()=>{if(trailerDialog.open)trailerDialog.close();render();if(route().view==='catalog'&&savedCatalogView?.filters===JSON.stringify(filters)){while(gridRendered<savedCatalogView.count&&gridRendered<gridResults.length)appendGrid();window.scrollTo(0,savedCatalogView.scrollY);savedCatalogView=null}else window.scrollTo(0,0);finishNotificationNavigation()});
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#notification-popup').hidden){closeNotifications();$('#notification-bell').focus()}});
@@ -524,10 +528,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.12 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.13 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.12 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.13 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

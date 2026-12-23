@@ -78,7 +78,7 @@ test('rating sort composes with existing filters, unrated last in both direction
 import {unreadNotifications} from '../model.js';
 test('notifications contain no spoiler content, no own comments and only latest unanswered questions',()=>{
  const state=createState();state.comments[0].spoiler=true;state.comments[0].text='SECRET';
- state.wishes[0].clarifications=[{id:'q0',time:'2026-12-20',replies:[]},{id:'q1',time:'2026-12-22',candidate:'Вариант',replies:[]}];
+ state.wishes[0].user=state.profile;state.wishes[0].clarifications=[{id:'q0',time:'2026-12-20',replies:[]},{id:'q1',time:'2026-12-22',candidate:'Вариант',replies:[]}];
  assert.deepEqual(unreadNotifications(state).map(n=>n.kind),['wish','comment']);
  assert.equal(unreadNotifications(state)[0].question,'q1');
  assert.doesNotMatch(JSON.stringify(unreadNotifications(state)),/SECRET/);
@@ -87,3 +87,5 @@ test('notifications contain no spoiler content, no own comments and only latest 
  state.wishes[0].clarifications.push({id:'q2',time:'2026-12-23',replies:[]});assert.equal(unreadNotifications(state)[0].question,'q2');
  state.wishes[0].state='done';assert.deepEqual(unreadNotifications(state),[]);
 });
+
+test('wish clarification notifications reach only the author; feedback export stays separate',()=>{const s=createState();s.wishes[0].clarifications=[{id:'q',time:'2026-12-22',replies:[]}];assert.equal(unreadNotifications(s).filter(n=>n.kind==='wish').length,0);s.profile='friend';assert.equal(unreadNotifications(s).filter(n=>n.kind==='wish').length,1);s.wishes.push({id:'feedback',user:'friend',text:'Ошибка на сайте',category:'feedback',state:'pending',time:'2026-12-23'});assert.doesNotMatch(pendingText(s),/Ошибка на сайте/);assert.match(pendingText(s,'feedback'),/Ошибка на сайте/);});

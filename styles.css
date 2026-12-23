@@ -292,3 +292,9 @@ img.image-error{visibility:hidden}.poster-link:has(img.image-error)::before{cont
  .detail-summary .personal-actions{margin-left:-94px;margin-top:14px}
  .personal-actions .rating-editor{margin-left:0;margin-top:0;max-width:100%}
 }
+
+/* Keep the footer at the viewport bottom on short pages, without overlaying long pages. */
+body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+#main.shell{flex:1 0 auto;width:100%;margin:0 auto}
+.footer{flex:none;width:100%;margin:0 auto}
+.wish-tabs{margin-bottom:20px}

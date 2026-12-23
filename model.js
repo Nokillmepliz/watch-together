@@ -33,8 +33,8 @@ export function addComment(state,film,text,spoiler=false,id=crypto.randomUUID(),
   text=cleanText(text,1500);if(!text)return false;
   state.comments.push({id,film,user:state.profile,text,time,spoiler:!!spoiler});return true;
 }
-export function addWish(state,text,id=crypto.randomUUID(),time=new Date().toISOString()){
-  text=cleanText(text);if(!text)return false;state.wishes.unshift({id,user:state.profile,text,time,state:'pending'});return true;
+export function addWish(state,text,id=crypto.randomUUID(),time=new Date().toISOString(),category='film'){
+  text=cleanText(text);if(!text)return false;state.wishes.unshift({id,user:state.profile,text,time,state:'pending',...(category==='feedback'?{category:'feedback'}:{})});return true;
 }
 export function removeOwn(state,collection,id){if(!['comments','wishes'].includes(collection))return false;let i=state[collection].findIndex(x=>x.id===id&&x.user===state.profile);if(i===-1)return false;state[collection].splice(i,1);return true}
 export function filterCatalog(catalog,state,{query='',status='all',genre='all',sort='default'}={}){
@@ -52,7 +52,8 @@ export function filterCatalog(catalog,state,{query='',status='all',genre='all',s
   }
   return result;
 }
-export function pendingText(state){return state.wishes.filter(w=>w.state==='pending').map(w=>profiles[w.user].name+': '+w.text).join('\n\n')}
+export const wishCategoryOf=w=>w?.category==='feedback'?'feedback':'film';
+export function pendingText(state,category='film'){return state.wishes.filter(w=>w.state==='pending'&&wishCategoryOf(w)===category).map(w=>profiles[w.user].name+': '+w.text).join('\n\n')}
 export function safeUrl(s){try{const u=new URL(s);return u.protocol==='https:'?u.href:null}catch{return null}}
 
 // The watchlist takes priority; watched titles never fill spare slots.
@@ -81,7 +82,7 @@ export function unreadNotifications(state){
  const read=new Set(Array.isArray(state.notificationReads)?state.notificationReads:[]);
  const wishes=state.wishes.flatMap(w=>{
   const q=w.clarifications?.at(-1);
-  return w.state==='pending'&&q&&!(q.replies?.length)?[{kind:'wish',id:w.id,question:q.id,time:q.time,candidate:q.candidate||''}]:[];
+  return w.user===state.profile&&w.state==='pending'&&q&&!(q.replies?.length)?[{kind:'wish',id:w.id,question:q.id,time:q.time,candidate:q.candidate||''}]:[];
  });
  const comments=state.comments.filter(c=>c.user!==state.profile&&!read.has(c.id)).map(c=>({kind:'comment',id:c.id,film:c.film,user:c.user,time:c.time}));
  return [...wishes,...comments].sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));

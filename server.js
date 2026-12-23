@@ -32,7 +32,7 @@ export function openDB(path){
  CREATE TABLE IF NOT EXISTS wishes (id TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('pending','done')));
  CREATE TABLE IF NOT EXISTS wish_questions (id TEXT PRIMARY KEY, wish TEXT NOT NULL REFERENCES wishes(id) ON DELETE CASCADE, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL, candidate TEXT, url TEXT);
  CREATE TABLE IF NOT EXISTS wish_replies (id TEXT PRIMARY KEY, question TEXT NOT NULL REFERENCES wish_questions(id) ON DELETE CASCADE, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL);
- `);if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='avatar'))db.exec("ALTER TABLE users ADD COLUMN avatar TEXT NOT NULL DEFAULT ''");return db;
+ `);if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='avatar'))db.exec("ALTER TABLE users ADD COLUMN avatar TEXT NOT NULL DEFAULT ''");if(!db.prepare('PRAGMA table_info(wishes)').all().some(c=>c.name==='category'))db.exec("ALTER TABLE wishes ADD COLUMN category TEXT NOT NULL DEFAULT 'film'");return db;
 }
 export function createUser(db,id,name,password,admin=false){
  if(!validUser.test(id)||Object.hasOwn(Object.prototype,id)||typeof name!=='string'||!name.trim()||name.trim().length>40||typeof password!=='string'||password.length<12||password.length>256)throw Error('Use account id (a-z,0-9,_,-), display name <= 40, password >=12 characters');
@@ -79,8 +79,8 @@ function applyAction(db,user,body){
  }else if(type==='notification-read'&&typeof id==='string'){
    if(!db.prepare('SELECT id FROM comments WHERE id=? AND user<>?').get(id,user.id))return false;
    db.prepare('INSERT OR IGNORE INTO notification_reads(user,comment) VALUES (?,?)').run(user.id,id);
- }else if(type==='wish'&&text&&text.length<=2000){
-   db.prepare('INSERT INTO wishes VALUES(?,?,?,?,?)').run(randomUUID(),user.id,text,now,'pending');
+ }else if(['wish','feedback'].includes(type)&&text&&text.length<=2000){
+   db.prepare('INSERT INTO wishes (id,user,text,time,state,category) VALUES(?,?,?,?,?,?)').run(randomUUID(),user.id,text,now,'pending',type==='feedback'?'feedback':'film');
  }else if(type==='delete-comment'&&typeof id==='string'){
    return !!db.prepare('DELETE FROM comments WHERE id=? AND user=?').run(id,user.id).changes;
  }else if(type==='delete-wish'&&typeof id==='string'){
