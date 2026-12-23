@@ -1,6 +1,9 @@
-import {catalog} from './catalog.js?v=0.4.0';
-import {trailers,trailerUrl,trailerEmbed} from './trailers.js?v=0.4.0';
-import {confirmedWatchLinks} from './watch-links-expanded.js?v=0.4.0-2';
+import {catalog} from './catalog.js?v=0.4.1';
+import {trailers,trailerUrl,trailerEmbed} from './trailers.js?v=0.4.1';
+import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?v=0.4.0-2';
+import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.4.1';
+const addedIds=new Set(['52863','2826']);
+const confirmedWatchLinks=id=>{const prior=priorWatchLinks(id);return prior.length||!addedIds.has(id)?prior:(updatedOfficialLinks[id]||[]).filter(x=>x.playable===true)};
 import {profiles,labels,readState,saveState,setStatus,getStatus,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText, safeUrl,key} from './model.js';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
@@ -199,7 +202,7 @@ function acceptDrive(){
   const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({name,chooseAccount,forcePicker}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.0 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.1 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if($('#drive-error'))$('#drive-error').textContent=error.message;if(driveMode){driveNeedsAuth=true;updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
@@ -330,7 +333,7 @@ trailerDialog.addEventListener('click',e=>{if(e.target===trailerDialog)trailerDi
 async function boot(){
  try{
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.0 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.1 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }
