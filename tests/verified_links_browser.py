@@ -7,7 +7,7 @@ ROOT=Path(__file__).resolve().parents[1]
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 URL=f'http://127.0.0.1:{server.server_port}/'
-cases={'62357':[],'42756':[],'75084':['Иви'],'64111':[],'46260':[],'33840':['Кинопоиск','Okko','Wink'],'62248':[],'36183':['Okko','Wink'],'16150':['Okko','Wink'],'67633':[],'7269':['Wink'],'52656':[],'42529':['Okko','Wink'],'65502':[],'45540':[],'9440':['Okko','Wink'],'86298':['Wink']}
+cases={'62357':[],'42756':[],'75084':['Иви'],'64111':[],'46260':[],'33840':['Кинопоиск','Okko','Wink'],'62248':[],'36183':['Кинопоиск','Okko','Wink'],'16150':['Кинопоиск','Okko','Wink'],'67633':[],'7269':['Okko','Wink'],'52656':[],'42529':['Кинопоиск','Okko','Wink'],'65502':[],'45540':[],'9440':['Кинопоиск','Okko','Wink'],'86298':['Кинопоиск','Wink']}
 with sync_playwright() as p:
  b=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
  for width,height in [(1920,1000),(390,844)]:
