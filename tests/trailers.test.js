@@ -119,10 +119,11 @@ test('Russian videos keep one original, use distinct links and label teasers and
    assert.match(t.id,/^[\w-]{11}$/);
    assert.notEqual(t.id,trailers[t.film]);
   }else if(t.provider==='Иви')assert.match(t.url,/^https:\/\/www\.ivi\.tv\/watch\/[\w-]+\/trailers\/\d+(?:\?serieId=\d+)?$/);
-  else if(t.provider==='Кинопоиск')assert.match(t.url,/^https:\/\/www\.kinopoisk\.ru\/film\/\d+\/video\/\d+\/$/);
+  else if(t.provider==='Кинопоиск')assert.match(t.url,/^https:\/\/(?:www\.kinopoisk\.ru\/film\/\d+\/video\/\d+\/|hd\.kinopoisk\.ru\/film\/[a-f0-9]{32})$/);
   else assert.fail('Unexpected Russian video provider '+t.provider);
  }
- assert.equal(externalTrailerOptions('9426')[0].label,'Русский трейлер');
+ assert.equal(externalTrailerOptions('9426')[0].label,'Русский трейлер · Кинопоиск');
+ assert.equal(externalTrailerOptions('9426')[0].url,'https://hd.kinopoisk.ru/film/45f3d287a7a46ab68be50c7ae501a710');
  assert.equal(externalTrailerOptions('16150')[0].label,'Русский фрагмент');
  assert.equal(externalTrailerOptions('42966')[0].label,'Русский тизер');
  assert.equal(trailerOptions('49996')[1].label,'Русский тизер');
