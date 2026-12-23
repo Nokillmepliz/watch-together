@@ -1,6 +1,8 @@
+import {newTrailers} from './catalog-added.js?v=0.4.0';
 // Official distribution channels. Each video returned a YouTube oEmbed iframe
 // on 2026-12-22; actual playback may vary by region or change over time.
 export const trailers = Object.freeze({
+  ...newTrailers,
   '62357': 'MxeXECe2t-c', // Netflix K-Content
   '42756': 'eXMjTXL2Vks', // Netflix K-Content
   '75084': '5kk0dYa8Ccc', // CJ ENM Global

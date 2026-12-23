@@ -1,3 +1,4 @@
+import {newCatalog} from './catalog-added.js?v=0.4.0';
 // Демонстрационные данные TVmaze (CC BY-SA), русские описания адаптированы.
 export const catalog = [
   {
@@ -1355,5 +1356,6 @@ export const catalog = [
       ]
     },
     "stillsSource": "TMDB"
-  }
+  },
+  ...newCatalog
 ];

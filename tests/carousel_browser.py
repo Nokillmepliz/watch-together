@@ -11,7 +11,8 @@ with sync_playwright() as p:
  page=b.new_page(viewport={'width':3840,'height':2060})
  errs=[];page.on('pageerror',lambda e:errs.append(str(e)))
  page.goto(URL)
- expect(page.locator('.card')).to_have_count(17)
+ expect(page.locator('.card').nth(23)).to_be_visible()
+ assert page.locator('.card').count() < 50
  expect(page.locator('[data-carousel-slide]')).to_have_count(5)
  expect(page.locator('.hero-slide.is-current h1')).to_have_text('Необычный адвокат У Ён У')
  # The first full row and featured carousel fit within 4K viewport.

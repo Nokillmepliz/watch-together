@@ -1,6 +1,6 @@
-import {catalog} from './catalog.js';
-import {trailers,trailerUrl,trailerEmbed} from './trailers.js';
-import {confirmedWatchLinks} from './watch-links.js';
+import {catalog} from './catalog.js?v=0.4.0';
+import {trailers,trailerUrl,trailerEmbed} from './trailers.js?v=0.4.0';
+import {confirmedWatchLinks} from './watch-links-expanded.js?v=0.4.0';
 import {profiles,labels,readState,saveState,setStatus,getStatus,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText, safeUrl,key} from './model.js';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
@@ -40,9 +40,11 @@ function updateHeader(){
   $('#profile').value=state.profile;const av=$('#profile-avatar');av.textContent=profiles[state.profile].letter;av.classList.toggle('friend',state.profile==='friend');$('#wish-count').textContent=state.wishes.filter(w=>w.state==='pending').length;
 }
 function route(){const hash=location.hash.slice(1);return hash.startsWith('film/')?{view:'detail',id:hash.slice(5)}:hash==='wishlist'?{view:'wishlist'}:{view:'catalog'}}
-function navigate(hash){if(location.hash==='#'+hash){render();window.scrollTo(0,0)}else location.hash=hash}
+let savedCatalogView=null;
+function captureCatalogView(){if(route().view!=='catalog')return; savedCatalogView={scrollY:window.scrollY,count:gridRendered,filters:JSON.stringify(filters)}}
+function navigate(hash){if(hash.startsWith('film/'))captureCatalogView();else if(hash==='catalog'&&route().view!=='detail')savedCatalogView=null;if(location.hash==='#'+hash){render();window.scrollTo(0,0)}else location.hash=hash}
 function render(){
-  stopCarousel();
+  stopCarousel();stopGridObserver();
   if(driveMode)drivePoller.reschedule();
   if(shared&&!me){renderLogin();return}
   const r=route();updateHeader();
@@ -86,7 +88,7 @@ function hero(){
   const slides=films.map((f,i)=>{
     const s=getStatus(state,f.id),active=f.id===slideId;
     return `<div class="hero-slide ${active?'is-current':''}" data-carousel-slide="${esc(f.id)}" role="group" aria-roledescription="слайд" aria-label="${i+1} из ${films.length}: ${esc(f.title)}" aria-hidden="${!active}" ${active?'':'inert'}>${backdropImg(f,'class="hero-art" '+(active?'fetchpriority="high"':'loading="lazy"'))}
-    <div class="hero-copy"><div class="eyebrow">◈ &nbsp; СЕГОДНЯ НА ПОЛКЕ</div><h1>${esc(f.title)}</h1><p class="sub">${f.year} · ${f.country} · ${f.episodes} серий</p><p>${esc(f.description)}</p><div class="hero-actions"><button class="primary" data-film="${f.id}">▶ &nbsp; Подробнее</button><button class="secondary ${s==='want'?'secondary-mode':''}" data-hero-want="${f.id}">${s==='want'?'✓ В моём списке':s==='none'?'+ Хочу посмотреть':labels[s]}</button></div></div></div>`
+    <div class="hero-copy"><div class="eyebrow">◈ &nbsp; СЕГОДНЯ НА ПОЛКЕ</div><h1>${esc(f.title)}</h1><p class="sub">${esc(f.year||'Год уточняется')} · ${esc(f.country)} · ${f.type==='Фильм'?'Фильм':f.episodes?f.episodes+' серий':'Сериал'}</p><p>${esc(f.description)}</p><div class="hero-actions"><button class="primary" data-film="${f.id}">▶ &nbsp; Подробнее</button><button class="secondary ${s==='want'?'secondary-mode':''}" data-hero-want="${f.id}">${s==='want'?'✓ В моём списке':s==='none'?'+ Хочу посмотреть':labels[s]}</button></div></div></div>`
   }).join('');
   const controls=films.length>1?`<div class="carousel-controls"><button type="button" class="carousel-step" data-carousel-prev aria-label="Предыдущая карточка">‹</button><div class="carousel-dots" role="group" aria-label="Выбрать карточку">${films.map((f,i)=>`<button type="button" data-carousel-index="${i}" aria-label="${esc(f.title)}" aria-current="${f.id===slideId}"><span></span></button>`).join('')}</div><button type="button" class="carousel-step" data-carousel-next aria-label="Следующая карточка">›</button><button type="button" class="carousel-step carousel-toggle" data-carousel-toggle></button></div>`:'';
   return `<section class="hero carousel ${controls?'has-controls':''}" data-carousel aria-label="Рекомендуем из нашей полки" aria-roledescription="карусель">${slides}${controls}</section>`
@@ -104,22 +106,36 @@ function initCarousel(){
 }
 reducedMotion.addEventListener('change',e=>{if(e.matches)pauseCarousel()});
 document.addEventListener('visibilitychange',scheduleCarousel);
+const PAGE_SIZE=24;
+let gridObserver=null, gridResults=[], gridRendered=0;
+function stopGridObserver(){gridObserver?.disconnect();gridObserver=null}
 function renderCatalog(){
-  stopCarousel();
+  stopCarousel();stopGridObserver();
   const genres=[...new Set(catalog.flatMap(f=>f.genres))].sort((a,b)=>a.localeCompare(b,'ru'));
   main.innerHTML=`<div class="demo-banner">${shared?'<span><strong>Закрытый круг</strong> · Общая фильмотека</span><button class="text-btn" data-refresh>Обновить</button>':'<span><strong>Демо</strong> · Тестовые профили и комментарии</span><button class="text-btn" data-info>Что это значит?</button>'}</div>${hero()}
   <div class="section-head"><div><div class="eyebrow">НАША КОЛЛЕКЦИЯ</div><h2>Что посмотрим?</h2><p id="result-count"></p></div><label class="search"><span aria-hidden="true">⌕</span><span class="sr">Найти фильм, сериал или актёра</span><input id="search" type="search" placeholder="Название, жанр, актёр…" value="${esc(filters.query)}" autocomplete="off"></label></div>
   <div class="filters" aria-label="Фильтры"><div role="group" aria-label="Мои статусы">${[['all','Все'],['want','Хочу посмотреть'],['watching','Смотрю'],['watched','Посмотрено']].map(([k,l])=>`<button class="filter ${filters.status===k?'active':''}" aria-pressed="${filters.status===k}" data-filter="${k}">${l}</button>`).join(' ')}</div><label class="sr" for="genre">Жанр</label><select id="genre"><option value="all">Все жанры</option>${genres.map(g=>`<option value="${esc(g)}" ${filters.genre===g?'selected':''}>${esc(g)}</option>`).join('')}</select><button class="secondary smallbtn" data-new-wish>＋ Предложить фильм</button></div>
-  <div class="grid" id="grid"></div>`;renderGrid();initCarousel();
+  <div class="grid" id="grid"></div><div class="catalog-more" id="catalog-more" hidden><button type="button" class="secondary" data-load-more>Показать ещё</button><span id="grid-progress" aria-live="polite"></span></div>`;renderGrid();initCarousel();
 }
-function renderGrid(){
-  const grid=$('#grid');if(!grid)return;
-  const results=filterCatalog(catalog,state,filters);
-  $('#result-count').textContent='В коллекции '+catalog.length+' · найдено '+results.length;
-  grid.innerHTML=results.length?results.map(f=>{
+function cardMarkup(f){
     const s=getStatus(state,f.id), cs=state.comments.filter(c=>c.film===f.id), people=Object.keys(profiles).filter(p=>getStatus(state,f.id,p)!=='none');
-    return `<article class="card"><button class="poster-link" data-film="${f.id}" aria-label="Открыть ${esc(f.title)}">${img(f.poster,f.title,'loading="lazy"')}${s==='none'?'':`<span class="badge ${s}">${esc(labels[s])}</span>`}</button><div class="card-body"><button class="card-title" data-film="${f.id}">${esc(f.title)}</button><div class="meta">${f.year} · ${f.episodes} сер. · ${esc(f.genres[0])}</div><div class="chatter"><span class="mini-avatars">${people.map(avatar).join('')}</span><span>${cs.length?'💬 '+cs.length:'Без обсуждения'}</span></div></div></article>`
-  }).join(''):'<div class="empty"><h3>Ничего не нашли</h3><p>Попробуйте другое название или снимите фильтры.</p><button class="secondary" data-reset-filters>Сбросить фильтры</button></div>';
+    return `<article class="card"><button class="poster-link" data-film="${f.id}" aria-label="Открыть ${esc(f.title)}">${img(f.poster,f.title,'loading="lazy" decoding="async"')||'<span class="poster-placeholder">'+esc(f.title)+'</span>'}${s==='none'?'':`<span class="badge ${s}">${esc(labels[s])}</span>`}</button><div class="card-body"><button class="card-title" data-film="${f.id}">${esc(f.title)}</button><div class="meta">${esc(f.year||'Год уточняется')} · ${f.type==='Фильм'?'Фильм':f.episodes?f.episodes+' сер.':'Сериал'} · ${esc(f.genres[0]||'')}</div><div class="chatter"><span class="mini-avatars">${people.map(avatar).join('')}</span><span>${cs.length?'💬 '+cs.length:'Без обсуждения'}</span></div></div></article>`
+}
+function appendGrid(){
+  const grid=$('#grid'),more=$('#catalog-more');if(!grid||!more)return;
+  const batch=gridResults.slice(gridRendered,gridRendered+PAGE_SIZE);
+  if(batch.length){grid.insertAdjacentHTML('beforeend',batch.map(cardMarkup).join(''));gridRendered+=batch.length}
+  more.hidden=gridRendered>=gridResults.length;$('#grid-progress').textContent='Показано '+gridRendered+' из '+gridResults.length;
+  if(more.hidden)stopGridObserver();
+}
+function renderGrid(preserveCount=false){
+  const grid=$('#grid');if(!grid)return;
+  stopGridObserver();const oldCount=preserveCount?gridRendered:0;gridResults=filterCatalog(catalog,state,filters);
+  $('#result-count').textContent='В коллекции '+catalog.length+' · найдено '+gridResults.length;
+  gridRendered=0;grid.innerHTML='';
+  if(!gridResults.length){grid.innerHTML='<div class="empty"><h3>Ничего не нашли</h3><p>Попробуйте другое название или снимите фильтры.</p><button class="secondary" data-reset-filters>Сбросить фильтры</button></div>';$('#catalog-more').hidden=true;return}
+  appendGrid();while(gridRendered<oldCount&&gridRendered<gridResults.length)appendGrid();
+  if(gridRendered<gridResults.length&&'IntersectionObserver' in window){gridObserver=new IntersectionObserver(([entry])=>{if(entry.isIntersecting)appendGrid()},{rootMargin:'400px'});gridObserver.observe($('#catalog-more'))}
 }
 const providerIcons={'Кинопоиск':'К','Okko':'◉','Иви':'и','Wink':'W','DoramaLand':'D'};
 function providerButton(option,compact=false){
@@ -135,8 +151,8 @@ function quickWatch(f){return (confirmedWatchLinks(f.id)).map(x=>providerButton(
 function renderDetail(f){
   const s=getStatus(state,f.id);
   main.innerHTML=`<div class="detail-top"><button class="back" data-view="catalog">← &nbsp; В фильмотеку</button><span class="meta">Дорамы / ${esc(f.title)}</span></div>
-    <section class="hero detail-hero">${backdropImg(f,'class="hero-art" fetchpriority="high"')}<div class="detail-layout">${img(f.poster,f.title,'class="detail-poster"')}<div class="detail-summary"><div class="eyebrow">${esc(f.type)} · ${esc(f.country)}</div><h1>${esc(f.title)}</h1><p class="original">${esc(f.original)}</p><div class="fact-row">${[f.year,f.episodes+' серий','~'+f.runtime+' мин/серия',...f.genres].map(x=>`<span class="fact">${esc(x)}</span>`).join('')}</div><p class="description">${esc(f.description)}</p><div class="actor-line"><strong>В ролях:</strong> ${esc(f.cast.join(', '))}</div><div class="status-wrap"><label class="sr" for="my-status">Мой статус просмотра</label><select id="my-status" class="status-select" data-status-for="${f.id}">${statusOptions(s)}</select>${quickWatch(f)}</div></div></div></section>
-    <div class="detail-bottom"><div><section class="panel"><h2>Кадры</h2><div class="shots">${f.stills.map((im,i)=>`<button class="shot" data-shot="${i}" data-id="${f.id}" aria-label="${esc(im.caption)}">${img(im.url,im.caption,'loading="lazy"')}</button>`).join('')}</div><div class="source-links">${external(f.source,f.stillsSource?'Карточка и постер: TVmaze':'Карточка и фотографии: TVmaze')+(f.stillsSource==='TMDB'?'<span class="source-link">Кадры: TMDB</span>':'')}</div></section><section class="panel comments" id="comments"><h2>Обсуждение</h2><div id="comments-list"></div><form class="comment-form" id="comment-form" data-id="${f.id}"><label class="sr" for="comment-text">Комментарий</label><textarea class="field" id="comment-text" required maxlength="1500" placeholder="Что думаешь об этой дораме?"></textarea><div class="form-actions"><label class="check"><input type="checkbox" id="comment-spoiler"> Есть спойлер</label><button class="primary" type="submit">Отправить</button></div></form></section></div><aside><section class="panel"><h2>Наш круг</h2><div class="watch-list" id="watch-list"></div><p class="hint">Каждый отмечает свой просмотр. Статусы других участников видны отдельно.</p></section><section class="panel comments"><h2>Где смотреть</h2><div class="watch-options">${watchOptions(f)}</div><p class="hint">Доступность и озвучка могут измениться; подписка и регион проверяются на площадке. Сайт не хранит видео.</p>${external(f.source,'Информация о дораме')}</section></aside></div>`;
+    <section class="hero detail-hero">${backdropImg(f,'class="hero-art" fetchpriority="high"')}<div class="detail-layout">${img(f.poster,f.title,'class="detail-poster"')}<div class="detail-summary"><div class="eyebrow">${esc(f.type)} · ${esc(f.country)}</div><h1>${esc(f.title)}</h1><p class="original">${esc(f.original)}</p><div class="fact-row">${[f.year||'',f.type==='Фильм'?'Фильм':f.episodes?f.episodes+' серий':'',f.runtime?'~'+f.runtime+(f.type==='Фильм'?' мин':' мин/серия'):'',...f.genres].filter(Boolean).map(x=>`<span class="fact">${esc(x)}</span>`).join('')}</div><p class="description">${esc(f.description)}</p>${f.cast.length?'<div class="actor-line"><strong>'+(f.type==='Шоу'?'Участники:':'В ролях:')+'</strong> '+esc(f.cast.join(', '))+'</div>':f.type==='Шоу'?'':'<div class="actor-line"><strong>В ролях:</strong> Уточняется</div>'}<div class="status-wrap"><label class="sr" for="my-status">Мой статус просмотра</label><select id="my-status" class="status-select" data-status-for="${f.id}">${statusOptions(s)}</select>${quickWatch(f)}</div></div></div></section>
+    <div class="detail-bottom"><div><section class="panel"><h2>Кадры</h2><div class="shots">${f.stills.length?f.stills.map((im,i)=>`<button class="shot" data-shot="${i}" data-id="${f.id}" aria-label="${esc(im.caption)}">${img(im.url,im.caption,'loading="lazy" decoding="async"')}</button>`).join(''):'<p class="hint">Подтверждённых кадров пока нет.</p>'}</div><div class="source-links">${external(f.source,f.sourceLabel|| (f.stillsSource?'Карточка и постер: TVmaze':'Карточка и фотографии: TVmaze'))+(f.stillsSource==='TMDB'?'<span class="source-link">Кадры: TMDB</span>':'')}</div></section><section class="panel comments" id="comments"><h2>Обсуждение</h2><div id="comments-list"></div><form class="comment-form" id="comment-form" data-id="${f.id}"><label class="sr" for="comment-text">Комментарий</label><textarea class="field" id="comment-text" required maxlength="1500" placeholder="Что думаешь об этой дораме?"></textarea><div class="form-actions"><label class="check"><input type="checkbox" id="comment-spoiler"> Есть спойлер</label><button class="primary" type="submit">Отправить</button></div></form></section></div><aside><section class="panel"><h2>Наш круг</h2><div class="watch-list" id="watch-list"></div><p class="hint">Каждый отмечает свой просмотр. Статусы других участников видны отдельно.</p></section><section class="panel comments"><h2>Где смотреть</h2><div class="watch-options">${watchOptions(f)}</div><p class="hint">Доступность и озвучка могут измениться; подписка и регион проверяются на площадке. Сайт не хранит видео.</p>${external(f.source,'Информация о фильме или сериале')}</section></aside></div>`;
   renderComments(f.id);renderWatchers(f.id);
 }
 function renderWatchers(id){const el=$('#watch-list');if(el)el.innerHTML=Object.keys(profiles).map(p=>{const s=getStatus(state,id,p);return `<div class="watch-row">${avatar(p)}<span class="watch-name">${esc(profiles[p].name)}${p===state.profile?' (вы)':''}</span><span class="state-text ${s}">${esc(labels[s])}</span></div>`}).join('')}
@@ -183,7 +199,7 @@ function acceptDrive(){
   const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({name,chooseAccount,forcePicker}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.3.3 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.0 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if($('#drive-error'))$('#drive-error').textContent=error.message;if(driveMode){driveNeedsAuth=true;updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
@@ -214,7 +230,7 @@ async function refreshShared(manual=false){
    }else if(activeRoute.view==='wishlist'&&$('#wish-list')){
      renderWishes();const pending=$('[data-wish-filter="pending"]');if(pending)pending.textContent='Ожидают ('+state.wishes.filter(w=>w.state==='pending').length+')';const copy=$('[data-copy-wishes]');if(copy)copy.disabled=!state.wishes.some(w=>w.state==='pending');
    }else if($('#grid')){
-     renderGrid();if(oldMyStatus!==JSON.stringify(state.status[state.profile]||{})){const old=$('[data-carousel]')||$('.demo-banner+section');if(old){stopCarousel();old.outerHTML=hero();initCarousel()}}
+     renderGrid(true);if(oldMyStatus!==JSON.stringify(state.status[state.profile]||{})){const old=$('[data-carousel]')||$('.demo-banner+section');if(old){stopCarousel();old.outerHTML=hero();initCarousel()}}
    }else render();
  }if(manual)toast('Обновлено')}catch(e){driveAuthExpired(e);if(manual&&!driveNeedsAuth)toast('Не удалось обновить данные')}
 }
@@ -233,6 +249,7 @@ document.addEventListener('click',e=>{
   if('driveConnect' in d){acceptDrive();return}
   if(b.id==='logout'&&driveMode){leaveDrive();return}
   if(b.id==='logout'&&shared){revision++;request('logout',{}).then(()=>{me=null;renderLogin()}).catch(e=>toast(e.message));return}
+  if('loadMore' in d){appendGrid();return}
   if('carouselToggle' in d){carouselPaused=!carouselPaused;updateRotationButton();scheduleCarousel();return}
   if('carouselPrev' in d){moveSlide(-1);return}
   if('carouselNext' in d){moveSlide(1);return}
@@ -273,7 +290,7 @@ main.addEventListener('submit',e=>{
   if(e.target.id==='comment-form'){const input=$('#comment-text'), spoiler=$('#comment-spoiler');if(addComment(state,e.target.dataset.id,input.value,spoiler.checked)){persist();input.value='';spoiler.checked=false;renderComments(e.target.dataset.id);toast('Комментарий добавлен')}else toast('Напишите комментарий')}
   if(e.target.id==='wish-form'){if(addWish(state,$('#wish-text').value)){persist();wishFilter='pending';renderWishlist();$('#wish-text').focus();toast('Пожелание в очереди')}else toast('Введите название или ссылку')}
 });
-window.addEventListener('hashchange',()=>{if(trailerDialog.open)trailerDialog.close();render();window.scrollTo(0,0)});
+window.addEventListener('hashchange',()=>{if(trailerDialog.open)trailerDialog.close();render();if(route().view==='catalog'&&savedCatalogView?.filters===JSON.stringify(filters)){while(gridRendered<savedCatalogView.count&&gridRendered<gridResults.length)appendGrid();window.scrollTo(0,savedCatalogView.scrollY);savedCatalogView=null}else window.scrollTo(0,0)});
 window.addEventListener('storage',e=>{if(!shared&&e.key===key){const selected=state.profile;state=readState(localStorage);state.profile=selected;render();toast('Данные обновлены из другой вкладки')}});
 modal.addEventListener('click',e=>{if(e.target===modal)dismissModal()});
 let galleryFilm=null,galleryIndex=0,frameTouch=null;
@@ -313,7 +330,7 @@ trailerDialog.addEventListener('click',e=>{if(e.target===trailerDialog)trailerDi
 async function boot(){
  try{
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.3.3 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.0 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

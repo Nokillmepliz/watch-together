@@ -12,13 +12,15 @@ with sync_playwright() as p:
     errors=[]
     page.on('pageerror',lambda error: errors.append(str(error)))
     page.goto(URL,wait_until='domcontentloaded')
-    expect(page.locator('.card')).to_have_count(17)
+    expect(page.locator('.card').nth(23)).to_be_visible()
+    assert page.locator('.card').count() < 50
     page.locator('#search').fill('Hospital Playlist')
     expect(page.locator('.card')).to_have_count(1)
     page.locator('#search').fill('Не существует')
     expect(page.get_by_text('Ничего не нашли')).to_be_visible()
     page.get_by_role('button',name='Сбросить фильтры').click()
-    expect(page.locator('.card')).to_have_count(17)
+    expect(page.locator('.card').nth(23)).to_be_visible()
+    assert page.locator('.card').count() < 50
     page.get_by_role('button',name='Подробнее').click()
     expect(page.get_by_role('heading',name='Необычный адвокат У Ён У')).to_be_visible()
     page.locator('#my-status').select_option('watched')
