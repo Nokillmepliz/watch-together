@@ -8,6 +8,7 @@ import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRat
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
 import {DriveSyncClient,createDrivePoller,validAvatar} from './drive-sync.js?v=0.5.16';
+import {DESCRIPTION_SIZE_KEY,readDescriptionSize,saveDescriptionSize} from './preferences.js?v=0.5.19';
 // Separate Watch Together OAuth project. Do not copy QuietDay configuration.
 // Public OAuth client ID, website/API-restricted Picker key and separate project number.
 const drive=new DriveSyncClient({clientId:"96837150940-efq1sgmas57brb1fdft4lbhnobone88q.apps.googleusercontent.com",apiKey:"AIzaSyAikxTXRLpNAC7-Z5Ni0ujOyTEzk41Y72k",appId:"96837150940",filmIds:catalog.map(f=>f.id)});
@@ -70,10 +71,19 @@ function openNotification(kind,id){
  const hash=kind==='wish'?'wishlist':'film/'+n.film;
  if(location.hash==='#'+hash){render();finishNotificationNavigation()}else navigate(hash);
 }
+const profileToggle=()=>matchMedia('(max-width:760px)').matches?$('#mobile-profile-toggle'):$('#profile-avatar');
 function closeMobileProfile(restoreFocus=false){
- const popup=$('#mobile-profile-popup'),toggle=$('#mobile-profile-toggle');popup.hidden=true;toggle.setAttribute('aria-expanded','false');
- if(restoreFocus)toggle.focus()
+ $('#mobile-profile-popup').hidden=true;
+ for(const id of ['#mobile-profile-toggle','#profile-avatar'])$(id).setAttribute('aria-expanded','false');
+ if(restoreFocus)profileToggle().focus()
 }
+let descriptionSize=readDescriptionSize(localStorage);
+function applyDescriptionSize(){
+ document.documentElement.style.setProperty('--description-size',descriptionSize+'px');
+ for(const b of document.querySelectorAll('[data-description-size]'))b.setAttribute('aria-pressed',String(Number(b.dataset.descriptionSize)===descriptionSize))
+}
+applyDescriptionSize();
+
 function updateMobileProfile(){
  const member=shared&&!!me,connected=member&&driveMode&&!driveNeedsAuth&&drive.connected;
  const content=member?avatarContent(profiles[state.profile]):'Г';
@@ -330,7 +340,7 @@ function acceptDrive(){
     const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({requestName:requestDriveName,chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.18 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.19 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if(modal.open&&$('#drive-error')){ $('#drive-connect-options').hidden=false;$('#drive-join-step').innerHTML='';$('#drive-error').textContent=error.code==='CANCELED'?'':error.message }if(driveMode){driveNeedsAuth=true;refreshViewingLinks();updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
@@ -340,7 +350,7 @@ function leaveDrive(){
   wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.18';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.19';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -445,10 +455,11 @@ async function refreshShared(manual=false){
 function updateStatus(id,value){if(shared){remoteAction({type:'status',film:id,status:value},()=>{renderWatchers(id);if(route().view==='catalog')renderCatalog();else if($('#my-status'))$('#my-status').value=getStatus(state,id);toast(labels[value])});return}if(setStatus(state,id,value)){persist();renderWatchers(id);toast(value==='none'?'Отметка снята':labels[value])}}
 document.addEventListener('click',e=>{
   if(!e.target.closest('#notification-wrap'))closeNotifications();
-  if(!e.target.closest('#mobile-profile'))closeMobileProfile();
+  if(!e.target.closest('#mobile-profile')&&!e.target.closest('#profile-avatar'))closeMobileProfile();
   const b=e.target.closest('button');if(!b)return;
   const d=b.dataset;
-  if(b.id==='mobile-profile-toggle'){const popup=$('#mobile-profile-popup');if(popup.hidden){updateMobileProfile();popup.hidden=false;b.setAttribute('aria-expanded','true')}else closeMobileProfile();return}
+  if(b.id==='mobile-profile-toggle'||b.id==='profile-avatar'){const popup=$('#mobile-profile-popup');if(popup.hidden){updateMobileProfile();popup.hidden=false;b.setAttribute('aria-expanded','true')}else closeMobileProfile();return}
+  if('descriptionSize' in d){descriptionSize=saveDescriptionSize(localStorage,d.descriptionSize);applyDescriptionSize();return}
   if(b.id==='notification-bell'){const popup=$('#notification-popup');if(popup.hidden){updateNotifications();popup.hidden=false;b.setAttribute('aria-expanded','true')}else closeNotifications();return}
   if(d.notificationKind){openNotification(d.notificationKind,d.notificationId);return}
   if('close' in d){dismissModal();return}
@@ -461,7 +472,7 @@ document.addEventListener('click',e=>{
   if('refresh' in d){refreshShared(true);return}
   if('driveOpen' in d){if(b.id==='mobile-drive-button')closeMobileProfile(true);openDriveDialog();return}
   if('driveConnect' in d){acceptDrive();return}
-  if(b.id==='mobile-edit-profile'){closeMobileProfile(true);openProfileDialog($('#mobile-profile-toggle'));return}
+  if(b.id==='mobile-edit-profile'){closeMobileProfile(true);openProfileDialog(profileToggle());return}
   if(b.id==='shared-name'){openProfileDialog(b);return}
   if('avatarRemove' in d){profileAvatarDraft='';profileCrop=null;profileDrag=null;updateProfilePreview(b.form);return}
   if('avatarCenter' in d&&profileCrop){profileCrop.cx=profileCrop.cy=.5;updateProfilePreview(b.form);return}
@@ -517,7 +528,7 @@ main.addEventListener('submit',e=>{
 window.addEventListener('hashchange',()=>{closeMobileProfile();if(trailerDialog.open)trailerDialog.close();render();if(route().view==='catalog'&&savedCatalogView?.filters===JSON.stringify(filters)){while(gridRendered<savedCatalogView.count&&gridRendered<gridResults.length)appendGrid();window.scrollTo(0,savedCatalogView.scrollY);savedCatalogView=null}else window.scrollTo(0,0);finishNotificationNavigation()});
 window.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#mobile-profile-popup').hidden)closeMobileProfile(true);if(!$('#notification-popup').hidden){closeNotifications();$('#notification-bell').focus()}});
 matchMedia('(max-width:760px)').addEventListener('change',()=>{closeMobileProfile();closeNotifications()});
-window.addEventListener('storage',e=>{if(!shared&&e.key===key){const selected=state.profile;state=readState(localStorage);state.profile=selected;render();toast('Данные обновлены из другой вкладки')}});
+window.addEventListener('storage',e=>{if(e.key===DESCRIPTION_SIZE_KEY||e.key===null){descriptionSize=readDescriptionSize(localStorage);applyDescriptionSize()}if(!shared&&e.key===key){const selected=state.profile;state=readState(localStorage);state.profile=selected;render();toast('Данные обновлены из другой вкладки')}});
 modal.addEventListener('click',e=>{if(e.target===modal)dismissModal()});
 let galleryFilm=null,galleryIndex=0,frameTouch=null;
 function updateGallery(){
@@ -570,10 +581,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.18 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.19 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.18 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.19 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

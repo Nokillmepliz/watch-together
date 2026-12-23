@@ -299,8 +299,12 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .footer{flex:none;width:100%;margin:0 auto}
 .wish-tabs{margin-bottom:20px}
 
-/* Mobile-only profile disclosure. The existing topbar background and separator stay unchanged. */
-.mobile-profile{display:none}
+/* Profile disclosure. Desktop layout and mobile background/separator remain unchanged. */
+.profile{position:relative}
+#profile-avatar{padding:0;border:0;cursor:pointer}
+.mobile-profile{display:contents}
+.mobile-profile-toggle{display:none}
+
 @media(max-width:760px){
  .top-inner{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px 10px}
  .top-inner .brand{min-width:0;justify-self:start;white-space:nowrap}
@@ -314,6 +318,16 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
  .mobile-avatar-wrap{position:relative;display:grid;place-items:center}
  .mobile-profile-toggle .avatar{width:32px;height:32px}
  .mobile-drive-dot{position:absolute;right:0;bottom:0;width:10px;height:10px;border:2px solid #171920;border-radius:50%;background:var(--green)}
+ .notification-popup{top:62px;right:16px}
+}
+@media(max-width:340px){
+ .top-inner{padding-left:12px;padding-right:12px;column-gap:5px}
+ .top-inner .brand{font-size:14px;gap:5px}.top-inner .brand small{font-size:6px;letter-spacing:1px}
+ .top-inner .brand .logo{width:25px;height:25px}
+ .top-inner .profile{gap:5px}.notification-bell{width:32px;height:34px}.mobile-profile-toggle .avatar{width:30px;height:30px}
+}
+
+/* Shared profile menu styles at all widths. */
  .mobile-profile-popup{position:absolute;right:0;top:calc(100% + 6px);width:min(270px,calc(100vw - 32px));max-height:70vh;overflow:auto;background:var(--surface2);border:1px solid var(--line);border-radius:14px;box-shadow:0 16px 40px #0009;padding:5px 12px;z-index:20}
  .mobile-profile-heading{display:flex;align-items:center;gap:10px;padding:12px 4px 14px}
  .mobile-profile-heading .avatar{width:36px;height:36px;font-size:14px}
@@ -328,11 +342,16 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
  .mobile-menu-status.connected{background:var(--green)}.mobile-menu-action small.connected{color:var(--green)}
  .mobile-menu-chevron{margin-left:auto;color:var(--muted);font-size:22px;line-height:1}
  .mobile-menu-logout,.mobile-menu-logout>svg{color:var(--accent)}
- .notification-popup{top:62px;right:16px}
+
+.description-size-setting{border-top:1px solid var(--line);padding:11px 2px 12px}
+.description-size-setting>strong{display:block;font-size:13px;font-weight:650;margin-bottom:8px}
+.description-size-options{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+.description-size-options button{background:#171920;border:1px solid var(--line);border-radius:8px;color:var(--muted);font-size:11px;min-height:36px;padding:4px 2px}
+.description-size-options button[aria-pressed=true]{color:var(--accent);border-color:#efb76d80;background:#efb76d13}
+.detail-summary p.description{font-size:var(--description-size,16px)}
+@media(max-width:460px){
+ .detail-layout{--mobile-poster-width:clamp(94px,29vw,110px);grid-template-columns:var(--mobile-poster-width) minmax(0,1fr)}
+ .detail-summary .description,.detail-summary .actor-line,.detail-summary .status-wrap,.detail-summary .personal-actions{margin-left:calc(0px - var(--mobile-poster-width) - 12px)}
+ .detail-summary h1,.detail-summary .original{overflow-wrap:anywhere}
 }
-@media(max-width:340px){
- .top-inner{padding-left:12px;padding-right:12px;column-gap:5px}
- .top-inner .brand{font-size:14px;gap:5px}.top-inner .brand small{font-size:6px;letter-spacing:1px}
- .top-inner .brand .logo{width:25px;height:25px}
- .top-inner .profile{gap:5px}.notification-bell{width:32px;height:34px}.mobile-profile-toggle .avatar{width:30px;height:30px}
-}
+@media(max-width:340px){.detail-summary h1{font-size:22px}}
