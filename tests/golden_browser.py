@@ -16,9 +16,8 @@ with sync_playwright() as p:
   page.goto(URL+'#film/86298')
   expect(page.get_by_role('heading',name='Наше золотое время')).to_be_visible()
   expect(page.locator('.shot')).to_have_count(5)
-  expect(page.locator('.status-wrap a')).to_have_count(2)
-  assert page.locator('.status-wrap a').nth(0).get_attribute('href')=='https://www.kinopoisk.ru/series/8431509/'
-  assert page.locator('.status-wrap a').nth(1).get_attribute('href')=='https://wink.ru/series/nashe-zolotoe-vremya-year-2025'
+  expect(page.locator('.status-wrap a')).to_have_count(1)
+  assert page.locator('.status-wrap a').nth(0).get_attribute('href')=='https://wink.ru/series/nashe-zolotoe-vremya-year-2025'
   page.locator('.shot').first.click()
   expect(page.locator('#image-caption')).to_have_text('Кадр из серии 1 · TMDB')
   suffix='-large.webp' if w>=1200 else '-full.webp'

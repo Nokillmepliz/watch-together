@@ -22,7 +22,7 @@ with sync_playwright() as p:
   assert not seen
   expect(page.locator('iframe')).to_have_count(0)
   buttons=page.locator('.status-wrap .provider-button').all_text_contents()
-  assert 'Кинопоиск' in buttons[0],buttons
+  assert 'Okko' in buttons[0] and 'Кинопоиск' not in ' '.join(buttons),buttons
   assert any('Okko' in t for t in buttons),buttons
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   if width>=1024:

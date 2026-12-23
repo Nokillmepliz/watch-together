@@ -65,7 +65,7 @@ with sync_playwright() as p:
  page.get_by_role('button',name='Понятно').click()
  page.goto(URL+'#film/75084')
  expect(page.get_by_role('heading',name='Где смотреть')).to_be_visible()
- expect(page.get_by_text('Русская озвучка SoftBox и субтитры указаны')).to_be_visible()
+ expect(page.get_by_text('В каталоге указан полный сезон и озвучка SoftBox; доступ зависит от региона')).to_be_visible()
  # Distinguish mobile viewer from desktop without fetching a desktop variant on phone.
  page.goto(URL+'#film/42756')
  page.set_viewport_size({'width':390,'height':844})

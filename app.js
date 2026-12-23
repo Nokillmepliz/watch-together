@@ -1,6 +1,6 @@
 import {catalog} from './catalog.js';
 import {trailers,trailerUrl,trailerEmbed} from './trailers.js';
-import {watchLinks} from './watch-links.js';
+import {confirmedWatchLinks} from './watch-links.js';
 import {profiles,labels,readState,saveState,setStatus,getStatus,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,pendingText, safeUrl,key} from './model.js';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
@@ -123,15 +123,15 @@ function renderGrid(){
 }
 const providerIcons={'Кинопоиск':'К','Okko':'◉','Иви':'и','Wink':'W'};
 function providerButton(option,compact=false){
- const href=safeUrl(option.url),label=option.label;if(!href)return '';
- const name=compact?label:option.playable?'Смотреть · '+label:label;
- return `<a href="${esc(href)}" class="secondary provider-button" target="_blank" rel="noopener noreferrer" title="${esc(option.note||'')}" aria-label="${esc(option.playable?'Смотреть · '+label:'Открыть страницу · '+label)}"><span class="provider-icon provider-${['Кинопоиск','Okko','Иви','Wink'].indexOf(label)}" aria-hidden="true">${esc(providerIcons[label]||'↗')}</span>${esc(name)} ↗</a>`
+ const href=safeUrl(option.url),label=option.label;if(!href||option.playable!==true)return '';
+ const name=compact?label:'Смотреть · '+label;
+ return `<a href="${esc(href)}" class="secondary provider-button" target="_blank" rel="noopener noreferrer" title="${esc(option.note||'')}" aria-label="${esc('Смотреть · '+label)}"><span class="provider-icon provider-${['Кинопоиск','Okko','Иви','Wink'].indexOf(label)}" aria-hidden="true">${esc(providerIcons[label]||'↗')}</span>${esc(name)} ↗</a>`
 }
 function watchOptions(f){
- const options=watchLinks[f.id]||[];
+ const options=confirmedWatchLinks(f.id);
  return options.length?options.map(x=>`<div class="watch-option">${providerButton(x)}<small>${esc(x.note||'')}</small></div>`).join(''):'<p class="hint">Подтверждённого российского сервиса пока не нашли.</p>';
 }
-function quickWatch(f){return (watchLinks[f.id]||[]).map(x=>providerButton(x,true)).join('')+(trailers[f.id]?`<button type="button" class="primary trailer-button" data-trailer="${esc(f.id)}">▶ &nbsp; Трейлер</button>`:'')}
+function quickWatch(f){return (confirmedWatchLinks(f.id)).map(x=>providerButton(x,true)).join('')+(trailers[f.id]?`<button type="button" class="primary trailer-button" data-trailer="${esc(f.id)}">▶ &nbsp; Трейлер</button>`:'')}
 function renderDetail(f){
   const s=getStatus(state,f.id);
   main.innerHTML=`<div class="detail-top"><button class="back" data-view="catalog">← &nbsp; В фильмотеку</button><span class="meta">Дорамы / ${esc(f.title)}</span></div>
@@ -183,7 +183,7 @@ function acceptDrive(){
   const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({name,chooseAccount,forcePicker}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.3.1 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.3.2 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if($('#drive-error'))$('#drive-error').textContent=error.message;if(driveMode){driveNeedsAuth=true;updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
@@ -313,7 +313,7 @@ trailerDialog.addEventListener('click',e=>{if(e.target===trailerDialog)trailerDi
 async function boot(){
  try{
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.3.1 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.3.2 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }
