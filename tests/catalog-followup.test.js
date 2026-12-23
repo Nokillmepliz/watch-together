@@ -33,7 +33,7 @@ test('Seobok has five real gallery entries and local full-frame fallbacks',()=>{
 });
 
 test('follow-up galleries use real distinct scenes, with local fallback files',()=>{
- const counts={'9735168':5,'9530254':4,'9492008':5,'9435366':5,'9437109':5,'91057001':5,'91269208':5,'942190':2,'77943':5,'9801604':5};
+ const counts={'9735168':5,'9530254':5,'9492008':5,'9435366':5,'9437109':5,'91057001':5,'91269208':5,'942190':5,'77943':5,'9801604':5};
  for(const [id,count] of Object.entries(counts)){
   const f=catalog.find(f=>f.id===id);
   assert.equal(f.stills.length,count,f.title);
@@ -41,7 +41,17 @@ test('follow-up galleries use real distinct scenes, with local fallback files',(
   for(const s of f.stills){assert.ok(s.nativeWidth>0);assert.ok(existsSync(new URL('../'+s.full.replace(/^\.\//,''),import.meta.url)))}
  }
  assert.equal(catalog.length,139);
- assert.deepEqual(catalog.filter(f=>!f.stills.length).map(f=>f.title).sort(),['Экстремальный дебют: Дикий айдол','На краю френдзоны','У бабули есть талант'].sort());
+ for(const f of catalog){
+  assert.equal(f.stills.length,5,f.title);
+  assert.ok(f.backdrop.startsWith('./assets/') && existsSync(new URL('../'+f.backdrop,import.meta.url)),f.title);
+  assert.equal(new Set(f.stills.map(s=>s.full)).size,5,f.title);
+  for(const s of f.stills){
+   for(const asset of [s.url,s.full,s.large,s.uhd].filter(url=>url?.startsWith('./assets/'))){
+    assert.ok(existsSync(new URL('../'+asset,import.meta.url)),asset);
+   }
+  }
+ }
+ assert.ok(catalog.find(f=>f.id==='9333713').stills.every(s=>s.nativeWidth>=3840 && s.uhd?.endsWith('-uhd.webp')));
 });
 
  test('first shared wish has a complete verified catalogue entry',()=>{

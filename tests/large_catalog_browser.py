@@ -4,7 +4,7 @@ from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 from functools import partial
 import subprocess,os,threading,json
 ROOT=Path(__file__).resolve().parents[1]
-catalog=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {catalog} from './catalog.js';import {trailers} from './trailers.js';import {confirmedWatchLinks} from './watch-links-expanded.js';console.log(JSON.stringify(catalog.map(f=>({id:f.id,title:f.title,frames:f.stills.length,trailer:!!trailers[f.id],providers:confirmedWatchLinks(f.id).map(x=>x.label)}))))"],cwd=ROOT,text=True))
+catalog=json.loads(subprocess.check_output(['node','--input-type=module','-e',"import {catalog} from './catalog.js';import {trailerOptions,externalTrailerOptions} from './trailers.js';import {confirmedWatchLinks} from './watch-links-expanded.js';console.log(JSON.stringify(catalog.map(f=>({id:f.id,title:f.title,frames:f.stills.length,videos:trailerOptions(f.id).length,external:externalTrailerOptions(f).length,providers:confirmedWatchLinks(f.id).map(x=>x.label)}))))"],cwd=ROOT,text=True,encoding="utf-8"))
 server=ThreadingHTTPServer(('127.0.0.1',0),partial(SimpleHTTPRequestHandler,directory=str(ROOT)))
 threading.Thread(target=server.serve_forever,daemon=True).start()
 URL=f'http://127.0.0.1:{server.server_port}/'
@@ -43,9 +43,15 @@ with sync_playwright() as p:
   for f in catalog:
    page.goto(URL+'#film/'+f['id'],wait_until='domcontentloaded')
    expect(page.get_by_role('heading',name=f['title'],exact=True)).to_be_visible()
+   # External requests are blocked above. The responsive backdrop must recover locally.
+   page.wait_for_function("""() => {
+    const img = document.querySelector('.detail-hero .hero-art');
+    return img?.complete && img.naturalWidth > 0 && img.currentSrc.startsWith(location.origin + '/assets/');
+   }""",timeout=5000)
    expect(page.locator('.shot')).to_have_count(f['frames'])
-   expect(page.locator('[data-trailer]')).to_have_count(int(f['trailer']))
-   assert [s.split(' · ')[1] for s in page.locator('.status-wrap a').evaluate_all("els=>els.map(x=>x.getAttribute('aria-label'))")]==f['providers'],f
+   expect(page.locator('[data-trailer]')).to_have_count(f['videos'])
+   expect(page.locator('a.trailer-button')).to_have_count(f['external'])
+   assert [s.split(' · ')[1] for s in page.locator('.status-wrap .provider-button').evaluate_all("els=>els.map(x=>x.getAttribute('aria-label'))")]==f['providers'],f
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(w,f)
   assert not errs,errs
   print('All',len(catalog),'cards and lazy-load flow verified:',w,h,flush=True)

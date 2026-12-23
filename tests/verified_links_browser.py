@@ -33,10 +33,10 @@ with sync_playwright() as p:
   errors=[];page.on('pageerror',lambda e:errors.append(str(e)))
   for ident,labels in cases.items():
    page.goto(URL+'#film/'+ident)
-   expect(page.locator('.status-wrap button[data-trailer]')).to_be_visible()
-   expect(page.locator('.status-wrap a')).to_have_count(len(labels))
+   expect(page.locator('.status-wrap button[data-trailer-lang="original"]')).to_be_visible()
+   expect(page.locator('.status-wrap .provider-button')).to_have_count(len(labels))
    expect(page.locator('.watch-options .provider-button')).to_have_count(len(labels))
-   assert [a.split(' · ')[1] for a in page.locator('.status-wrap a').evaluate_all("els=>els.map(x=>x.getAttribute('aria-label'))")]==labels
+   assert [a.split(' · ')[1] for a in page.locator('.status-wrap .provider-button').evaluate_all("els=>els.map(x=>x.getAttribute('aria-label'))")]==labels
    if not labels:expect(page.get_by_text('Подтверждённого российского сервиса пока не нашли.')).to_be_visible()
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(width,ident)
   assert not errors,errors

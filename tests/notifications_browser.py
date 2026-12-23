@@ -46,7 +46,7 @@ with tempfile.TemporaryDirectory() as tmp:
             expect(f.locator('#notification-popup')).to_be_visible()
             expect(f.locator('#notification-popup')).not_to_contain_text('Секретный сюжет')
             f.locator('.notification-item.comment').click()
-            expect(f.locator('.comment')).to_be_focused()
+            expect(f.locator('article[data-comment-id]')).to_be_focused()
             expect(f.locator('.comment details')).not_to_have_attribute('open','')
             expect(f.locator('#notification-count')).to_be_hidden()
             f.reload()

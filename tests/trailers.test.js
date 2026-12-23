@@ -86,3 +86,17 @@ test('all 139 titles have verified YouTube or external trailer options, with sep
  assert.equal(externalTrailerOptions(catalog.find(f=>f.id==='1138111'))[0].provider,'Cine21');
  assert.equal(trailerForFilm('3525'),'fwT4JyxY5ok');assert.equal(trailerForFilm('942190'),'VU1ah3RxIww');assert.equal(trailerForFilm('9333713'),'_Vyy45t6DFw');assert.equal(trailerForFilm('58349'),'AuKnK3Sxf2E');assert.equal(trailerForFilm('55521'),'1W7EIqjVtp8');assert.equal(trailerForFilm('64922'),'HkQDtUJIQqQ');
 });
+
+test('Russian videos keep one original, use distinct links and label teasers and seasons',()=>{
+ const localized=catalog.flatMap(f=>[...trailerOptions(f.id),...externalTrailerOptions(f)].filter(t=>t.language==='ru').map(t=>({...t,film:f.id})));
+ assert.equal(new Set(localized.map(t=>t.film)).size,34);
+ assert.equal(new Set(localized.map(t=>t.id||t.url)).size,localized.length);
+ for(const t of localized){
+  if(t.id){
+   assert.match(t.id,/^[\w-]{11}$/);
+   assert.notEqual(t.id,trailers[t.film]);
+  }else assert.match(t.url,/^https:\/\/www\.ivi\.tv\/watch\/[\w-]+\/trailers\/\d+(?:\?serieId=\d+)?$/);
+ }
+ assert.equal(trailerOptions('49996')[1].label,'Русский тизер');
+ assert.deepEqual(externalTrailerOptions('56626').map(t=>t.label),['Русский трейлер · сезон 2','Русский трейлер · сезон 3']);
+});

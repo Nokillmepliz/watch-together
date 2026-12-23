@@ -22,7 +22,7 @@ with sync_playwright() as p:
   assert not seen
   expect(page.locator('iframe')).to_have_count(0)
   buttons=page.locator('.status-wrap .provider-button').all_text_contents()
-  assert [s.split(' · ')[1] for s in page.locator('.status-wrap a').evaluate_all("els=>els.map(x=>x.getAttribute('aria-label'))")]==['Кинопоиск','Okko','Wink','DoramaLand','DoramClub'],buttons
+  assert [s.split(' · ')[1] for s in page.locator('.status-wrap .provider-button').evaluate_all("els=>els.map(x=>x.getAttribute('aria-label'))")]==['Кинопоиск','Okko','Wink','DoramaLand','DoramClub'],buttons
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   if width>=1024:
    poster=page.locator('.detail-poster').bounding_box();summary=page.locator('.detail-summary').bounding_box()

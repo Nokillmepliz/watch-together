@@ -1,5 +1,5 @@
 import {watchLinks as existing} from './watch-links.js?v=0.4.0';
-import {newWatchLinks} from './catalog-added.js?v=0.5.6';
+import {newWatchLinks} from './catalog-added.js?v=0.5.7';
 
 export const watchLinks={...existing,...newWatchLinks};
 

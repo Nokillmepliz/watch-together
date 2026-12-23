@@ -69,3 +69,15 @@ TVmaze: [карточка](https://www.tvmaze.com/shows/86298/our-golden-days), 
 
 ## Фильтр (2025)
 Постер: [TVmaze](https://www.tvmaze.com/shows/75589/filter) 1540×2160; фон [TMDB](https://www.themoviedb.org/tv/243081/images/backdrops) 3168×1782. Пять разных кадров серий 1, 2, 6, 9 и 10 взяты из [первого сезона TMDB](https://www.themoviedb.org/tv/243081/season/1), нативные 3840×2160 каждый. Трейлер: [Tencent Video / WeTV](https://www.youtube.com/watch?v=gTE5QRkjcss), oEmbed подтверждён. [Официальная страница WeTV](https://wetv.vip/en/play/1ijyvjw08wkemg5-Filter/g4100iwyu4n-EP01%3A%20Filter).
+
+## 0.5.7 — дополнение пяти галерей
+
+Все 19 новых кадров имеют локальную миниатюру и полноразмерную версию WebP. Прямые адреса исходников хранятся в `imageSources` соответствующих карточек. Сцены отобраны без повторения уже опубликованных кадров и фонов.
+
+| Карточка | Источник | Добавленные материалы |
+|---|---|---|
+| У бабули есть талант | [KOFIC / KOBIS](https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20148841) | Пять фотографий 5760×3840, версии 3840×2560 и 1920×1280 с сохранением пропорций |
+| Ведьма | [KOFIC / KOBIS](https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20185341) | Пятый кадр 1920×1280 |
+| Классика | [KOFIC / KOBIS](https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20030003) | Три кадра 1417×1150, 1100×744 и 1100×757 |
+| Экстремальный дебют: Дикий айдол | [Apple TV](https://tv.apple.com/kr/show/극한데뷔-야생돌/umc.cmc.3ay9rppb7mjl40d0i5goneu6m) | Серии 1, 2, 3, 5 и 6, 1600×900 |
+| На краю френдзоны | [Apple TV](https://tv.apple.com/kr/show/나대지마-심장아/umc.cmc.6ec37d4rvyyufowuz7ix0kec3) | Серии 5, 6, 8, 9 и 10, 1920×1080. Фон из серии 7 |
