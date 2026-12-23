@@ -9,8 +9,8 @@ import {profiles,labels,readState,saveState,setStatus,getStatus,addComment,addWi
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
 import {DriveSyncClient,createDrivePoller} from './drive-sync.js';
 // Separate Watch Together OAuth project. Do not copy QuietDay configuration.
-// These public browser identifiers are configured after the owner creates the dedicated project.
-const drive=new DriveSyncClient({clientId:'',apiKey:'',appId:'',filmIds:catalog.map(f=>f.id)});
+// Public OAuth client ID, website/API-restricted Picker key and separate project number.
+const drive=new DriveSyncClient({clientId:"96837150940-efq1sgmas57brb1fdft4lbhnobone88q.apps.googleusercontent.com",apiKey:"AIzaSyAikxTXRLpNAC7-Z5Ni0ujOyTEzk41Y72k",appId:"96837150940",filmIds:catalog.map(f=>f.id)});
 const demoProfiles=structuredClone(profiles);
 let driveMode=false,driveReady=false,driveLoading=false,driveNeedsAuth=false;
 const fetchSession=()=>driveMode?drive.fetchSession():serverSession();
@@ -202,7 +202,7 @@ function acceptDrive(){
   const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({name,chooseAccount,forcePicker}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.1 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.2 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if($('#drive-error'))$('#drive-error').textContent=error.message;if(driveMode){driveNeedsAuth=true;updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
@@ -333,7 +333,7 @@ trailerDialog.addEventListener('click',e=>{if(e.target===trailerDialog)trailerDi
 async function boot(){
  try{
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.1 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.4.2 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }
