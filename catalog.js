@@ -1,4 +1,4 @@
-import {newCatalog} from './catalog-added.js?v=0.5.1';
+import {newCatalog} from './catalog-added.js?v=0.5.6';
 // Демонстрационные данные TVmaze (CC BY-SA), русские описания адаптированы.
 export const catalog = [
   {

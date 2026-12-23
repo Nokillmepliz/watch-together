@@ -1,4 +1,4 @@
-import {newTrailers} from './catalog-added.js?v=0.5.1';
+import {newTrailers} from './catalog-added.js?v=0.5.6';
 // Official distribution channels. Each video returned a YouTube oEmbed iframe
 // on 2026-12-22; actual playback may vary by region or change over time.
 export const trailers = Object.freeze({

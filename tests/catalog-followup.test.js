@@ -40,10 +40,15 @@ test('follow-up galleries use real distinct scenes, with local fallback files',(
   assert.equal(new Set(f.stills.map(s=>s.large||s.full)).size,count);
   for(const s of f.stills){assert.ok(s.nativeWidth>0);assert.ok(existsSync(new URL('../'+s.full.replace(/^\.\//,''),import.meta.url)))}
  }
- assert.equal(catalog.length,138);
+ assert.equal(catalog.length,139);
  assert.deepEqual(catalog.filter(f=>!f.stills.length).map(f=>f.title).sort(),['Экстремальный дебют: Дикий айдол','На краю френдзоны','У бабули есть талант'].sort());
 });
 
  test('first shared wish has a complete verified catalogue entry',()=>{
  const matches=catalog.filter(f=>f.id==='1138111');assert.equal(matches.length,1);const f=matches[0];assert.equal(f.title,'Салон красоты в Сеуле');assert.equal(f.year,2023);assert.equal(f.runtime,88);assert.equal(f.stills.length,5);assert.equal(new Set(f.stills.map(s=>s.large)).size,5);assert.ok(f.trailerPage.startsWith('https://cine21.com/'));for(const a of [f.poster,f.backdrop,...f.stills.flatMap(s=>[s.url,s.full])])assert.ok(existsSync(new URL('../'+a.replace(/^\.\//,''),import.meta.url)));
  });
+test('confirmed Filter wish has five distinct UHD episode stills',()=>{
+ const f=catalog.find(f=>f.id==='75589');assert.ok(f);assert.equal(f.title,'Фильтр');assert.equal(f.year,2025);assert.equal(f.episodes,32);assert.equal(f.stills.length,5);
+ assert.equal(new Set(f.stills.map(s=>s.large)).size,5);
+ for(const s of f.stills){assert.equal(s.nativeWidth,3840);assert.equal(s.nativeHeight,2160);for(const path of [s.url,s.full])assert.ok(existsSync(new URL('../'+path.replace(/^\.\//,''),import.meta.url)))}
+});
