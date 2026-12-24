@@ -3,6 +3,8 @@ import {newTrailers} from './catalog-added.js?v=0.5.8';
 // on 2026-12-22; actual playback may vary by region or change over time.
 export const trailers = Object.freeze({
   ...newTrailers,
+  '89784': 'k5IDEniQNEk', // Netflix K-Content, official trailer
+  '89480': 'vzKMSVmNn_Y', // Channel A, original teaser
   '62357': 'MxeXECe2t-c', // Netflix K-Content
   '42756': 'eXMjTXL2Vks', // Netflix K-Content
   '75084': '5kk0dYa8Ccc', // CJ ENM Global
@@ -42,7 +44,7 @@ export const russianTrailers = Object.freeze({
 });
 export const trailerForFilm = (filmId, language='original') => (language==='ru'?russianTrailers:trailers)[filmId] || '';
 export const trailerOptions = filmId => [
-  {language:'original',label:'Трейлер',id:trailerForFilm(filmId)},
+  {language:'original',label:filmId==='89480'?'Тизер':'Трейлер',id:trailerForFilm(filmId)},
   {language:'ru',label:filmId==='49996'?'Русский тизер':'Русский трейлер',id:trailerForFilm(filmId,'ru')}
 ].filter(t=>t.id);
 export const trailerUrl = id => /^[A-Za-z0-9_-]{11}$/.test(id||'')?'https://www.youtube.com/watch?v='+id:'';

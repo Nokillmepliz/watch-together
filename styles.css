@@ -188,7 +188,7 @@ img.image-error{visibility:hidden}.poster-link:has(img.image-error)::before{cont
 .provider-button{white-space:nowrap;display:inline-flex;align-items:center;gap:7px}
 .provider-icon{display:inline-grid;place-items:center;width:20px;flex:none;font-size:18px;font-weight:900;line-height:1}
 .provider-0{color:#ff8046}.provider-1{color:#ae9aff}.provider-2{color:#fd648a}.provider-3{color:#ffa151}.provider-4{color:#55d9ca}.provider-5{color:#86c5ff}
-.provider-6{color:#f5bc69}.provider-7{color:#bb9cff}.provider-8{color:#ffcd38}.provider-9{color:#89dbea}.provider-10{color:#ff525c}.provider-11{color:#d39cff}.provider-12{color:#5ecaff}
+.provider-6{color:#f5bc69}.provider-7{color:#bb9cff}.provider-8{color:#6cafff}.provider-9{color:#89dbea}.provider-10{color:#ff525c}.provider-11{color:#d39cff}.provider-12{color:#5ecaff}
 .watch-option .provider-button{white-space:normal}
 .trailer-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:0 0 100%;min-width:0}
 .trailer-button{white-space:nowrap}

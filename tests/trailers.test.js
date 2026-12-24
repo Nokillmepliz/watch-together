@@ -17,13 +17,13 @@ test('all available trailers have unique verified embed IDs; unavailable trailer
  for(const bad of [null,'','../evil','<script>','https://x.com','x'.repeat(12)])assert.equal(trailerEmbed(bad),'');
 });
 test('public watch links contain only official services and no duplicates',()=>{
- const providers=new Map([['Кинопоиск',['www.kinopoisk.ru','hd.kinopoisk.ru']],['Okko',['okko.tv']],['Иви',['www.ivi.tv']],['Wink',['wink.ru']],['PREMIER',['premier.one']],['viju',['viju.ru']],['Netflix',['www.netflix.com']],['WeTV',['wetv.vip']]]);
+ const providers=new Map([['Кинопоиск',['www.kinopoisk.ru','hd.kinopoisk.ru']],['Okko',['okko.tv']],['Иви',['www.ivi.tv']],['Wink',['wink.ru']],['PREMIER',['premier.one']],['viju',['viju.ru']],['Netflix',['www.netflix.com']],['WeTV',['wetv.vip']],['Viki',['www.viki.com']]]);
  let total=0,withLinks=0;
  for(const {id} of catalog){const links=confirmedWatchLinks(id);assert.ok(Array.isArray(links));if(links.length)withLinks++;
   assert.equal(new Set(links.map(x=>x.url)).size,links.length);
   for(const x of links){const u=new URL(x.url);assert.equal(x.playable,true);assert.equal(u.protocol,'https:');assert.ok(providers.get(x.label)?.includes(u.hostname));total++}
  }
- assert.equal(total,140);assert.equal(withLinks,71);
+ assert.equal(total,142);assert.equal(withLinks,73);
  assert.deepEqual(confirmedWatchLinks("86298").map(x=>x.label),["Кинопоиск","Wink"]);
  assert.deepEqual(confirmedWatchLinks("75589").map(x=>x.label),["WeTV"]);
  assert.deepEqual(confirmedWatchLinks("62357"),[]);
@@ -45,12 +45,14 @@ test('localized Seobok trailer is a separate optional choice',()=>{
  ]);
  assert.equal(new URL(trailerEmbed(trailerForFilm('9586047','ru'))).pathname,'/embed/t-aLb-zN660');
  assert.equal(trailerOptions('62357').length,1);
+ assert.equal(trailerOptions('89480')[0].label,'Тизер');
+ assert.equal(trailerOptions('89784')[0].label,'Трейлер');
  assert.deepEqual(trailerOptions('unknown'),[]);
 });
 
 import {externalTrailerOptions} from '../trailers.js';
-test('all 139 titles have verified YouTube or external trailer options, with separate Russian alternative',()=>{
- assert.equal(catalog.length,139);assert.equal(catalog.filter(f=>trailerOptions(f.id).length).length,135);
+test('all 141 titles have verified YouTube or external trailer options, with separate Russian alternative',()=>{
+ assert.equal(catalog.length,141);assert.equal(catalog.filter(f=>trailerOptions(f.id).length).length,137);
  for(const film of catalog){const original=trailerOptions(film.id).filter(t=>t.language==='original').concat(externalTrailerOptions(film).filter(t=>t.language==='original'));assert.equal(original.length,1,film.title);for(const t of externalTrailerOptions(film))assert.equal(new URL(t.url).protocol,'https:')}
  assert.deepEqual(externalTrailerOptions(catalog.find(f=>f.id==='18853')).map(t=>[t.language,t.provider]),[['original','Viki'],['ru','Иви']]);
  assert.equal(externalTrailerOptions(catalog.find(f=>f.id==='1138111'))[0].provider,'Cine21');

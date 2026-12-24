@@ -7,11 +7,14 @@ export const watchLinks={...existing,...newWatchLinks};
 function addWatchPage(id, label, url, note, season) {
   const page = {label, url, note, playable:true};
   if (season) page.season = season;
-  watchLinks[id] = [...watchLinks[id], page];
+  watchLinks[id] = [...(watchLinks[id]||[]), page];
 }
 addWatchPage('91057001', 'PREMIER', 'https://premier.one/show/naslednik-2023', 'Фильм вышел под названием «Наследник» (2023). Нужна подписка.');
 addWatchPage('91057001', 'viju', 'https://viju.ru/movies/naslednik/', 'Ищите фильм под названием «Наследник» (2023). Доступ по подписке.');
 addWatchPage('42966', 'Netflix', 'https://www.netflix.com/title/80232398', 'Нужна подписка Netflix. Доступ и языки зависят от страны.');
 addWatchPage('75589', 'WeTV', 'https://wetv.vip/en/play/1ijyvjw08wkemg5-Filter/g4100iwyu4n-EP01%3A%20Filter', 'Первая серия на WeTV с английскими субтитрами. Доступ зависит от региона.');
+
+addWatchPage('89784', 'Netflix', 'https://www.netflix.com/title/82682338', 'Официальный выпуск Netflix. Доступ в России и русский звук не подтверждены.');
+addWatchPage('89480', 'Viki', 'https://www.viki.com/tv/41274c-positively-yours', 'Официальная страница просмотра Viki. Доступ и языки зависят от региона.');
 
 export function confirmedWatchLinks(id){return (watchLinks[id]||[]).filter(x=>x.playable===true)}

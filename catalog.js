@@ -1357,5 +1357,182 @@ export const catalog = [
     },
     "stillsSource": "TMDB"
   },
+  {
+    "id": "89784",
+    "title": "Менеджер Ким",
+    "original": "Agent Kim Reactivated · 김부장",
+    "year": 2026,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Боевик",
+      "Драма",
+      "Криминал",
+      "Комедия"
+    ],
+    "episodes": 10,
+    "runtime": 80,
+    "description": "Ким ведёт незаметную жизнь офисного сотрудника и один воспитывает дочь Мин Джи. Когда девушка внезапно исчезает, он вынужден раскрыть своё прошлое спецагента и обратиться за помощью к старым товарищам. Поиски сталкивают его с влиятельными людьми, которые недооценили обычного отца.",
+    "cast": [
+      "Со Джи Соп",
+      "Чхве Дэ Хун",
+      "Юн Гён Хо",
+      "Чу Сан Ук",
+      "Сон На Ын"
+    ],
+    "source": "https://programs.sbs.co.kr/drama/mrkim/about/88559",
+    "sourceLabel": "Официальная информация: SBS",
+    "poster": "./assets/89784-poster.webp",
+    "backdrop": "./assets/89784-backdrop.webp",
+    "backdropLarge": "https://image.tmdb.org/t/p/original/ag85RWGhenAV2bD1vuVCC0SaB7X.jpg",
+    "stills": [
+      {
+        "url": "./assets/89784-still-1.webp",
+        "full": "./assets/89784-still-1-full.webp",
+        "large": "https://static.tvmaze.com/uploads/images/original_untouched/632/1580763.jpg",
+        "caption": "Кадр из серии 1",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "sourceLabel": "TVmaze"
+      },
+      {
+        "url": "./assets/89784-still-2.webp",
+        "full": "./assets/89784-still-2-full.webp",
+        "large": "https://static.tvmaze.com/uploads/images/original_untouched/632/1580764.jpg",
+        "caption": "Кадр из серии 2",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "sourceLabel": "TVmaze"
+      },
+      {
+        "url": "./assets/89784-still-3.webp",
+        "full": "./assets/89784-still-3-full.webp",
+        "large": "https://static.tvmaze.com/uploads/images/original_untouched/632/1580765.jpg",
+        "caption": "Кадр из серии 3",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "sourceLabel": "TVmaze"
+      },
+      {
+        "url": "./assets/89784-still-4.webp",
+        "full": "./assets/89784-still-4-full.webp",
+        "large": "https://static.tvmaze.com/uploads/images/original_untouched/632/1580766.jpg",
+        "caption": "Кадр из серии 4",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "sourceLabel": "TVmaze"
+      },
+      {
+        "url": "./assets/89784-still-5.webp",
+        "full": "./assets/89784-still-5-full.webp",
+        "large": "https://static.tvmaze.com/uploads/images/original_untouched/632/1580767.jpg",
+        "caption": "Кадр из серии 5",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "sourceLabel": "TVmaze"
+      }
+    ],
+    "imageSources": {
+      "poster": "https://static.tvmaze.com/uploads/images/original_untouched/631/1578943.jpg",
+      "backdrop": "https://image.tmdb.org/t/p/original/ag85RWGhenAV2bD1vuVCC0SaB7X.jpg",
+      "stills": [
+        "https://static.tvmaze.com/uploads/images/original_untouched/632/1580763.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/632/1580764.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/632/1580765.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/632/1580766.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/632/1580767.jpg"
+      ]
+    },
+    "stillsSource": "TVmaze",
+    "watch": "",
+    "watchLabel": ""
+  },
+  {
+    "id": "89480",
+    "title": "Несомненно твой",
+    "original": "Positively Yours · 아기가 생겼어요",
+    "year": 2026,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Мелодрама",
+      "Комедия"
+    ],
+    "episodes": 12,
+    "runtime": 64,
+    "description": "Карьеристка Чан Хи Вон и наследник пивоваренной компании Кан Ду Джун не собираются вступать в брак. После случайной ночи вдвоём героиня узнаёт, что ждёт ребёнка, а мужчина оказывается её новым начальником. Теперь им предстоит разобраться в отношениях и понять, чего они действительно хотят.",
+    "cast": [
+      "Чхве Джин Хёк",
+      "О Ён Со",
+      "Хон Джон Хён",
+      "Ким Да Сом"
+    ],
+    "source": "https://ichannela.com/program/detail/program_detail_renew.do?cateCode=05023302",
+    "sourceLabel": "Официальная информация: Channel A",
+    "poster": "./assets/89480-poster.webp",
+    "backdrop": "./assets/89480-backdrop.webp",
+    "backdropLarge": "https://static.tvmaze.com/uploads/images/original_untouched/606/1515468.jpg",
+    "stills": [
+      {
+        "url": "./assets/89480-still-1.webp",
+        "full": "./assets/89480-still-1-full.webp",
+        "large": "https://static.tvmaze.com/uploads/images/original_untouched/627/1569215.jpg",
+        "caption": "Кадр из серии 1",
+        "nativeWidth": 1920,
+        "nativeHeight": 818,
+        "sourceLabel": "TVmaze"
+      },
+      {
+        "url": "./assets/89480-still-2.webp",
+        "full": "./assets/89480-still-2-full.webp",
+        "large": "https://static.tvmaze.com/uploads/images/original_untouched/627/1569221.jpg",
+        "caption": "Кадр из серии 2",
+        "nativeWidth": 1920,
+        "nativeHeight": 818,
+        "sourceLabel": "TVmaze"
+      },
+      {
+        "url": "./assets/89480-still-3.webp",
+        "full": "./assets/89480-still-3-full.webp",
+        "large": "https://static.tvmaze.com/uploads/images/original_untouched/627/1569222.jpg",
+        "caption": "Кадр из серии 3",
+        "nativeWidth": 1920,
+        "nativeHeight": 818,
+        "sourceLabel": "TVmaze"
+      },
+      {
+        "url": "./assets/89480-still-4.webp",
+        "full": "./assets/89480-still-4-full.webp",
+        "large": "https://static.tvmaze.com/uploads/images/original_untouched/627/1569287.jpg",
+        "caption": "Кадр из серии 4",
+        "nativeWidth": 1920,
+        "nativeHeight": 818,
+        "sourceLabel": "TVmaze"
+      },
+      {
+        "url": "./assets/89480-still-5.webp",
+        "full": "./assets/89480-still-5-full.webp",
+        "large": "https://static.tvmaze.com/uploads/images/original_untouched/627/1569315.jpg",
+        "caption": "Кадр из серии 5",
+        "nativeWidth": 1920,
+        "nativeHeight": 818,
+        "sourceLabel": "TVmaze"
+      }
+    ],
+    "imageSources": {
+      "poster": "https://static.tvmaze.com/uploads/images/original_untouched/608/1520442.jpg",
+      "backdrop": "https://static.tvmaze.com/uploads/images/original_untouched/606/1515468.jpg",
+      "stills": [
+        "https://static.tvmaze.com/uploads/images/original_untouched/627/1569215.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/627/1569221.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/627/1569222.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/627/1569287.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/627/1569315.jpg"
+      ]
+    },
+    "stillsSource": "TVmaze",
+    "watch": "",
+    "watchLabel": ""
+  },
   ...newCatalog
 ];

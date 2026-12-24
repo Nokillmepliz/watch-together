@@ -81,3 +81,8 @@ TVmaze: [карточка](https://www.tvmaze.com/shows/86298/our-golden-days), 
 | Классика | [KOFIC / KOBIS](https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20030003) | Три кадра 1417×1150, 1100×744 и 1100×757 |
 | Экстремальный дебют: Дикий айдол | [Apple TV](https://tv.apple.com/kr/show/극한데뷔-야생돌/umc.cmc.3ay9rppb7mjl40d0i5goneu6m) | Серии 1, 2, 3, 5 и 6, 1600×900 |
 | На краю френдзоны | [Apple TV](https://tv.apple.com/kr/show/나대지마-심장아/umc.cmc.6ec37d4rvyyufowuz7ix0kec3) | Серии 5, 6, 8, 9 и 10, 1920×1080. Фон из серии 7 |
+
+## 0.5.24 — два новых сериала
+
+- **Менеджер Ким**: [TVmaze](https://www.tvmaze.com/shows/89784/agent-kim-reactivated), постер 2000×3000 и пять эпизодных кадров 1920×1080; [TMDB 296206](https://www.themoviedb.org/tv/296206/images/backdrops), выбранный фон 2400×1348 (нативный, композиция подходит под текст); самые крупные проверенные фоны 3114×1752, 4K в галерее не найдено. Страницы отдельных эпизодов TMDB недоступны; точные эпизоды проверены через TVmaze API `shows/89784/episodes`. [Официальный трейлер Netflix K-Content](https://www.youtube.com/watch?v=k5IDEniQNEk), oEmbed подтверждён.
+- **Несомненно твой**: [TVmaze](https://www.tvmaze.com/shows/89480/positively-yours), постер 2000×3000, фон 1920×1080, пять разных кадров эпизодов 1–5, нативные 1920×818 (широкий киноформат без обрезки). Проверены оригиналы всех 12 эпизодов через TVmaze API; попытки открыть TMDB 296009 и страницы галереи/сезона/эпизода возвращали HTTP 403, официальный Cine21 не дал подходящих материалов. 4K не подтверждён, искусственного повышения разрешения нет. [Официальный тизер Channel A](https://www.youtube.com/watch?v=vzKMSVmNn_Y), oEmbed подтверждён. Продолжительность 64 мин по первому эпизоду Viki; TVmaze указывает телевизионный слот 80 мин.

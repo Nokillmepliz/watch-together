@@ -40,7 +40,7 @@ test('follow-up galleries use real distinct scenes, with local fallback files',(
   assert.equal(new Set(f.stills.map(s=>s.large||s.full)).size,count);
   for(const s of f.stills){assert.ok(s.nativeWidth>0);assert.ok(existsSync(new URL('../'+s.full.replace(/^\.\//,''),import.meta.url)))}
  }
- assert.equal(catalog.length,139);
+ assert.equal(catalog.length,141);
  for(const f of catalog){
   assert.equal(f.stills.length,5,f.title);
   assert.ok(f.backdrop.startsWith('./assets/') && existsSync(new URL('../'+f.backdrop,import.meta.url)),f.title);
@@ -61,4 +61,12 @@ test('confirmed Filter wish has five distinct UHD episode stills',()=>{
  const f=catalog.find(f=>f.id==='75589');assert.ok(f);assert.equal(f.title,'Фильтр');assert.equal(f.year,2025);assert.equal(f.episodes,32);assert.equal(f.stills.length,5);
  assert.equal(new Set(f.stills.map(s=>s.large)).size,5);
  for(const s of f.stills){assert.equal(s.nativeWidth,3840);assert.equal(s.nativeHeight,2160);for(const path of [s.url,s.full])assert.ok(existsSync(new URL('../'+path.replace(/^\.\//,''),import.meta.url)))}
+});
+
+test('two distinct titles added from a single wish have complete native galleries',()=>{
+ for(const [id,title,episodes,video,provider,height] of [['89784','Менеджер Ким',10,'k5IDEniQNEk','Netflix',1080],['89480','Несомненно твой',12,'vzKMSVmNn_Y','Viki',818]]){
+  const matches=catalog.filter(f=>f.id===id);assert.equal(matches.length,1);const f=matches[0];assert.equal(f.title,title);assert.equal(f.episodes,episodes);assert.equal(f.year,2026);assert.equal(f.stills.length,5);assert.equal(new Set(f.stills.map(s=>s.large)).size,5);
+  assert.ok(f.stills.every(s=>s.nativeWidth===1920&&s.nativeHeight===height));assert.equal(trailers[id],video);assert.deepEqual(confirmedWatchLinks(id).map(x=>x.label),[provider]);
+  for(const a of [f.poster,f.backdrop,...f.stills.flatMap(s=>[s.url,s.full])])assert.ok(existsSync(new URL('../'+a.replace(/^\.\//,''),import.meta.url)));
+ }
 });
