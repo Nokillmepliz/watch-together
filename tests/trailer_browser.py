@@ -21,8 +21,8 @@ with sync_playwright() as p:
   expect(page.get_by_role('button',name='Трейлер')).to_be_visible()
   assert not seen
   expect(page.locator('iframe')).to_have_count(0)
-  buttons=page.locator('.status-wrap .provider-button').all_text_contents()
-  assert [s.split(' · ')[1] for s in page.locator('.status-wrap .provider-button').evaluate_all("els=>els.map(x=>x.getAttribute('aria-label'))")]==['Кинопоиск','Okko','Wink','DoramaLand','DoramClub'],buttons
+  buttons=page.locator('.status-wrap .provider-button:not(.trailer-button)').all_text_contents()
+  assert [s.split(' · ')[1] for s in page.locator('.status-wrap .provider-button:not(.trailer-button)').evaluate_all("els=>els.map(x=>x.getAttribute('aria-label'))")]==['Кинопоиск','Okko','Wink'],buttons
   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
   if width>=1024:
    poster=page.locator('.detail-poster').bounding_box();summary=page.locator('.detail-summary').bounding_box()
@@ -45,6 +45,21 @@ with sync_playwright() as p:
   page.get_by_role('button',name='Трейлер').click()
   page.get_by_role('button',name='Закрыть трейлер').click()
   expect(page.locator('iframe')).to_have_count(0)
+  for film, label, video in [
+   ('89784','Трейлер с русскими титрами','POIVlTpwIGE'),
+   ('89480','Русский анонс','bNq6AL_aQnI'),
+   ('89480','Русский фрагмент','Rk8xe8I_HZY'),
+   ('89480','Тизер','vzKMSVmNn_Y')
+  ]:
+   page.goto(URL+'#film/'+film)
+   button=page.get_by_role('button',name=label+' · YouTube',exact=True)
+   button.click()
+   expect(page.locator('#trailer-title')).to_contain_text(label)
+   expect(page.locator('#trailer-player iframe')).to_have_attribute('src',f'https://www.youtube.com/embed/{video}?autoplay=1&playsinline=1&rel=0')
+   expect(page.locator('#trailer-original')).to_have_attribute('href','https://www.youtube.com/watch?v='+video)
+   page.keyboard.press('Escape')
+   expect(button).to_be_focused()
+   expect(page.locator('iframe')).to_have_count(0)
   assert not errs,errs
   print('Trailer layout and controls verified:',width,height,box,flush=True)
   page.close()

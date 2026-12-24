@@ -31,6 +31,8 @@ export const trailers = Object.freeze({
 });
 // Optional localized trailers are additional choices, not replacements.
 export const russianTrailers = Object.freeze({
+  '89784': 'POIVlTpwIGE', // Film Kyrgyzstan Distributor INS
+  '89480': 'bNq6AL_aQnI', // Дорамная вечеринка, короткий анонс
   '62248': 'i6lLHZckm0k', // Алхимия душ
   '9440': '4392pG8S0r8', // Сигнал
   '50036': 'cS4CdZDw9cM', // Алиса в Пограничье
@@ -43,9 +45,16 @@ export const russianTrailers = Object.freeze({
   '9586047': 't-aLb-zN660' // Со Бок / Первый клон — Вольга, Russian audio confirmed
 });
 export const trailerForFilm = (filmId, language='original') => (language==='ru'?russianTrailers:trailers)[filmId] || '';
+const localizedLabels = {
+  '49996':'Русский тизер',
+  '89784':'Трейлер с русскими титрами',
+  '89480':'Русский анонс'
+};
+const russianClips = {'89480':'Rk8xe8I_HZY'}; // Дорама Стар
 export const trailerOptions = filmId => [
   {language:'original',label:filmId==='89480'?'Тизер':'Трейлер',id:trailerForFilm(filmId)},
-  {language:'ru',label:filmId==='49996'?'Русский тизер':'Русский трейлер',id:trailerForFilm(filmId,'ru')}
+  {language:'ru',label:localizedLabels[filmId]||'Русский трейлер',id:trailerForFilm(filmId,'ru')},
+  {language:'ru',label:'Русский фрагмент',id:russianClips[filmId]}
 ].filter(t=>t.id);
 export const trailerUrl = id => /^[A-Za-z0-9_-]{11}$/.test(id||'')?'https://www.youtube.com/watch?v='+id:'';
 export const trailerEmbed = id => trailerUrl(id)?'https://www.youtube.com/embed/'+id+'?autoplay=1&playsinline=1&rel=0':'';

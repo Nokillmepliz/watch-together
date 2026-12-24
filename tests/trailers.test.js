@@ -45,8 +45,15 @@ test('localized Seobok trailer is a separate optional choice',()=>{
  ]);
  assert.equal(new URL(trailerEmbed(trailerForFilm('9586047','ru'))).pathname,'/embed/t-aLb-zN660');
  assert.equal(trailerOptions('62357').length,1);
- assert.equal(trailerOptions('89480')[0].label,'Тизер');
- assert.equal(trailerOptions('89784')[0].label,'Трейлер');
+ assert.deepEqual(trailerOptions('89480'),[
+  {language:'original',label:'Тизер',id:'vzKMSVmNn_Y'},
+  {language:'ru',label:'Русский анонс',id:'bNq6AL_aQnI'},
+  {language:'ru',label:'Русский фрагмент',id:'Rk8xe8I_HZY'}
+ ]);
+ assert.deepEqual(trailerOptions('89784'),[
+  {language:'original',label:'Трейлер',id:'k5IDEniQNEk'},
+  {language:'ru',label:'Трейлер с русскими титрами',id:'POIVlTpwIGE'}
+ ]);
  assert.deepEqual(trailerOptions('unknown'),[]);
 });
 
@@ -61,7 +68,7 @@ test('all 141 titles have verified YouTube or external trailer options, with sep
 
 test('Russian videos keep one original, use distinct links and label teasers and seasons',()=>{
  const localized=catalog.flatMap(f=>[...trailerOptions(f.id),...externalTrailerOptions(f)].filter(t=>t.language==='ru').map(t=>({...t,film:f.id})));
- assert.equal(new Set(localized.map(t=>t.film)).size,70);
+ assert.equal(new Set(localized.map(t=>t.film)).size,72);
  assert.equal(new Set(localized.map(t=>t.id||t.url)).size,localized.length);
  for(const t of localized){
   if(t.id){

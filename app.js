@@ -1,6 +1,6 @@
-import {catalog} from './catalog.js?v=0.5.24';
-import {trailerOptions,externalTrailerOptions,trailerForFilm,trailerUrl,trailerEmbed} from './trailers.js?v=0.5.24';
-import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?v=0.5.24';
+import {catalog} from './catalog.js?v=0.5.25';
+import {trailerOptions,externalTrailerOptions,trailerUrl,trailerEmbed} from './trailers.js?v=0.5.25';
+import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?v=0.5.25';
 import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.5.8';
 const addedIds=new Set(['52863','2826']);
 const confirmedWatchLinks=id=>{const prior=priorWatchLinks(id);const publicLinks=prior.length||!addedIds.has(id)?prior:(updatedOfficialLinks[id]||[]).filter(x=>x.playable===true);const privateLinks=driveMode&&!driveNeedsAuth&&me&&drive.connected?drive.privateLinks[id]||[]:[];return [...publicLinks,...privateLinks.filter(x=>!publicLinks.some(p=>p.url===x.url))]};
@@ -242,7 +242,7 @@ function externalTrailerButton(t){
 }
 function quickWatch(f){
  const providers=confirmedWatchLinks(f.id).map(x=>providerButton(x,true)).join('');
- const videos=trailerOptions(f.id).map(t=>`<button type="button" class="secondary provider-button trailer-button" data-trailer="${esc(f.id)}" data-trailer-lang="${t.language}"><span class="provider-icon youtube-icon" aria-hidden="true"><span></span></span><span class="trailer-label">${esc(t.label)} · YouTube</span></button>`).join('')+externalTrailerOptions(f).map(externalTrailerButton).join('');
+ const videos=trailerOptions(f.id).map(t=>`<button type="button" class="secondary provider-button trailer-button" data-trailer="${esc(f.id)}" data-trailer-lang="${t.language}" data-video-id="${esc(t.id)}"><span class="provider-icon youtube-icon" aria-hidden="true"><span></span></span><span class="trailer-label">${esc(t.label)} · YouTube</span></button>`).join('')+externalTrailerOptions(f).map(externalTrailerButton).join('');
  return providers+(videos?`<div class="trailer-row" role="group" aria-label="Трейлеры и фрагменты">${videos}</div>`:'');
 }
 function ratingSummary(id){const rating=getRating(state,id);return `<span>Моя оценка</span><strong class="rating-score${rating?' rated':''}">${rating?'★ '+rating+'/10':'☆ Оценить'}</strong><span class="rating-caret" aria-hidden="true">▾</span>`}
@@ -362,7 +362,7 @@ function acceptDrive(){
     const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({requestName:requestDriveName,chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.24 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.25 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if(modal.open&&$('#drive-error')){ $('#drive-connect-options').hidden=false;$('#drive-join-step').innerHTML='';$('#drive-error').textContent=error.code==='CANCELED'?'':error.message }if(driveMode){driveNeedsAuth=true;refreshViewingLinks();updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
@@ -372,7 +372,7 @@ function leaveDrive(){
   wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.24';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.25';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -488,7 +488,7 @@ document.addEventListener('click',e=>{
   if('closeImage' in d){lightbox.close();return}
   if('closeTrailer' in d){trailerDialog.close();return}
   if('ratingValue' in d){updateRating(d.ratingFilm,Number(d.ratingValue));return}
-  if(d.trailer){openTrailer(filmById(d.trailer),b,d.trailerLang);return}
+  if(d.trailer){openTrailer(filmById(d.trailer),b);return}
   if('galleryPrev' in d){moveGallery(-1);return}
   if('galleryNext' in d){moveGallery(1);return}
   if('refresh' in d){refreshShared(true);return}
@@ -583,11 +583,12 @@ document.addEventListener('error',e=>{
  image.classList.add('image-error');
 },true);
 let trailerTrigger=null;
-function openTrailer(f,trigger,language='original'){
+function openTrailer(f,trigger){
  if(!f)return;
- const id=trailerForFilm(f.id,language),url=trailerEmbed(id);if(!url)return;
+ const video=trailerOptions(f.id).find(t=>t.id===trigger.dataset.videoId);
+ if(!video)return;
+ const {id,label}=video,url=trailerEmbed(id);if(!url)return;
  lastFocus=trigger;trailerTrigger=trigger;
- const label=trailerOptions(f.id).find(t=>t.language===language).label;
  $('#trailer-title').textContent=f.title+' · '+label;
  $('#trailer-original').href=trailerUrl(id);
  const frame=document.createElement('iframe');frame.title=f.title+' — '+label;
@@ -603,10 +604,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.24 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.25 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.24 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.25 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

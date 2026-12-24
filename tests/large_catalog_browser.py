@@ -51,7 +51,7 @@ with sync_playwright() as p:
    expect(page.locator('.shot')).to_have_count(f['frames'])
    expect(page.locator('[data-trailer]')).to_have_count(f['videos'])
    expect(page.locator('a.trailer-button')).to_have_count(f['external'])
-   assert [s.split(' · ')[1] for s in page.locator('.status-wrap .provider-button').evaluate_all("els=>els.map(x=>x.getAttribute('aria-label'))")]==f['providers'],f
+   assert [s.split(' · ')[1] for s in page.locator('.status-wrap .provider-button:not(.trailer-button)').evaluate_all("els=>els.map(x=>x.getAttribute('aria-label'))")]==f['providers'],f
    assert page.evaluate('document.documentElement.scrollWidth<=innerWidth'),(w,f)
   assert not errs,errs
   print('All',len(catalog),'cards and lazy-load flow verified:',w,h,flush=True)
