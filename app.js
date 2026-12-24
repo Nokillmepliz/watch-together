@@ -7,7 +7,7 @@ const confirmedWatchLinks=id=>{const prior=priorWatchLinks(id);const publicLinks
 import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRating,isRating,averageRating,ratingLabel,formatAverageRating,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,shuffleCatalog,pendingText,wishCategoryOf, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop,unreadNotifications} from './model.js?v=0.5.15';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
-import {DriveSyncClient,createDrivePoller,validAvatar,validPrivateIcon} from './drive-sync.js?v=0.5.21';
+import {DriveSyncClient,createDrivePoller,validAvatar,validPrivateIcon} from './drive-sync.js?v=0.5.23';
 import {DESCRIPTION_SIZE_KEY,readDescriptionSize,saveDescriptionSize} from './preferences.js?v=0.5.19';
 // Separate Watch Together OAuth project. Do not copy QuietDay configuration.
 // Public OAuth client ID, website/API-restricted Picker key and separate project number.
@@ -299,13 +299,22 @@ function wishThread(w){
   const questions=w.clarifications||[],latest=questions.at(-1);if(!latest)return '';
   return '<div class="wish-thread" aria-label="Уточнения">'+questions.map(q=>`<section class="wish-question"><div class="wish-message-head"><strong>Пупсик</strong><span class="date">${esc(formatDate(q.time))}</span></div><p>${esc(q.text)}</p>${q.candidate?`<p class="wish-candidate"><strong>Вариант:</strong> ${esc(q.candidate)}</p>`:''}${q.url?external(q.url,'Посмотреть вариант','wish-source'):''}${(q.replies||[]).map(r=>`<div class="wish-reply"><div class="comment-head">${profiles[r.user]?avatar(r.user):''}<strong>${esc(profiles[r.user]?.name||'Участник')}</strong><span class="date">${esc(formatDate(r.time))}</span></div><p>${esc(r.text)}</p></div>`).join('')}</section>`).join('')+(shared&&w.state==='pending'?`<form class="wish-reply-form" data-wish-id="${esc(w.id)}" data-question-id="${esc(latest.id)}"><label for="reply-${esc(latest.id)}" class="hint">Ответить Пупсику</label><textarea class="field" id="reply-${esc(latest.id)}" required maxlength="2000" rows="2" placeholder="Например: да, это именно он!">${esc(wishReplyDrafts.get(latest.id)||'')}</textarea><div class="form-actions"><button type="submit" class="primary">Ответить</button></div></form>`:'')+'</div>';
 }
+function wishResult(w){
+ if(w.state!=='done'||wishCategoryOf(w)!=='film'||!w.result)return '';
+ const group=(ids,label)=>{
+  if(!Array.isArray(ids)||!ids.length)return '';
+  const films=ids.map(filmById).filter(Boolean);
+  return `<div class="wish-result-group"><strong>${label}</strong>${films.map(f=>`<a class="wish-source wish-result-link" href="#film/${esc(f.id)}">${esc(f.title)}${f.year?' ('+esc(f.year)+')':''} →</a>`).join('')}${films.length<ids.length?'<small class="hint">Обновите страницу, чтобы увидеть новые карточки.</small>':''}</div>`;
+ };
+ return `<section class="wish-result" aria-label="Результат пожелания"><div class="wish-message-head"><strong>Пупсик</strong><span class="date">${esc(formatDate(w.result.time))}</span></div>${group(w.result.added,'Добавила')}${group(w.result.existing,'Уже в каталоге')}</section>`;
+}
 function renderWishes(){
   const el=$('#wish-list');if(!el)return;
   const list=state.wishes.filter(w=>w.state===wishFilter&&wishCategoryOf(w)===wishCategory);
   const activeReply=document.activeElement?.closest?.('.wish-reply-form'),focused=activeReply?.dataset.questionId;
   const selection=focused?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null;
   // This render can be triggered by remote polling; retain focus and the cursor.
-  el.innerHTML=list.length?list.map(w=>`<article class="wish-item" data-wish-id="${esc(w.id)}"><div class="comment-head">${avatar(w.user)}<strong>${esc(profiles[w.user].name)}</strong><span class="date">${esc(formatDate(w.time))}</span><span class="pill ${wishPill(w)[0]}">${wishPill(w)[1]}</span></div><p>${esc(w.text)}</p>${wishThread(w)}<div class="wish-actions">${isAdmin()?'<button class="smallbtn" data-toggle-wish="'+esc(w.id)+'">'+(w.state==='pending'?'Отметить готовым':'Вернуть в очередь')+'</button>':''}${w.user===state.profile?'<button class="text-btn delete" data-delete-wish="'+esc(w.id)+'">Удалить</button>':''}</div></article>`).join(''):`<div class="empty"><h3>${wishFilter==='pending'?'Очередь пуста':'Пока нет обработанных'}</h3><p>${wishFilter==='pending'?(wishCategory==='feedback'?'Оставьте замечание или идею выше.':'Добавьте название или ссылку выше.'):'Завершённые пожелания появятся здесь.'}</p></div>`;
+  el.innerHTML=list.length?list.map(w=>`<article class="wish-item" data-wish-id="${esc(w.id)}"><div class="comment-head">${avatar(w.user)}<strong>${esc(profiles[w.user].name)}</strong><span class="date">${esc(formatDate(w.time))}</span><span class="pill ${wishPill(w)[0]}">${wishPill(w)[1]}</span></div><p>${esc(w.text)}</p>${wishThread(w)}${wishResult(w)}<div class="wish-actions">${isAdmin()?'<button class="smallbtn" data-toggle-wish="'+esc(w.id)+'">'+(w.state==='pending'?'Отметить готовым':'Вернуть в очередь')+'</button>':''}${w.user===state.profile?'<button class="text-btn delete" data-delete-wish="'+esc(w.id)+'">Удалить</button>':''}</div></article>`).join(''):`<div class="empty"><h3>${wishFilter==='pending'?'Очередь пуста':'Пока нет обработанных'}</h3><p>${wishFilter==='pending'?(wishCategory==='feedback'?'Оставьте замечание или идею выше.':'Добавьте название или ссылку выше.'):'Завершённые пожелания появятся здесь.'}</p></div>`;
   if(focused){const field=document.getElementById('reply-'+focused);if(field){field.focus({preventScroll:true});if(selection)field.setSelectionRange(...selection)}}
 }
 function openModal(title,content,trigger=document.activeElement){pauseCarousel();lastFocus=trigger;$('#modal-body').innerHTML=`<h2 id="modal-title">${esc(title)}</h2>${content}`;modal.showModal()}
@@ -353,7 +362,7 @@ function acceptDrive(){
     const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
   drive.connect({requestName:requestDriveName,chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.22 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.23 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{if(modal.open&&$('#drive-error')){ $('#drive-connect-options').hidden=false;$('#drive-join-step').innerHTML='';$('#drive-error').textContent=error.code==='CANCELED'?'':error.message }if(driveMode){driveNeedsAuth=true;refreshViewingLinks();updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
 }
 function driveAuthExpired(error){
@@ -363,7 +372,7 @@ function leaveDrive(){
   wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.22';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.23';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -594,10 +603,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.22 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.23 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.22 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.23 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

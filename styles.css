@@ -389,3 +389,10 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
  .detail-layout .status-wrap{grid-column:1/-1;grid-row:3;width:100%;margin:16px 0 0;padding-top:0}
  .detail-layout .trailer-row{flex-basis:100%}
 }
+
+/* A completed wish keeps a short, directly navigable result below the thread. */
+.wish-result{border:1px solid #42614f;background:#82c3a00b;border-radius:12px;padding:12px;margin:12px 0}
+.wish-result-group{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin-top:8px;min-width:0}
+.wish-result-group>strong{font-size:13px;color:var(--green)}
+.wish-result-link{overflow-wrap:anywhere;max-width:100%;margin:0}
+.wish-result-group>.hint{flex-basis:100%}

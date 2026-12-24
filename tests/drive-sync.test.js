@@ -348,3 +348,29 @@ test('private icon parser accepts only genuine PNG data URI shape and expected h
  assert.deepEqual(Object.keys(parsePrivateIcons([['wrong','header'],['OK',png]])),[]);
  for(const value of [null,'data:image/png;base64,AAAAAAAA','javascript:alert(1)','data:image/svg+xml;base64,iVBORw0KGgo','data:image/png;base64,iVBORw0KGgo'+ 'A'.repeat(16000)])assert.equal(validPrivateIcon(value),false);
 });
+
+test('one finished wish has a single result covering multiple catalog IDs; reopening clears it',async()=>{
+ const api=fakeGoogle(seed()),a=client(api,'101'),b=client(api,'102');await a.c.connect();await b.c.connect();
+ const added=await b.c.action({type:'wish',text:'Дорама первая\nДорама вторая'});
+ const id=added.state.wishes[0].id;
+ const result={added:['1'],existing:['2']};
+ await assert.rejects(b.c.action({type:'wish-state',id,state:'done',result}),{code:'INVALID_ACTION'});
+ await assert.rejects(a.c.action({type:'wish-state',id,state:'done',result:{added:['1','1'],existing:[]}}),{code:'INVALID_ACTION'});
+ await assert.rejects(a.c.action({type:'wish-state',id,state:'done',result:{added:['javascript:bad'],existing:[]}}),{code:'INVALID_ACTION'});
+ assert.equal((await a.c.fetchSession()).state.wishes[0].state,'pending');
+ const done=await a.c.action({type:'wish-state',id,state:'done',result});
+ const w=done.state.wishes[0];assert.equal(w.state,'done');assert.deepEqual(w.result.added,['1']);assert.deepEqual(w.result.existing,['2']);
+ const received=(await b.c.fetchSession()).state.wishes[0];assert.deepEqual(received.result,w.result);
+ assert.equal(api.rows.filter(r=>r[3]?.includes('"type":"wish-state"')).length,1);
+ await a.c.action({type:'wish-state',id,state:'pending'});
+ assert.equal((await b.c.fetchSession()).state.wishes[0].result,undefined);
+ await a.c.action({type:'wish-state',id,state:'done'});
+ assert.equal((await b.c.fetchSession()).state.wishes[0].result,undefined);
+});
+test('completed film IDs still replay on an older catalog; feedback cannot acquire a film result',async()=>{
+ const rows=seed();rows.push(row('wish1',actor2,{type:'wish',text:'Новый фильм'}),row('done1',actor1,{type:'wish-state',id:'wish1',state:'done',result:{added:['999'],existing:[]}}),row('feedback1',actor2,{type:'feedback',text:'Вёрстка'}),row('bad1',actor1,{type:'wish-state',id:'feedback1',state:'done',result:{added:['1'],existing:[]}}));
+ const {data}=replayDriveRows(rows,actor2,new Set(['1','2']));
+ assert.equal(data.state.wishes.find(w=>w.id==='wish1').state,'done');
+ assert.deepEqual(data.state.wishes.find(w=>w.id==='wish1').result.added,['999']);
+ assert.equal(data.state.wishes.find(w=>w.id==='feedback1').state,'pending');
+});

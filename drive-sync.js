@@ -36,6 +36,13 @@ export function cleanClarification(body){
   }
   return action;
 }
+// Completion carries only catalog IDs, never a private URL or arbitrary HTML.
+export function cleanWishResult(value,filmIds=null){
+ if(!value||typeof value!=='object'||!Array.isArray(value.added)||!Array.isArray(value.existing))return null;
+ const all=[...value.added,...value.existing];if(!all.length||all.length>30||all.some(id=>typeof id!=='string'||!FILM.test(id)||(filmIds&&!filmIds.has(id))))return null;
+ if(new Set(all).size!==all.length)return null;
+ return {added:[...value.added],existing:[...value.existing]};
+}
 const validTime=v=>typeof v==='string'&&Number.isFinite(Date.parse(v));
 const cleanAction=(body,filmIds)=>{
   const film=typeof body?.film==='string'&&FILM.test(body.film)&&(!filmIds||filmIds.has(body.film))?body.film:null;
@@ -46,7 +53,11 @@ const cleanAction=(body,filmIds)=>{
   if(body?.type==='comment'&&film){const text=textField(body.text,1500);return text?{type:'comment',film,text,spoiler:body.spoiler===true}:null}
   if(['wish','feedback'].includes(body?.type)){const text=textField(body.text,2000);return text?{type:body.type,text}:null}
   if(['delete-comment','delete-wish','notification-read'].includes(body?.type)&&typeof body.id==='string'&&EVENT_ID.test(body.id))return {type:body.type,id:body.id};
-  if(body?.type==='wish-state'&&typeof body.id==='string'&&EVENT_ID.test(body.id)&&['pending','done'].includes(body.state))return {type:'wish-state',id:body.id,state:body.state};
+  if(body?.type==='wish-state'&&typeof body.id==='string'&&EVENT_ID.test(body.id)&&['pending','done'].includes(body.state)){
+    const action={type:'wish-state',id:body.id,state:body.state};
+    if(body.result!==undefined){const result=cleanWishResult(body.result);if(body.state!=='done'||!result)return null;action.result=result}
+    return action;
+  }
   if(['wish-clarify','wish-reply'].includes(body?.type))return cleanClarification(body);
   return null;
 };
@@ -108,7 +119,8 @@ export function replayDriveRows(rows,actor,filmIds=null){
         q.replies.push({id,user:who,time,text:a.text});
       }
     }else if(a.type==='wish-state'){
-      if(!profiles[who].admin)continue;const wish=wishes.find(x=>x.id===a.id);if(!wish)continue;wish.state=a.state;
+      if(!profiles[who].admin)continue;const wish=wishes.find(x=>x.id===a.id);if(!wish||a.result&&wish.category==='feedback')continue;
+      wish.state=a.state;if(a.result)wish.result={...a.result,time};else delete wish.result;
     }
     applied.add(id);
   }
@@ -123,7 +135,7 @@ function allowed(action,data){
   if(action.type==='delete-wish')return state.wishes.some(w=>w.id===action.id&&w.user===user.id);
   if(action.type==='wish-clarify')return user.admin&&state.wishes.some(w=>w.id===action.id&&w.state==='pending');
   if(action.type==='wish-reply')return state.wishes.some(w=>w.id===action.id&&w.state==='pending'&&w.clarifications?.at(-1)?.id===action.question);
-  if(action.type==='wish-state')return user.admin&&state.wishes.some(w=>w.id===action.id);
+  if(action.type==='wish-state')return user.admin&&state.wishes.some(w=>w.id===action.id&&(!action.result||w.category!=='feedback'));
   return true;
 }
 export function driveConfigured(config={}){

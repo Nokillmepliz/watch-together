@@ -45,7 +45,11 @@ test('private shared server: auth, isolated statuses, shared comments and wishes
   const next=await act(a,{type:'wish-clarify',id:wish.id,text:'Какого года?'});const q2=next.body.state.wishes[0].clarifications.at(-1);
   assert.equal((await act(b,{type:'wish-reply',id:wish.id,question:q.id,text:'Старый'})).code,403);
   assert.equal((await act(b,{type:'wish-reply',id:wish.id,question:q2.id,text:'2025'})).code,200);
-  assert.equal((await act(a,{type:'wish-state',id:wish.id,state:'done'})).body.state.wishes[0].state,'done');
+  assert.equal((await act(a,{type:'wish-state',id:wish.id,state:'done',result:{added:['99999999999999999999'],existing:[]}})).code,403);
+  const completed=await act(a,{type:'wish-state',id:wish.id,state:'done',result:{added:['62357'],existing:['16150']}});
+  assert.equal(completed.body.state.wishes[0].state,'done');
+  assert.deepEqual(completed.body.state.wishes[0].result.added,['62357']);
+  assert.deepEqual(completed.body.state.wishes[0].result.existing,['16150']);
   assert.equal((await act(b,{type:'wish-reply',id:wish.id,question:q2.id,text:'После закрытия'})).code,403);
   assert.equal((await act(a,{type:'wish-clarify',id:wish.id,text:'После закрытия'})).code,403);
   assert.equal((await call('session',{cookie:b.cookie})).body.state.wishes[0].clarifications.length,2);

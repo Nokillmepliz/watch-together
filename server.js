@@ -9,14 +9,14 @@ import {readFileSync,statSync,mkdirSync} from 'node:fs';
 import {resolve,dirname,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {catalog} from './catalog.js';
-import {validAvatar,cleanClarification} from './drive-sync.js';
+import {validAvatar,cleanClarification,cleanWishResult} from './drive-sync.js';
 const root=dirname(fileURLToPath(import.meta.url));
 const validUser=/^[a-z0-9_-]{2,32}$/;
 const statuses=new Set(['none','want','watching','watched']);
 const hash=t=>createHash('sha256').update(t).digest('hex');
 const filmIds=new Set(catalog.map(x=>x.id));
 const sessionAge=7*24*60*60*1000;
-const staticFiles=new Set(['index.html','app.js','styles.css','catalog.js','catalog-added.js','model.js','icon.svg','tmdb-logo.svg','shared.js','drive-sync.js','trailers.js','watch-links.js','watch-links-expanded.js','poster-cache.js']);
+const staticFiles=new Set(['index.html','app.js','styles.css','catalog.js','catalog-added.js','model.js','icon.svg','tmdb-logo.svg','shared.js','drive-sync.js','trailers.js','watch-links.js','watch-links-expanded.js','poster-cache.js','preferences.js']);
 const MIME={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp'};
 export function openDB(path){
  if(path!==':memory:')mkdirSync(dirname(resolve(path)),{recursive:true,mode:0o700});
@@ -32,7 +32,7 @@ export function openDB(path){
  CREATE TABLE IF NOT EXISTS wishes (id TEXT PRIMARY KEY, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL, state TEXT NOT NULL CHECK(state IN ('pending','done')));
  CREATE TABLE IF NOT EXISTS wish_questions (id TEXT PRIMARY KEY, wish TEXT NOT NULL REFERENCES wishes(id) ON DELETE CASCADE, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL, candidate TEXT, url TEXT);
  CREATE TABLE IF NOT EXISTS wish_replies (id TEXT PRIMARY KEY, question TEXT NOT NULL REFERENCES wish_questions(id) ON DELETE CASCADE, user TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE, text TEXT NOT NULL, time TEXT NOT NULL);
- `);if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='avatar'))db.exec("ALTER TABLE users ADD COLUMN avatar TEXT NOT NULL DEFAULT ''");if(!db.prepare('PRAGMA table_info(wishes)').all().some(c=>c.name==='category'))db.exec("ALTER TABLE wishes ADD COLUMN category TEXT NOT NULL DEFAULT 'film'");return db;
+ `);if(!db.prepare('PRAGMA table_info(users)').all().some(c=>c.name==='avatar'))db.exec("ALTER TABLE users ADD COLUMN avatar TEXT NOT NULL DEFAULT ''");if(!db.prepare('PRAGMA table_info(wishes)').all().some(c=>c.name==='category'))db.exec("ALTER TABLE wishes ADD COLUMN category TEXT NOT NULL DEFAULT 'film'");if(!db.prepare('PRAGMA table_info(wishes)').all().some(c=>c.name==='result'))db.exec('ALTER TABLE wishes ADD COLUMN result TEXT');return db;
 }
 export function createUser(db,id,name,password,admin=false){
  if(!validUser.test(id)||Object.hasOwn(Object.prototype,id)||typeof name!=='string'||!name.trim()||name.trim().length>40||typeof password!=='string'||password.length<12||password.length>256)throw Error('Use account id (a-z,0-9,_,-), display name <= 40, password >=12 characters');
@@ -50,7 +50,10 @@ function sharedData(db,user){
  for(const row of db.prepare('SELECT user,film,status FROM statuses').all())if(filmIds.has(row.film))status[row.user][row.film]=row.status;
  for(const row of db.prepare('SELECT user,film,rating FROM ratings').all())if(filmIds.has(row.film))ratings[row.user][row.film]=row.rating;
  const comments=db.prepare('SELECT * FROM comments ORDER BY time,id').all().filter(c=>filmIds.has(c.film)).map(c=>({...c,spoiler:!!c.spoiler}));
- const wishes=db.prepare('SELECT * FROM wishes ORDER BY time DESC,id DESC').all().map(w=>({...w,clarifications:[]}));
+ const wishes=db.prepare('SELECT * FROM wishes ORDER BY time DESC,id DESC').all().map(({result,...w})=>{
+   let outcome;try{const saved=JSON.parse(result||'null');const clean=cleanWishResult(saved);if(clean)outcome={...clean,time:saved.time}}catch{}
+   return {...w,clarifications:[],...(outcome&&w.state==='done'&&w.category!=='feedback'?{result:outcome}:{})};
+ });
  const byWish=new Map(wishes.map(w=>[w.id,w])),byQuestion=new Map();
  for(const q of db.prepare('SELECT * FROM wish_questions ORDER BY rowid').all()){
    const question={id:q.id,user:q.user,time:q.time,text:q.text,...(q.candidate?{candidate:q.candidate}:{}),...(q.url?{url:q.url}:{}),replies:[]};
@@ -96,7 +99,9 @@ function applyAction(db,user,body){
      db.prepare('INSERT INTO wish_replies VALUES(?,?,?,?,?)').run(randomUUID(),q.id,user.id,action.text,now);
    }
  }else if(type==='wish-state'&&user.admin&&typeof id==='string'&&['pending','done'].includes(body.state)){
-   return !!db.prepare('UPDATE wishes SET state=? WHERE id=?').run(body.state,id).changes;
+   const w=db.prepare('SELECT category FROM wishes WHERE id=?').get(id);if(!w)return false;
+   let result=null;if(body.result!==undefined){const clean=cleanWishResult(body.result,filmIds);if(body.state!=='done'||w.category==='feedback'||!clean)return false;result=JSON.stringify({...clean,time:now})}
+   return !!db.prepare('UPDATE wishes SET state=?,result=? WHERE id=?').run(body.state,result,id).changes;
  }else return false;
  return true;
 }
