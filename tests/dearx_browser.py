@@ -12,8 +12,8 @@ with sync_playwright() as p:
         context=browser.new_context(viewport={'width':width,'height':900},service_workers='block')
         context.route('https://**',lambda route:route.abort())
         page=context.new_page();page.goto(url)
-        expect(page.locator('#grid .card-title').first).to_have_text('Дорогой Икс')
-        expect(page.locator('#grid .card-title').first).to_have_attribute('data-film','86342')
+        expect(page.locator('#grid .card-title[data-film="86342"]')).to_have_text('Дорогой Икс')
+        expect(page.locator('#grid .card-title[data-film="86342"]')).to_have_attribute('data-film','86342')
         for query in ['Дорогой Икс','Dear X','Chinaehaneun X','친애하는 X']:
             page.locator('#search').fill(query)
             expect(page.locator('#grid .card-title[data-film="86342"]')).to_have_count(1)

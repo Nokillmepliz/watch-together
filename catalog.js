@@ -2074,6 +2074,107 @@ export const catalog = [
     },
     "watch": null
   },
+  {
+    "id": "46570",
+    "title": "Милый дом",
+    "original": "Sweet Home · Seuwiteuhom (스위트홈)",
+    "year": "2020–2024",
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Ужасы",
+      "Триллер",
+      "Боевик",
+      "Фэнтези"
+    ],
+    "episodes": 26,
+    "runtime": 58,
+    "poster": "https://image.tmdb.org/t/p/w500/rnEGVn352QjUPyCq6BjbmdA4LUy.jpg",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/ssoSIZjv1zGIWT84tVCWJsqbF4t.jpg",
+    "description": "После семейной трагедии затворник Ча Хён Су переезжает в жилой комплекс Green Home. Когда люди начинают превращаться в чудовищ, жильцам приходится объединиться, чтобы выжить, а Хён Су — бороться с собственным превращением. Экранизация одноимённого вебтуна. Завершённый сериал: сезон 1 — 10 серий (2020), сезон 2 — 8 серий (2023), сезон 3 — 8 серий (2024). Всего 26 серий.",
+    "cast": [
+      "Сон Ган",
+      "Ли Джин Ук",
+      "Ли Си Ён",
+      "Ко Мин Си",
+      "Ли До Хён",
+      "Чин Ён",
+      "Ю О Сон",
+      "О Чон Сэ",
+      "Ким Му Ёль",
+      "Ким Син Рок"
+    ],
+    "stills": [
+      {
+        "url": "https://static.tvmaze.com/uploads/images/medium_landscape/289/723309.jpg",
+        "full": "https://static.tvmaze.com/uploads/images/original_untouched/289/723309.jpg",
+        "large": "https://static.tvmaze.com/uploads/images/original_untouched/289/723309.jpg",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "caption": "Сезон 1 · серия 2",
+        "sourceLabel": "TVmaze"
+      },
+      {
+        "url": "https://static.tvmaze.com/uploads/images/medium_landscape/289/723315.jpg",
+        "full": "https://static.tvmaze.com/uploads/images/original_untouched/289/723315.jpg",
+        "large": "https://static.tvmaze.com/uploads/images/original_untouched/289/723315.jpg",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "caption": "Сезон 1 · серия 8",
+        "sourceLabel": "TVmaze"
+      },
+      {
+        "url": "https://static.tvmaze.com/uploads/images/medium_landscape/489/1224885.jpg",
+        "full": "https://static.tvmaze.com/uploads/images/original_untouched/489/1224885.jpg",
+        "large": "https://static.tvmaze.com/uploads/images/original_untouched/489/1224885.jpg",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "caption": "Сезон 2 · серия 4",
+        "sourceLabel": "TVmaze"
+      },
+      {
+        "url": "https://static.tvmaze.com/uploads/images/medium_landscape/489/1224887.jpg",
+        "full": "https://static.tvmaze.com/uploads/images/original_untouched/489/1224887.jpg",
+        "large": "https://static.tvmaze.com/uploads/images/original_untouched/489/1224887.jpg",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "caption": "Сезон 2 · серия 6",
+        "sourceLabel": "TVmaze"
+      },
+      {
+        "url": "https://static.tvmaze.com/uploads/images/medium_landscape/528/1320138.jpg",
+        "full": "https://static.tvmaze.com/uploads/images/original_untouched/528/1320138.jpg",
+        "large": "https://static.tvmaze.com/uploads/images/original_untouched/528/1320138.jpg",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "caption": "Сезон 3 · серия 5",
+        "sourceLabel": "TVmaze"
+      }
+    ],
+    "source": "https://www.tvmaze.com/shows/46570/sweet-home",
+    "sourceLabel": "Карточка и кадры: TVmaze · постер и фон: TMDB",
+    "gallerySource": "https://www.tvmaze.com/shows/46570/sweet-home/episodes",
+    "stillsSource": "TVmaze",
+    "imageProvider": "TMDB · TVmaze",
+    "imageSources": {
+      "poster": "https://image.tmdb.org/t/p/original/rnEGVn352QjUPyCq6BjbmdA4LUy.jpg",
+      "posterOriginalWidth": 2000,
+      "posterOriginalHeight": 3000,
+      "posterReference": "https://www.themoviedb.org/tv/96648/images/posters",
+      "backdrop": "https://image.tmdb.org/t/p/original/ssoSIZjv1zGIWT84tVCWJsqbF4t.jpg",
+      "backdropOriginalWidth": 2048,
+      "backdropOriginalHeight": 1152,
+      "stills": [
+        "https://static.tvmaze.com/uploads/images/original_untouched/289/723309.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/289/723315.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/489/1224885.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/489/1224887.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/528/1320138.jpg"
+      ],
+      "galleryReference": "https://www.tvmaze.com/shows/46570/sweet-home/episodes"
+    },
+    "watch": null
+  },
   ...newCatalog
 ];
 
@@ -2086,7 +2187,7 @@ for(const f of catalog){
 
 // Verified publication order, newest first. Prepend only IDs of newly published
 // cards here; an old card edited in place keeps its original position.
-export const latestAddedIds=Object.freeze(['86342','91455','71197','9615173','206764','89784','89480','75589','1138111']);
+export const latestAddedIds=Object.freeze(['46570','86342','91455','71197','9615173','206764','89784','89480','75589','1138111']);
 const latestAddedRank=new Map(latestAddedIds.map((id,index)=>[id,index]));
 export const catalogByNewestAddition=[...catalog].sort((a,b)=>
   (latestAddedRank.get(a.id)??latestAddedIds.length)-(latestAddedRank.get(b.id)??latestAddedIds.length));

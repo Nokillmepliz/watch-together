@@ -40,12 +40,12 @@ test('follow-up galleries use real distinct scenes, with local fallback files',(
   assert.equal(new Set(f.stills.map(s=>s.large||s.full)).size,count);
   for(const s of f.stills){assert.ok(s.nativeWidth>0);assert.ok(existsSync(new URL('../'+s.full.replace(/^\.\//,''),import.meta.url)))}
  }
- assert.equal(catalog.length,146);
+ assert.equal(catalog.length,147);
  for(const f of catalog){
   assert.equal(f.stills.length,5,f.title);
   if(['206764','86342'].includes(f.id)) {
    assert.equal(new URL(f.backdrop).hostname,'1.vikiplatform.com');
-  } else if(['9615173','71197','91455'].includes(f.id)) {
+  } else if(['9615173','71197','91455','46570'].includes(f.id)) {
    assert.equal(new URL(f.backdrop).hostname,'image.tmdb.org');
   } else assert.ok(f.backdrop.startsWith('./assets/') && existsSync(new URL('../'+f.backdrop,import.meta.url)),f.title);
   assert.equal(new Set(f.stills.map(s=>s.full)).size,5,f.title);
@@ -139,4 +139,15 @@ test('Dear X has independent TVmaze identity and five distinct real BIFF press s
  assert.equal(f.stills.length,5);assert.equal(new Set(f.stills.map(s=>s.full)).size,5);
  for(const s of f.stills){assert.equal(s.nativeWidth,2000);assert.equal(s.nativeHeight,1333);assert.equal(s.sourceLabel,'BIFF');assert.ok(s.full.startsWith('https://www.biff.kr/9611_DATA/FILM_PHOTO/'));assert.equal(s.url,s.full);assert.ok(!s.uhd)}
  assert.equal(trailers[f.id],'62WcqUVFxS8');assert.deepEqual(confirmedWatchLinks(f.id).map(x=>x.label),['Movix','Viki']);
+});
+
+test('Sweet Home is one complete 26-episode series with actual scenes from all three seasons',()=>{
+ const matches=catalog.filter(f=>f.id==='46570');assert.equal(matches.length,1);const f=matches[0];
+ assert.equal(f.title,'Милый дом');assert.equal(f.year,'2020–2024');assert.equal(f.episodes,26);assert.equal(f.runtime,58);
+ for(const season of ['сезон 1 — 10 серий (2020)','сезон 2 — 8 серий (2023)','сезон 3 — 8 серий (2024)']) assert.ok(f.description.includes(season));
+ assert.equal(f.imageSources.posterOriginalWidth,2000);assert.equal(f.imageSources.posterOriginalHeight,3000);
+ assert.equal(f.imageSources.backdropOriginalWidth,2048);assert.equal(f.imageSources.backdropOriginalHeight,1152);
+ assert.equal(f.stills.length,5);assert.equal(new Set(f.stills.map(s=>s.full)).size,5);
+ for(const s of f.stills){assert.equal(s.nativeWidth,1920);assert.equal(s.nativeHeight,1080);assert.match(s.full,/^https:\/\/static\.tvmaze\.com\//);assert.ok(!s.uhd)}
+ assert.equal(trailers[f.id],'7rI56NmD33Y');assert.deepEqual(confirmedWatchLinks(f.id).map(x=>x.label),['Netflix']);
 });

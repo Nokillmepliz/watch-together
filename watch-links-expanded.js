@@ -32,4 +32,6 @@ watchLinks['91455'].push({label:'Netflix',url:'https://www.netflix.com/kr/title/
 addWatchPage('86342', 'Movix', 'https://movix.ru/series/dorogoj-iks-2025-11367762?page=1', 'Официальная страница просмотра через подписку Иви с кнопкой «Смотреть». Русский звук указан в каталоге Иви; воспроизведение и доступность в регионе требуют проверки.');
 addWatchPage('86342', 'Viki', 'https://www.viki.com/tv/41238c-dear-x', 'Официальная страница 12 серий с Viki Pass и английскими субтитрами; доступность в России и русский язык не подтверждены.');
 
+addWatchPage('46570', 'Netflix', 'https://www.netflix.com/title/81061734', 'Официальная страница всех трёх сезонов Netflix. Требуется подписка; доступ в России и русский звук не подтверждены.');
+
 export function confirmedWatchLinks(id){return (watchLinks[id]||[]).filter(x=>x.playable===true)}
