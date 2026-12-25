@@ -3,6 +3,7 @@ import {newTrailers} from './catalog-added.js?v=0.5.28';
 // on 2026-12-22; actual playback may vary by region or change over time.
 export const trailers = Object.freeze({
   ...newTrailers,
+  '64231': 'M0roNIisQ5w', // Netflix K-Content original trailer, English subtitles; oEmbed verified
   '18630': 'FDmU_lRxmH8', // SBS official second teaser; oEmbed verified
   '46570': '7rI56NmD33Y', // Netflix official S1 trailer, oEmbed verified
   '86342': '62WcqUVFxS8', // CJ ENM Global official original trailer; oEmbed verified

@@ -40,12 +40,12 @@ test('follow-up galleries use real distinct scenes, with local fallback files',(
   assert.equal(new Set(f.stills.map(s=>s.large||s.full)).size,count);
   for(const s of f.stills){assert.ok(s.nativeWidth>0);assert.ok(existsSync(new URL('../'+s.full.replace(/^\.\//,''),import.meta.url)))}
  }
- assert.equal(catalog.length,148);
+ assert.equal(catalog.length,149);
  for(const f of catalog){
   assert.equal(f.stills.length,5,f.title);
   if(['206764','86342'].includes(f.id)) {
    assert.equal(new URL(f.backdrop).hostname,'1.vikiplatform.com');
-  } else if(['9615173','71197','91455','46570','18630'].includes(f.id)) {
+  } else if(['9615173','71197','91455','46570','18630','64231'].includes(f.id)) {
    assert.equal(new URL(f.backdrop).hostname,'image.tmdb.org');
   } else assert.ok(f.backdrop.startsWith('./assets/') && existsSync(new URL('../'+f.backdrop,import.meta.url)),f.title);
   assert.equal(new Set(f.stills.map(s=>s.full)).size,5,f.title);
@@ -158,4 +158,15 @@ test('Scarlet Heart is the Korean 2016 series, not the Chinese original, with fi
  assert.match(f.original,/달의 연인 - 보보경심 려/);assert.equal(f.castRoles.length,10);
  assert.equal(f.stills.length,5);assert.equal(new Set(f.stills.map(x=>x.full)).size,5);assert.ok(f.stills.every(x=>x.nativeWidth===3840&&x.nativeHeight===2160&&x.uhd===x.full&&new URL(x.url).hostname==='image.tmdb.org'));
  assert.equal(trailers[f.id],'FDmU_lRxmH8');assert.deepEqual(confirmedWatchLinks(f.id).map(x=>x.label),['Viki','SBS']);
+});
+
+test('Crash Course in Romance has one exact 16-episode catalogue card and five distinct native scenes',()=>{
+ const matches=catalog.filter(f=>f.id==='64231');assert.equal(matches.length,1);const f=matches[0];
+ assert.equal(f.title,'Скандал одного дня');assert.equal(f.year,2023);assert.equal(f.episodes,16);assert.equal(f.runtime,73);
+ assert.equal(f.imageSources.posterOriginalWidth,1653);assert.equal(f.imageSources.posterOriginalHeight,2362);assert.equal(new URL(f.poster).hostname,'poc-cf-image.cjenm.com');
+ assert.equal(f.imageSources.backdropOriginalWidth,3840);assert.equal(f.imageSources.backdropOriginalHeight,2160);
+ assert.equal(f.stills.length,5);assert.equal(new Set(f.stills.map(s=>s.full)).size,5);
+ assert.deepEqual(f.stills.map(s=>[s.nativeWidth,s.nativeHeight]),[[3840,2160],[3392,1908],[1920,1080],[1920,1080],[1920,1080]]);
+ for(const s of f.stills){assert.match(s.full,/^https:\/\/image\.tmdb\.org\//)}
+ assert.equal(trailers[f.id],'M0roNIisQ5w');assert.deepEqual(confirmedWatchLinks(f.id).map(x=>x.label),['Netflix']);
 });

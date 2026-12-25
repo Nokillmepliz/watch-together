@@ -2326,6 +2326,108 @@ export const catalog = [
     },
     "watch": null
   },
+  {
+    "id": "64231",
+    "title": "Скандал одного дня",
+    "original": "Crash Course in Romance · Ускоренный курс романтики · Интенсивный курс любви · One Shot Scandal · Ilta Seukaendeul (일타 스캔들)",
+    "year": 2023,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Мелодрама",
+      "Комедия",
+      "Драма"
+    ],
+    "episodes": 16,
+    "runtime": 73,
+    "poster": "https://poc-cf-image.cjenm.com/public/pcms/photogroup/B120227516/kr/B120227516_photogroup_1675240467038.jpg",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/dK3JWHq0q6YnB3DHKVLIsKw3Z6b.jpg",
+    "backdropUhd": "https://image.tmdb.org/t/p/original/dK3JWHq0q6YnB3DHKVLIsKw3Z6b.jpg",
+    "description": "Бывшая спортсменка Нам Хэн Сон оставляет профессиональный спорт и открывает магазин домашних закусок. Желая помочь дочери поступить в университет, она сталкивается с миром дорогих частных школ и учителем математики Чхве Чи Ёлем, которого считают звездой среди репетиторов. Их непростое знакомство становится началом романтической истории на фоне жёсткой конкуренции за образование.",
+    "cast": [
+      "Чон До Ён",
+      "Чон Гён Хо",
+      "Но Юн Со",
+      "Ли Бон Рён",
+      "О Ый Сик",
+      "Син Джэ Ха",
+      "Чан Ён Нам",
+      "Ким Сон Ён",
+      "Хван Бо Ра",
+      "Ли Чхэ Мин"
+    ],
+    "stills": [
+      {
+        "url": "https://image.tmdb.org/t/p/w300/vnuTOII61yBOgfEL2JpoevahTKY.jpg",
+        "full": "https://image.tmdb.org/t/p/original/vnuTOII61yBOgfEL2JpoevahTKY.jpg",
+        "large": "https://image.tmdb.org/t/p/original/vnuTOII61yBOgfEL2JpoevahTKY.jpg",
+        "nativeWidth": 3840,
+        "nativeHeight": 2160,
+        "caption": "Кадр из сериала 1",
+        "sourceLabel": "TMDB",
+        "uhd": "https://image.tmdb.org/t/p/original/vnuTOII61yBOgfEL2JpoevahTKY.jpg"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/z0qLUlQqMMPzu14ukxRVxs9iEqp.jpg",
+        "full": "https://image.tmdb.org/t/p/original/z0qLUlQqMMPzu14ukxRVxs9iEqp.jpg",
+        "large": "https://image.tmdb.org/t/p/original/z0qLUlQqMMPzu14ukxRVxs9iEqp.jpg",
+        "nativeWidth": 3392,
+        "nativeHeight": 1908,
+        "caption": "Кадр из сериала 2",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/nY91xHGBHBF66Hrgz0bm8QqYo1J.jpg",
+        "full": "https://image.tmdb.org/t/p/original/nY91xHGBHBF66Hrgz0bm8QqYo1J.jpg",
+        "large": "https://image.tmdb.org/t/p/original/nY91xHGBHBF66Hrgz0bm8QqYo1J.jpg",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "caption": "Кадр из сериала 3",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/u4WI0Yf4vc3pd8i66HeETJQ4a9a.jpg",
+        "full": "https://image.tmdb.org/t/p/original/u4WI0Yf4vc3pd8i66HeETJQ4a9a.jpg",
+        "large": "https://image.tmdb.org/t/p/original/u4WI0Yf4vc3pd8i66HeETJQ4a9a.jpg",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "caption": "Кадр из сериала 4",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/exGBa2mjAWFRuHjPzKmBbXgSnOt.jpg",
+        "full": "https://image.tmdb.org/t/p/original/exGBa2mjAWFRuHjPzKmBbXgSnOt.jpg",
+        "large": "https://image.tmdb.org/t/p/original/exGBa2mjAWFRuHjPzKmBbXgSnOt.jpg",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "caption": "Кадр из сериала 5",
+        "sourceLabel": "TMDB"
+      }
+    ],
+    "source": "https://www.tvmaze.com/shows/64231/crash-course-in-romance",
+    "sourceLabel": "Карточка: TVmaze · постер: tvN · кадры: TMDB",
+    "gallerySource": "https://jinjja.de/serien/crash-course-in-romance",
+    "stillsSource": "TMDB",
+    "imageProvider": "tvN · TMDB",
+    "imageSources": {
+      "poster": "https://poc-cf-image.cjenm.com/public/pcms/photogroup/B120227516/kr/B120227516_photogroup_1675240467038.jpg",
+      "posterOriginalWidth": 1653,
+      "posterOriginalHeight": 2362,
+      "posterReference": "https://tvn.cjenm.com/ko/crashcourseinromance/photo1/",
+      "backdrop": "https://image.tmdb.org/t/p/original/dK3JWHq0q6YnB3DHKVLIsKw3Z6b.jpg",
+      "backdropOriginalWidth": 3840,
+      "backdropOriginalHeight": 2160,
+      "stills": [
+        "https://image.tmdb.org/t/p/original/vnuTOII61yBOgfEL2JpoevahTKY.jpg",
+        "https://image.tmdb.org/t/p/original/z0qLUlQqMMPzu14ukxRVxs9iEqp.jpg",
+        "https://image.tmdb.org/t/p/original/nY91xHGBHBF66Hrgz0bm8QqYo1J.jpg",
+        "https://image.tmdb.org/t/p/original/u4WI0Yf4vc3pd8i66HeETJQ4a9a.jpg",
+        "https://image.tmdb.org/t/p/original/exGBa2mjAWFRuHjPzKmBbXgSnOt.jpg"
+      ],
+      "galleryReference": "https://jinjja.de/serien/crash-course-in-romance"
+    },
+    "watch": null
+  },
   ...newCatalog
 ];
 
@@ -2338,7 +2440,7 @@ for(const f of catalog){
 
 // Verified publication order, newest first. Prepend only IDs of newly published
 // cards here; an old card edited in place keeps its original position.
-export const latestAddedIds=Object.freeze(['18630','46570','86342','91455','71197','9615173','206764','89784','89480','75589','1138111']);
+export const latestAddedIds=Object.freeze(['64231','18630','46570','86342','91455','71197','9615173','206764','89784','89480','75589','1138111']);
 const latestAddedRank=new Map(latestAddedIds.map((id,index)=>[id,index]));
 export const catalogByNewestAddition=[...catalog].sort((a,b)=>
   (latestAddedRank.get(a.id)??latestAddedIds.length)-(latestAddedRank.get(b.id)??latestAddedIds.length));

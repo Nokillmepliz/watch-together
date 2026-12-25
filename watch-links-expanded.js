@@ -38,4 +38,6 @@ addWatchPage('18630', 'Viki', 'https://www.viki.com/tv/40923c-moon-lovers-scarle
 addWatchPage('18630', 'SBS', 'https://programs.sbs.co.kr/drama/scarletheart/vods/52264', 'Официальная корейская страница всех серий, вещатель указывает бесплатные VOD; русский язык и доступ за пределами Кореи не подтверждены.');
 watchLinks['18630'].push({label:'Wink',url:'https://wink.ru/series/aloe-serdtse-year-2016',note:'В каталоге указано, что сериал пока недоступен.',playable:false});
 
+addWatchPage('64231', 'Netflix', 'https://www.netflix.com/title/81649877', 'Официальная страница всех 16 серий Netflix. Требуется подписка; доступ в России и русский звук не подтверждены.');
+
 export function confirmedWatchLinks(id){return (watchLinks[id]||[]).filter(x=>x.playable===true)}

@@ -12,8 +12,8 @@ with sync_playwright() as p:
         context=browser.new_context(viewport={'width':width,'height':900},service_workers='block')
         context.route('https://**',lambda route:route.abort())
         page=context.new_page();page.goto(url)
-        expect(page.locator('#grid .card-title').first).to_have_text('Алое сердце')
-        expect(page.locator('#grid .card-title').first).to_have_attribute('data-film','18630')
+        expect(page.locator('#grid .card-title[data-film="18630"]')).to_have_text('Алое сердце')
+        expect(page.locator('#grid .card-title[data-film="18630"]')).to_have_attribute('data-film','18630')
         for query in ['Алое сердце','Moon Lovers','Scarlet Heart Ryeo','Алые сердца: Корё','달의 연인']:
             page.locator('#search').fill(query)
             expect(page.locator('#grid .card-title[data-film="18630"]')).to_have_count(1)
