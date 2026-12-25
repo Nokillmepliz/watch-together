@@ -90,6 +90,7 @@ export function unreadNotifications(state){
   const q=w.clarifications?.at(-1);
   return w.user===state.profile&&w.state==='pending'&&q&&!(q.replies?.length)?[{kind:'wish',id:w.id,question:q.id,time:q.time,candidate:q.candidate||''}]:[];
  });
+ const feedback=state.wishes.flatMap(w=>w.category==='feedback'&&w.user===state.profile?(w.messages||[]).filter(m=>m.author==='assistant'&&!read.has(m.id)).map(m=>({kind:'feedback',id:m.id,ticket:w.id,time:m.time,status:m.status})):[]);
  const comments=state.comments.filter(c=>c.user!==state.profile&&!read.has(c.id)).map(c=>({kind:'comment',id:c.id,film:c.film,user:c.user,time:c.time}));
- return [...wishes,...comments].sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
+ return [...wishes,...feedback,...comments].sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
 }

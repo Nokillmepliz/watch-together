@@ -396,3 +396,28 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .wish-result-group>strong{font-size:13px;color:var(--green)}
 .wish-result-link{overflow-wrap:anywhere;max-width:100%;margin:0}
 .wish-result-group>.hint{flex-basis:100%}
+
+/* Private feedback conversations, following the existing warm/soft theme. */
+.feedback-subject{font-size:16px;margin:12px 0 0;overflow-wrap:anywhere}
+.feedback-thread{display:grid;gap:12px;margin:16px 0;padding-top:12px;border-top:1px solid var(--line);min-width:0}
+.feedback-message{padding:12px 14px;border:1px solid var(--line);border-radius:11px;background:#1f222b;min-width:0;scroll-margin-top:135px}
+.feedback-message.assistant{border-left:3px solid var(--accent);background:#efb76d0d}
+.feedback-message:focus{outline:2px solid #81b8fb;outline-offset:3px}
+.feedback-message p{white-space:pre-wrap;overflow-wrap:anywhere}
+.feedback-reply-form{display:grid;gap:8px;margin:14px 0 0;padding-top:12px;border-top:1px solid var(--line)}
+.feedback-draft{display:grid;gap:5px;margin:10px 0;min-width:0}
+.feedback-attach{position:relative;display:inline-flex;align-items:center;width:max-content;max-width:100%;padding:8px 12px;border:1px solid var(--line);border-radius:8px;cursor:pointer;color:var(--text);background:var(--surface2)}
+.feedback-attach:focus-within{outline:2px solid #81b8fb}
+.feedback-attach input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.feedback-file-list{display:grid;gap:5px}
+.feedback-file{display:flex;align-items:center;gap:8px;flex-wrap:wrap;min-width:0;padding:5px 8px;border-radius:8px;background:#161820}
+.feedback-file button:first-child{max-width:100%;text-align:left;overflow-wrap:anywhere}
+.feedback-file button.delete{margin-left:auto}
+.feedback-attachments{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.feedback-file-button{max-width:100%;white-space:normal;overflow-wrap:anywhere;text-align:left}
+.feedback-file-button small{color:var(--muted)}
+.feedback-unread{color:#94cee5}
+.pill.declined{color:#e1a1af;border-color:#e1a1af44;background:#e1a1af10}
+#feedback-image-view{min-width:0}
+#feedback-image-view img{display:block;width:100%;height:auto;object-fit:contain;max-height:70vh;background:#101217}
+#modal:has(#feedback-image-view){width:min(94vw,1100px)}

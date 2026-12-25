@@ -1,3 +1,4 @@
+import {FEEDBACK_ATTACHMENT_TAB,MAX_ATTACHMENT_BYTES,attachmentName,cleanFeedbackAction,cleanAttachments,attachmentRows,appendedAttachmentStart,decodeAttachment,feedbackAttachmentRefs} from './feedback.js?v=0.5.27';
 // Browser-only private shared mode. Google Drive ACLs restrict the spreadsheet
 // to trusted participants; the event log is not a security boundary between editors.
 export const DRIVE_SCOPE='https://www.googleapis.com/auth/drive.file';
@@ -51,7 +52,8 @@ const cleanAction=(body,filmIds)=>{
   if(body?.type==='status'&&film&&STATUSES.has(body.status))return {type:'status',film,status:body.status};
   if(body?.type==='rating'&&film&&Number.isInteger(body.rating)&&body.rating>=0&&body.rating<=10)return {type:'rating',film,rating:body.rating};
   if(body?.type==='comment'&&film){const text=textField(body.text,1500);return text?{type:'comment',film,text,spoiler:body.spoiler===true}:null}
-  if(['wish','feedback'].includes(body?.type)){const text=textField(body.text,2000);return text?{type:body.type,text}:null}
+  if(body?.type==='wish'){const text=textField(body.text,2000);return text?{type:body.type,text}:null}
+  if(['feedback','feedback-reply','feedback-answer'].includes(body?.type))return cleanFeedbackAction(body);
   if(['delete-comment','delete-wish','notification-read'].includes(body?.type)&&typeof body.id==='string'&&EVENT_ID.test(body.id))return {type:body.type,id:body.id};
   if(body?.type==='wish-state'&&typeof body.id==='string'&&EVENT_ID.test(body.id)&&['pending','done'].includes(body.state)){
     const action={type:'wish-state',id:body.id,state:body.state};
@@ -102,10 +104,20 @@ export function replayDriveRows(rows,actor,filmIds=null){
     }else if(a.type==='comment'){
       comments.push({id,film:a.film,user:who,text:a.text,time,spoiler:a.spoiler});
     }else if(a.type==='notification-read'){
-      if(!comments.some(c=>c.id===a.id&&c.user!==who))continue;
+      if(!comments.some(c=>c.id===a.id&&c.user!==who)&&!wishes.some(w=>w.category==='feedback'&&w.user===who&&w.messages?.some(m=>m.id===a.id&&m.author==='assistant')))continue;
       if(who===actor)notificationReads.add(a.id);
     }else if(a.type==='wish'||a.type==='feedback'){
-      wishes.unshift({id,user:who,text:a.text,time,state:'pending',clarifications:[],...(a.type==='feedback'?{category:'feedback'}:{})});
+      wishes.unshift({id,user:who,text:a.text,time,state:'pending',clarifications:[],...(a.type==='feedback'?{category:'feedback',feedbackStatus:'new',subject:a.subject||'',attachments:a.attachments||[],messages:[]}:{})});
+    }else if(a.type==='feedback-reply'||a.type==='feedback-answer'){
+      const wish=wishes.find(w=>w.id===a.id&&w.category==='feedback');if(!wish)continue;
+      if(a.type==='feedback-reply'){
+        if(wish.user!==who)continue;
+        wish.feedbackStatus='new';wish.state='pending';
+      }else{
+        if(!profiles[who].admin)continue;
+        wish.feedbackStatus=a.status;wish.state=['done','declined'].includes(a.status)?'done':'pending';
+      }
+      wish.messages.push({id,user:who,author:a.type==='feedback-answer'?'assistant':'visitor',time,text:a.text,attachments:a.attachments||[],...(a.status?{status:a.status}:{}),...(a.link?{link:a.link}:{})});
     }else if(a.type==='delete-comment'||a.type==='delete-wish'){
       const list=a.type==='delete-comment'?comments:wishes;const i=list.findIndex(x=>x.id===a.id&&x.user===who);
       if(i<0)continue;list.splice(i,1);
@@ -120,17 +132,19 @@ export function replayDriveRows(rows,actor,filmIds=null){
       }
     }else if(a.type==='wish-state'){
       if(!profiles[who].admin)continue;const wish=wishes.find(x=>x.id===a.id);if(!wish||a.result&&wish.category==='feedback')continue;
-      wish.state=a.state;if(a.result)wish.result={...a.result,time};else delete wish.result;
+      wish.state=a.state;if(wish.category==='feedback')wish.feedbackStatus=a.state==='done'?'done':'new';if(a.result)wish.result={...a.result,time};else delete wish.result;
     }
     applied.add(id);
   }
   const member=Object.hasOwn(profiles,actor)?profiles[actor]:null;
-  return {data:{mode:'shared',user:member?{id:actor,name:member.name,admin:member.admin}:null,profiles,state:{version:1,profile:actor,status,ratings,comments,wishes,notificationReads:[...notificationReads].filter(id=>comments.some(c=>c.id===id))}},seen,applied};
+  return {data:{mode:'shared',user:member?{id:actor,name:member.name,admin:member.admin}:null,profiles,state:{version:1,profile:actor,status,ratings,comments,wishes,notificationReads:[...notificationReads].filter(id=>comments.some(c=>c.id===id)||wishes.some(w=>w.messages?.some(m=>m.id===id&&m.author==='assistant')))}},seen,applied};
 }
 function allowed(action,data){
   if(!data.user||!action||action.type==='join')return false;
   const {state,user}=data;
-  if(action.type==='notification-read')return state.comments.some(c=>c.id===action.id&&c.user!==user.id);
+  if(action.type==='notification-read')return state.comments.some(c=>c.id===action.id&&c.user!==user.id)||state.wishes.some(w=>w.category==='feedback'&&w.user===user.id&&w.messages?.some(m=>m.id===action.id&&m.author==='assistant'));
+  if(action.type==='feedback-answer')return false; // only the configured assistant writes these through the private connector
+  if(action.type==='feedback-reply')return state.wishes.some(w=>w.id===action.id&&w.category==='feedback'&&w.user===user.id);
   if(action.type==='delete-comment')return state.comments.some(c=>c.id===action.id&&c.user===user.id);
   if(action.type==='delete-wish')return state.wishes.some(w=>w.id===action.id&&w.user===user.id);
   if(action.type==='wish-clarify')return user.admin&&state.wishes.some(w=>w.id===action.id&&w.state==='pending');
@@ -314,6 +328,30 @@ export class DriveSyncClient{
     };
     const [rows,iconRows]=await Promise.all([read(PRIVATE_LINKS_RANGE),read(PRIVATE_ICONS_RANGE)]);
     return {links:parsePrivateLinks(rows,this.filmIds),icons:parsePrivateIcons(iconRows)};
+  }
+  feedbackRange(c,range='A:C'){return 'https://sheets.googleapis.com/v4/spreadsheets/'+encodeURIComponent(c.fileId)+'/values/'+encodeURIComponent("'"+FEEDBACK_ATTACHMENT_TAB+"'!"+range)}
+  async uploadFeedbackImage(file){
+    const c=this.requireConnection(),generation=this.generation;
+    if(!this.last?.data.user||!file||!attachmentName(file.name)||file.size>MAX_ATTACHMENT_BYTES||file.size<12)throw problem('INVALID_ACTION','Выберите PNG, JPG или WebP до 1 МБ.');
+    const bytes=new Uint8Array(await file.arrayBuffer());if(bytes.length!==file.size)throw problem('INVALID_ACTION','Не удалось прочитать изображение.');
+    const id=this.uuid(),rows=attachmentRows(id,bytes,file.type);
+    if(c!==this.connection||generation!==this.generation)throw problem('CANCELED','Подключение изменилось.');
+    let response;try{response=await this.api(this.feedbackRange(c)+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',c.token,{method:'POST',body:JSON.stringify({majorDimension:'ROWS',values:rows})})}
+    catch(e){if(e.code==='NOT_FOUND'||e.code==='API')throw problem('ATTACHMENTS_UNAVAILABLE','Хранилище вложений недоступно. Текст сообщения можно отправить отдельно.',e);throw e}
+    if(c!==this.connection||generation!==this.generation)throw problem('CANCELED','Подключение изменилось.');
+    const ref={id,name:attachmentName(file.name),mime:file.type,size:file.size,start:appendedAttachmentStart(response,rows.length),count:rows.length};
+    if(!cleanAttachments([ref]))throw problem('RESPONSE','Некорректный адрес сохранённого изображения.');
+    return ref;
+  }
+  async readFeedbackImage(ref){
+    const c=this.requireConnection(),generation=this.generation;
+    const valid=cleanAttachments([ref]);
+    const authorized=valid&&this.last?.data.user&&this.last.data.state.wishes.some(w=>w.category==='feedback'&&feedbackAttachmentRefs(w).some(a=>JSON.stringify(a)===JSON.stringify(valid[0])));
+    if(!authorized)throw problem('PERMISSION','Изображение недоступно.');
+    const a=valid[0],range='A'+a.start+':C'+(a.start+a.count-1);
+    const response=await this.api(this.feedbackRange(c,range)+'?valueRenderOption=UNFORMATTED_VALUE',c.token);
+    if(c!==this.connection||generation!==this.generation)throw problem('CANCELED','Подключение изменилось.');
+    return new Blob([decodeAttachment(response.values||[],a)],{type:a.mime});
   }
   async append(op,c=this.requireConnection()){
     return this.api(this.url(c.fileId)+':append?valueInputOption=RAW&insertDataOption=INSERT_ROWS',c.token,{method:'POST',body:JSON.stringify({majorDimension:'ROWS',values:[encodeEvent(op)]})});
