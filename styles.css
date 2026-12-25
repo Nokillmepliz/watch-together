@@ -434,11 +434,24 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .actor-link{display:inline-flex;align-items:center;gap:5px;border:1px solid #efb76d42;border-radius:22px;background:#1a1b24b0;color:var(--accent);font-size:13px;font-weight:600;padding:6px 12px;line-height:1.3}
 .actor-link:hover,.actor-link:focus-visible{border-color:var(--accent);background:#efb76d20}
 .actor-link span{font-size:12px;opacity:.8}
-.actor-hero{display:grid;grid-template-columns:minmax(0,365px) minmax(0,1fr);gap:30px;align-items:center;background:radial-gradient(ellipse at 2% 12%,#3b2b3559,transparent 58%),var(--surface);padding:30px}
-.actor-portraits{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,.8fr);gap:14px;align-items:end}
-.actor-portrait,.actor-character-photo{display:block;position:relative;overflow:hidden;border-radius:14px;border:1px solid var(--line);background:#15171e;aspect-ratio:3/4}
-.actor-portrait img,.actor-character-photo img{width:100%;height:100%;object-fit:cover;display:block}
-.actor-character-photo span{position:absolute;inset:auto 0 0;background:#14161de8;color:#f5ece6;padding:8px 7px;font-size:11px;line-height:1.3;text-align:center}
+.actor-hero{display:grid;grid-template-columns:minmax(0,min(50%,680px)) minmax(0,1fr);gap:28px;align-items:center;background:radial-gradient(ellipse at 2% 12%,#3b2b3559,transparent 58%),var(--surface);padding:24px 28px}
+.actor-portraits{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start;min-width:0;width:100%}
+.actor-photo-card{margin:0;min-width:0;display:grid;gap:8px}
+.actor-portrait,.actor-character-photo{display:block;position:relative;overflow:hidden;border-radius:14px;border:1px solid #ffffff26;background:#15171e;box-shadow:0 12px 30px #0004;aspect-ratio:3/4;width:100%;padding:0}
+.actor-portrait img,.actor-character-photo img{width:100%;height:100%;object-fit:cover;object-position:center 36%;display:block}
+.actor-portrait:hover,.actor-character-photo:hover{border-color:var(--accent)}
+.actor-photo-caption{font-size:14px;line-height:1.3;text-align:center;font-weight:650;color:var(--text);overflow-wrap:anywhere}
+.actor-photo-zoom{position:absolute;right:9px;bottom:9px;width:32px;height:32px;display:grid;place-items:center;border:1px solid #ffffff36;border-radius:9px;background:#14161de8;color:var(--text);pointer-events:none}
+.actor-photo-zoom svg{width:18px;height:18px}
+.actor-portrait:hover .actor-photo-zoom,.actor-character-photo:hover .actor-photo-zoom{color:var(--accent);border-color:var(--accent)}
+@media(min-width:1550px){.actor-hero{grid-template-columns:minmax(0,min(46%,700px)) minmax(0,1fr);padding:24px 28px}}
+/* Actor mode alone keeps a backdrop on phones; originals are contained in the viewer. */
+#lightbox.actor-photo-lightbox{width:min(calc(100vw - 24px),1100px);max-width:calc(100vw - 24px);height:min(92dvh,1100px);max-height:92dvh;border:1px solid #ffffff24;border-radius:15px}
+#lightbox.poster-lightbox{width:calc(100vw - 24px);max-width:calc(100vw - 24px);height:92dvh;max-height:92dvh;border:1px solid #ffffff24;border-radius:15px}
+#lightbox.actor-photo-lightbox .gallery-stage,#lightbox.poster-lightbox .gallery-stage{padding:10px 0}
+#lightbox.actor-photo-lightbox .gallery-footer,#lightbox.poster-lightbox .gallery-footer{flex-wrap:wrap;gap:6px 12px;padding:8px 12px}
+#lightbox.actor-photo-lightbox img,#lightbox.poster-lightbox img{object-fit:contain;object-position:center}
+#lightbox.actor-photo-lightbox .gallery-stage:has(#large-image.image-error)::after,#lightbox.poster-lightbox .gallery-stage:has(#large-image.image-error)::after{content:"Фото недоступно";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);color:var(--muted);pointer-events:none}
 .actor-summary{min-width:0}.actor-summary h1{font-size:clamp(28px,4vw,47px);letter-spacing:-1.6px;margin:6px 0 2px;line-height:1.12}
 .actor-summary .original{color:var(--muted);font-size:16px;margin:0 0 18px}.actor-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;max-width:680px;margin:20px 0}
 .actor-stats>div{background:#1518209c;border:1px solid var(--line);border-radius:13px;padding:13px 15px;display:grid;gap:4px;min-width:0;align-content:center}
@@ -446,16 +459,16 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .actor-filmography{margin-top:30px}.actor-sort-label{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:13px;flex-wrap:wrap}
 .actor-sort-label select{background:var(--surface);color:var(--text);border:1px solid var(--line);padding:10px;border-radius:10px;max-width:100%}
 .actor-filmography .section-head{margin-bottom:15px}.actor-filters{margin-bottom:8px}.actor-explanation{margin:0 0 22px}
-.actor-credit-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.actor-credit{display:grid;grid-template-columns:92px minmax(0,1fr);gap:16px;align-items:stretch;border:1px solid var(--line);border-radius:14px;padding:13px;background:var(--surface);min-width:0}
+/* Same .grid/.card/.card-body/.card-title rules as the main catalogue;
+   only the credit-specific metadata and actions are added. */
 .actor-credit.in-library{border-color:#82c3a04d}
-.actor-credit-poster{position:relative;aspect-ratio:2/3;width:100%;height:auto;overflow:hidden;border-radius:9px;background:#15171e;border:1px solid #ffffff0f;align-self:start}
-.actor-credit-poster span{position:absolute;inset:0;display:grid;place-items:center;font-size:10px;text-align:center;color:var(--muted);padding:5px;line-height:1.2}
+.actor-credit-poster{position:relative;aspect-ratio:2/3;width:100%;height:auto;overflow:hidden;background:linear-gradient(140deg,#5b4b55,#232934)}
+.actor-credit-poster span{position:absolute;inset:0;display:grid;place-items:center;text-align:center;color:var(--text);font-weight:650;padding:12px;line-height:1.3;overflow-wrap:anywhere}
 .actor-credit-poster img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.actor-credit-content{min-width:0;display:flex;flex-direction:column;gap:5px}
+.actor-credit-content{min-width:0}
 .actor-credit-head{display:flex;justify-content:space-between;align-items:center;gap:5px;flex-wrap:wrap}.actor-credit-type{font-size:12px;color:var(--muted)}
 .actor-rating{color:var(--accent);font-size:13px;font-weight:700;white-space:nowrap}.actor-rating small{color:var(--muted);font-size:10px;margin-left:2px}.actor-rating.unrated{color:var(--muted);font-size:11px;font-weight:400}
-.actor-credit h3{margin:0;font-size:17px;font-weight:700;overflow-wrap:anywhere;line-height:1.25}.actor-credit-original{font-size:12px;color:var(--muted);margin:0}
+.actor-credit h3{margin:0;min-width:0}.actor-credit-original{font-size:12px;color:var(--muted);margin:0}
 .actor-credit-role{display:flex;gap:5px;align-items:center;flex-wrap:wrap;font-size:12px;color:#d4d1d6;margin:4px 0}
 .actor-role-pill{border-radius:15px;padding:3px 7px;border:1px solid #ffffff22;font-size:11px;white-space:normal;color:var(--muted)}
 .actor-role-pill.lead,.actor-role-pill.main{color:var(--accent);border-color:#efb76d4d}.actor-role-pill.guest{color:var(--blue)}
@@ -464,9 +477,8 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .actor-open-card{color:var(--green);background:#82c3a013;border:1px solid #82c3a04d}.actor-open-card:hover{background:#82c3a02b;border-color:var(--green)}
 .actor-request-button{color:var(--accent);background:#efb76d13;border:1px solid #efb76d44}.actor-request-button:hover{background:#efb76d2b;border-color:var(--accent)}.actor-request-button:disabled{opacity:.55}
 .actor-request-queued{color:var(--green);border:1px solid #82c3a033;background:#82c3a00b}.actor-credit-source{color:var(--muted);font-size:11px;text-decoration:underline;text-underline-offset:2px}
-@media(min-width:1550px){.actor-credit-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media(max-width:850px){.actor-hero{grid-template-columns:minmax(0,250px) minmax(0,1fr);gap:18px;padding:20px}.actor-credit-grid{grid-template-columns:1fr}}
-@media(max-width:600px){.actor-hero{grid-template-columns:1fr;gap:14px;padding:18px}.actor-portraits{grid-template-columns:minmax(0,1fr) minmax(0,.65fr);max-width:280px}.actor-summary h1{font-size:32px}.actor-stats{gap:7px;margin:14px 0}.actor-stats>div{padding:10px 8px}.actor-stats strong{font-size:20px}.actor-stats span{font-size:10px}.actor-credit{grid-template-columns:75px minmax(0,1fr);gap:12px;padding:11px}.actor-credit h3{font-size:16px}.actor-credit-actions{gap:5px}.actor-hero .actor-character-photo span{font-size:10px}}
+@media(max-width:850px){.actor-hero{grid-template-columns:1fr;gap:20px;padding:18px 20px}.actor-portraits{max-width:540px;justify-self:center}}
+@media(max-width:600px){.actor-hero{gap:14px;padding:14px}.actor-portraits{gap:10px}.actor-photo-card{gap:6px}.actor-photo-caption{font-size:13px}.actor-photo-zoom{width:28px;height:28px;right:7px;bottom:7px}.actor-photo-zoom svg{width:16px;height:16px}.actor-summary h1{font-size:32px}.actor-stats{gap:7px;margin:14px 0}.actor-stats>div{padding:10px 8px}.actor-stats strong{font-size:20px}.actor-stats span{font-size:10px}.actor-credit-actions{gap:5px;align-items:stretch;flex-direction:column}.actor-open-card,.actor-request-button,.actor-request-queued{display:flex;width:100%;justify-content:center;text-align:center}}
 .participant-link{margin-left:5px}.participant-panel{margin-top:20px;scroll-margin-top:85px}.participant-panel:focus{outline:2px solid #efb76d80;outline-offset:3px}.participant-groups{display:grid;gap:12px}.participant-group{border-radius:12px;border:1px solid var(--line);background:#171a22;overflow:hidden}.participant-group summary{cursor:pointer;display:flex;align-items:center;gap:10px;padding:13px 15px;list-style:none}.participant-group summary::-webkit-details-marker{display:none}.participant-group summary:after{content:'›';font-size:20px;color:var(--muted);margin-left:3px;transform:rotate(90deg)}.participant-group[open] summary:after{transform:rotate(-90deg)}.participant-group summary strong{font-size:15px;flex:1}.participant-group summary span{color:var(--accent);font-size:13px;font-weight:650}.participant-names{list-style:none;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:7px;margin:0;padding:5px 15px 15px}.participant-names li{border:1px solid #ffffff0f;border-radius:8px;color:#dedbe1;background:#20232b;font-size:13px;padding:8px 10px;overflow-wrap:anywhere}.participant-group .source-links{padding:0 15px 15px;margin-top:0}.participant-group .source-link{font-size:11px}@media(max-width:600px){.participant-names{grid-template-columns:repeat(2,minmax(0,1fr))}.participant-names li{font-size:12px;padding:7px}.participant-panel{padding:17px}}
 
 /* Film wish continuation: preserves old result links and each message. */
@@ -483,3 +495,104 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .series-parts-list time{color:var(--muted);font-size:13px}
 
 .actor-portrait:has(img.image-error)::before,.actor-character-photo:has(img.image-error)::before{content:"Фото недоступно";position:absolute;inset:0;display:grid;place-items:center;color:var(--muted);font-size:12px;padding:12px;text-align:center}
+
+/* The main detail poster now opens the same image viewer without changing its layout. */
+.detail-poster-trigger{display:block;position:relative;width:100%;min-width:0;aspect-ratio:2/3;padding:0;background:transparent;border-radius:13px;line-height:0}
+.detail-poster-trigger .detail-poster{display:block;width:100%;height:100%;object-fit:cover}
+.detail-poster-trigger:hover .detail-poster{border-color:var(--accent)}
+.detail-poster-trigger:hover .actor-photo-zoom{color:var(--accent);border-color:var(--accent)}
+.detail-poster-trigger:has(img.image-error)::before{content:"Постер недоступен";position:absolute;inset:0;display:grid;place-items:center;padding:8px;text-align:center;line-height:1.4;color:var(--muted);background:var(--surface2);border-radius:13px;font-size:12px}
+@media(min-width:1024px){.detail-poster-trigger{height:100%;align-self:stretch}}
+@media (min-width:600px) and (max-width:1023px), (min-width:1024px) and (max-width:1199px) and (pointer:coarse){.detail-hero .detail-poster-trigger{grid-column:1;grid-row:1;width:100%;height:auto;aspect-ratio:2/3;align-self:start}}
+
+/* Filmography: horizontal compact works, larger portrait and no empty spacer.
+   The main library's responsive grid rhythm is kept without vertical poster
+   cards or image zoom actions on these work entries. */
+.actor-credit-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,440px),1fr));gap:14px}
+.actor-credit{display:grid;grid-template-columns:clamp(100px,8.5vw,142px) minmax(0,1fr) auto;align-items:stretch}
+.actor-credit-poster{aspect-ratio:2/3;width:100%;height:auto;align-self:start}
+.actor-credit-content{padding:12px 10px;display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0;overflow-wrap:anywhere}
+.actor-credit-actions{flex-direction:column;align-items:flex-end;justify-content:center;flex-wrap:nowrap;gap:8px;margin:0;padding:12px 12px 12px 0;max-width:145px}
+.actor-credit-actions>div{max-width:100%}
+.actor-credit-actions .actor-open-card,.actor-credit-actions .actor-request-button,.actor-credit-actions .actor-request-queued{width:auto;max-width:100%;white-space:normal;text-align:center;justify-content:center}
+.actor-biography{margin-top:24px}.actor-biography p{max-width:110ch;font-size:var(--description-size,16px);line-height:1.75;color:var(--text);margin:10px 0}
+@media(min-width:2400px){
+ .actor-credit-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,480px),1fr));gap:20px}
+ .actor-credit{grid-template-columns:154px minmax(0,1fr) auto}
+ .actor-credit-content{padding:16px 13px}
+}
+@media(max-width:600px){
+ .actor-credit-grid{grid-template-columns:1fr;gap:10px}
+ .actor-credit{grid-template-columns:100px minmax(0,1fr);grid-template-rows:1fr auto}
+ .actor-credit-poster{grid-row:1 / 3;align-self:stretch;height:100%;aspect-ratio:auto;min-height:150px}
+ .actor-credit-content{padding:9px 10px 4px;gap:4px}
+ .actor-credit-actions{grid-column:2;flex-direction:row;align-items:center;justify-content:flex-start;flex-wrap:wrap;max-width:none;gap:5px 8px;padding:4px 10px 10px}
+ .actor-credit-actions>div{flex:1 0 100%}
+ .actor-credit-actions .actor-open-card,.actor-credit-actions .actor-request-button,.actor-credit-actions .actor-request-queued{width:100%;min-height:30px}
+}
+
+/* The work entry has three reading zones: poster, role and actions,
+   then the film's plot. A single wider card is preferable to cramped text. */
+.actor-credit-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,660px),1fr));gap:16px}
+.actor-credit{grid-template-columns:clamp(120px,11vw,168px) minmax(155px,.82fr) minmax(0,1.18fr);align-items:start}
+.actor-credit:not(:has(.actor-credit-story)){grid-template-columns:clamp(120px,11vw,168px) minmax(0,1fr)}
+.actor-credit-poster{width:100%;height:auto;aspect-ratio:2/3;align-self:start}
+.actor-credit-content{padding:14px 12px;justify-content:start;gap:7px;min-width:0}
+.actor-credit-actions{flex-direction:column;align-items:flex-start;justify-content:start;gap:7px;margin:6px 0 0;padding:0;max-width:none;flex-wrap:wrap}
+.actor-credit-actions>div{max-width:100%}
+.actor-credit-actions .actor-open-card,.actor-credit-actions .actor-request-button,.actor-credit-actions .actor-request-queued{width:auto;max-width:100%;white-space:normal;text-align:center;justify-content:center}
+.actor-credit-story{border-left:1px solid var(--line);min-width:0;padding:14px 14px 14px 13px;font-size:var(--description-size,16px);font-weight:400;line-height:1.55;color:#d4d1d6;overflow-wrap:anywhere;align-self:stretch}
+.actor-credit-story h4{font-size:12px;line-height:1.3;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
+.actor-credit-story p{margin:0}
+.actor-credit-plot summary{cursor:pointer;list-style:none;border-radius:4px}
+.actor-credit-plot summary::-webkit-details-marker{display:none}
+.actor-credit-plot-preview{display:block}
+.actor-credit-plot-toggle{color:var(--accent);font-weight:650;font-size:.85em;display:inline-flex;align-items:center;gap:3px;margin-top:5px}
+.actor-credit-plot .plot-less,.actor-credit-plot[open] .plot-more,.actor-credit-plot[open] .actor-credit-plot-preview{display:none}
+.actor-credit-plot[open] .plot-less{display:inline}
+.actor-credit-plot[open] .actor-credit-plot-toggle{margin:0 0 5px}
+.actor-credit-plot[open] .actor-credit-plot-toggle>span:last-child{transform:rotate(180deg)}
+.actor-credit-role-detail{font-size:var(--description-size,16px);line-height:1.45;margin:0;color:var(--muted)}
+.actor-credit-character{font-weight:650}
+.actor-credit-detail-sources{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:8px;font-size:11px}
+.actor-credit-detail-sources a{font-size:inherit;color:var(--muted);text-decoration:underline;text-underline-offset:2px;max-width:100%;overflow-wrap:anywhere}
+@media(min-width:2400px){
+ .actor-credit-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,750px),1fr));gap:20px}
+ .actor-credit{grid-template-columns:168px minmax(190px,.82fr) minmax(0,1.18fr)}
+ .actor-credit-content{padding:16px 13px}
+ .actor-credit-story{padding:16px 15px}
+}
+@media(max-width:760px){
+ .actor-credit-grid{grid-template-columns:1fr;gap:12px}
+ .actor-credit,.actor-credit:not(:has(.actor-credit-story)){grid-template-columns:clamp(102px,29vw,150px) minmax(0,1fr);grid-template-rows:auto auto}
+ .actor-credit-poster{grid-row:1;align-self:start;height:auto;aspect-ratio:2/3;min-height:0}
+ .actor-credit-content{grid-column:2;padding:10px 12px;gap:5px}
+ .actor-credit-actions{flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:0;max-width:none;margin:4px 0 0}
+ .actor-credit-actions>div{flex:1 0 100%}
+ .actor-credit-actions .actor-open-card,.actor-credit-actions .actor-request-button,.actor-credit-actions .actor-request-queued{width:auto;min-height:32px}
+ .actor-credit-story{grid-row:2;grid-column:1 / -1;border-left:0;border-top:1px solid var(--line);padding:11px 12px 13px}
+}
+.actor-credit-plot-unavailable{color:var(--muted);font-style:italic}
+
+/* Personal favourites: an outlined heart by the actor title; red is selected. */
+.actor-title-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.actor-title-row h1{min-width:0;overflow-wrap:anywhere}
+.actor-favorite-button{flex:0 0 44px;width:44px;height:44px;display:inline-grid;place-items:center;background:transparent;border:1px solid var(--line);border-radius:50%;color:#e8c2c9;padding:8px;cursor:pointer}
+.actor-favorite-button svg,.actor-favorite-mark svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.actor-favorite-button[aria-pressed="true"]{color:#f35a70;border-color:#f35a7055;background:#f35a7015}
+.actor-favorite-button[aria-pressed="true"] svg,.actor-favorite-mark svg{fill:currentColor}
+.actor-favorite-button:hover:not(:disabled),.actor-favorite-button:focus-visible{border-color:#f35a70}
+.actor-favorite-button:disabled{opacity:.5;cursor:default}
+.actor-favorite-mark{display:inline-block;width:15px;height:15px;color:#f35a70;vertical-align:-2px;flex:0 0 15px;margin-left:4px;line-height:1}
+.credit-favorites{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
+.credit-favorites-label{display:flex;gap:4px;align-items:center}
+.credit-favorites-label.has-favorites,.favorite-cast-badge strong{color:#ff95a4;font-weight:650}
+.credit-favorites-label .actor-favorite-mark,.favorite-cast-badge .actor-favorite-mark{margin-left:0}
+.credit-favorites-names{color:var(--text);line-height:1.35}
+.credit-favorites-note{font-size:11px;color:var(--muted)}
+.favorite-cast-badge{display:flex;align-items:center;flex-wrap:wrap;gap:6px 8px;padding:8px 10px;margin:10px 0 6px;border:1px solid #f35a7044;border-radius:10px;background:#f35a7012;font-size:13px;overflow-wrap:anywhere}
+.favorite-cast-badge span{min-width:0;color:var(--text)}
+.favorite-cast-badge .actor-favorite-mark{color:#f35a70}
+@media(max-width:600px){.actor-title-row{gap:9px}.actor-favorite-button{width:40px;height:40px;flex-basis:40px}.credit-favorites{font-size:11px}}
+.favorite-cast-names{display:inline;white-space:normal;overflow-wrap:anywhere}
+.favorite-cast-names .actor-favorite-mark{margin-left:3px;width:12px;height:12px;vertical-align:-1px}

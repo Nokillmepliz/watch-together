@@ -374,3 +374,26 @@ test('completed film IDs still replay on an older catalog; feedback cannot acqui
  assert.deepEqual(data.state.wishes.find(w=>w.id==='wish1').result.added,['999']);
  assert.equal(data.state.wishes.find(w=>w.id==='feedback1').state,'pending');
 });
+
+test('actor favourites are personal, survive tab restoration and uncertain retry, never use a guest/local list',async()=>{
+ const api=fakeGoogle(seed()),remembered=memoryStorage(),tab=memoryStorage();let popups=0;
+ const make=()=>new DriveSyncClient(config,{fetch:api.fetch,storage:remembered,sessionStorage:tab,now:()=>Date.parse(time),uuid:()=>crypto.randomUUID(),getToken:async()=>{popups++;return {token:'token-101',expiresIn:3600}},chooseSheet:async()=> 'shared-sheet'});
+ const first=make(),second=client(api,'102');await first.connect();await second.c.connect();
+ await first.action({type:'actor-favorite',actorId:'81987',favorite:true,user:actor2});
+ assert.deepEqual((await second.c.fetchSession()).state.favoriteActorIds,[]);
+ await second.c.action({type:'actor-favorite',actorId:'107469',favorite:true});
+ assert.deepEqual((await first.fetchSession()).state.favoriteActorIds,['81987']);
+ api.loseNextResponse();
+ const op={type:'actor-favorite',actorId:'113858',favorite:true};
+ await assert.rejects(first.action(op),{code:'NETWORK'});
+ assert.deepEqual((await first.action(op)).state.favoriteActorIds,['81987','113858']);
+ assert.equal(api.rows.filter(r=>r[1]===actor1&&JSON.parse(r[3]||'{}').actorId==='113858').length,1);
+ const before=api.rows.length;const resumed=make();
+ assert.deepEqual((await resumed.restore()).state.favoriteActorIds,['81987','113858']);
+ assert.equal(api.rows.length,before);assert.equal(popups,1);
+ await resumed.action({type:'actor-favorite',actorId:'81987',favorite:false});
+ assert.deepEqual((await resumed.fetchSession()).state.favoriteActorIds,['113858']);
+ assert.deepEqual((await second.c.fetchSession()).state.favoriteActorIds,['107469']);
+ await assert.rejects(resumed.action({type:'actor-favorite',actorId:'1234',favorite:true}),{code:'INVALID_ACTION'});
+ assert.ok(!JSON.stringify([...remembered.values]).includes('favoriteActorIds'));
+});

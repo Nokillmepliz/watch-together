@@ -1,6 +1,6 @@
 // Canonical actor credits and one-click wish helpers, independent of UI/account state.
 export const actorRoleLabels=Object.freeze({
- lead:'Главная роль',main:'Основной состав',support:'Второстепенная роль',unknown:'Роль не уточнена',guest:'Эпизодическая роль'
+ lead:'Главная роль',main:'В основном составе',support:'Второстепенная роль',unknown:'Роль не уточнена',guest:'Эпизодическая роль'
 });
 const rank={lead:0,main:1,support:2,unknown:3,guest:4};
 const normal=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N}]+/gu,'');

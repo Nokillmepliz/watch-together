@@ -251,7 +251,35 @@ export const pilotActors = [
         "poster": "https://kobis.or.kr/common/mast/movie/2015/10/8f8eb864f059416ea4816bf6e16fc084.jpg",
         "url": "https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20148846"
       }
-    ]
+    ],
+    "biography": {
+      "paragraphs": [
+        "В 2013 году она впервые появилась в рекламе SK Telecom, а затем сыграла дебютную телевизионную роль Но Су Ён в семейном ситкоме «Картофельная звезда 2013QR3». На старте карьеры успела попробовать как исторические костюмные фильмы («Трон», 2015), так и независимое кино («Другой путь»).",
+        "В напряжённом триллере «Спаси меня» (2017) сыграла девушку, пытающуюся вырваться из религиозной секты. Затем её героиней стала писательница детских книг в психологической мелодраме «Псих, но всё в порядке» (2020); в «Скандале Евы» (2022) — женщина, много лет готовившая месть. Эти работы показывают её переход от комедии к психологическим историям."
+      ],
+      "sources": [
+        {
+          "url": "https://m.koreanfilm.or.kr/mobile4/jsp/People/PeopleView.jsp?peopleCd=20207266",
+          "label": "KOFIC: биография"
+        },
+        {
+          "url": "https://ent.sbs.co.kr/news/article.do?article_id=E10004579134",
+          "label": "SBS: дебют"
+        },
+        {
+          "url": "https://www.ajunews.com/view/20171010165911273",
+          "label": "Aju News: интервью"
+        },
+        {
+          "url": "https://www.netflix.com/title/81243992",
+          "label": "Netflix: «Псих, но всё в порядке»"
+        },
+        {
+          "url": "https://tvn.cjenm.com/ko/eve/",
+          "label": "tvN: «Скандал Евы»"
+        }
+      ]
+    }
   },
   {
     "id": "107469",
@@ -870,7 +898,31 @@ export const pilotActors = [
         "poster": "https://kobis.or.kr/common/mast/movie/2017/12/c374416d285644b4a16d740b87ab2ba2.jpg",
         "url": "https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20174663"
       }
-    ]
+    ],
+    "biography": {
+      "paragraphs": [
+        "Актёр изучал драматическое искусство в университете Чунан, а карьеру начал с небольшой роли в сериале Mr. Duke (2000). После нескольких лет эпизодов в комедиях, триллерах и авторском кино получил заметную роль в драме The Pit and the Pendulum (2008). Большим поворотом стала историческая картина «Убийство» (2015), где он сыграл японского офицера.",
+        "Позже диапазон раскрылся в романтическом сериале «Эта жизнь — наша первая» (2017), военной картине «Великая битва» (2018) и историческом хорроре «Королевство» — во втором сезоне он сыграл военачальника Мин Чи Рока и вернулся к персонажу в спин-оффе «Ашин с Севера» (2021). В «Скандале Евы» ему досталась роль главы влиятельной корпорации Кан Юн Гёма."
+      ],
+      "sources": [
+        {
+          "url": "https://m.koreanfilm.or.kr/mobile4/jsp/People/PeopleView.jsp?peopleCd=10028660",
+          "label": "KOFIC: биография"
+        },
+        {
+          "url": "https://tvn.cjenm.com/ko/tvnfirstlife/",
+          "label": "tvN: «Эта жизнь — наша первая»"
+        },
+        {
+          "url": "https://about.netflix.com/en/news/a-bloodthirsty-92-minutes-coming-this-summer-kingdom-ashin-of-the-north",
+          "label": "Netflix: «Ашин с Севера»"
+        },
+        {
+          "url": "https://tvn.cjenm.com/ko/eve/",
+          "label": "tvN: «Скандал Евы»"
+        }
+      ]
+    }
   },
   {
     "id": "113858",
@@ -1303,7 +1355,31 @@ export const pilotActors = [
         "poster": "https://kobis.or.kr/common/mast/movie/2012/01/866f5311a12f4f15a9cf3ef795edb2be.JPG",
         "url": "https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20124348"
       }
-    ]
+    ],
+    "biography": {
+      "paragraphs": [
+        "Выпускница Корейского национального университета искусств, Ю Сон начала появляться в кино в 1999 году («Майонез»), а затем совмещала работу на телевидении с жанровым кино. Среди ранних ролей — криминальный фильм The Big Swindle (2004) и хорроры The Wig (2005), Black House (2007). В начале 2010-х сыграла в детективном триллере «Мох» и спортивной драме GLove.",
+        "В 2012-м стала центральной героиней социальной драмы «Не плачь, мамочка»: фильм впервые показали на Пусанском кинофестивале, в каталоге которого особо отмечена её игра. В «Маленьком клиенте» (2019) она вновь взялась за драматически сложную роль матери; в «Скандале Евы» сыграла Хан Со Ра, представительницу влиятельной семьи."
+      ],
+      "sources": [
+        {
+          "url": "https://www.koreanfilm.or.kr/eng/films/index/peopleView.jsp?peopleCd=10053708",
+          "label": "KOFIC: биография"
+        },
+        {
+          "url": "https://biff.kr/eng/html/archive/arc_history_view.asp?kind=history&m_idx=7354&page=1&pyear=2012&sec=44",
+          "label": "BIFF: «Не плачь, мамочка»"
+        },
+        {
+          "url": "https://world.kbs.co.kr/service/contents_view.htm?board_seq=350161&id=&lang=k&menu_cate=enternews&page=",
+          "label": "KBS World"
+        },
+        {
+          "url": "https://tvn.cjenm.com/ko/eve/",
+          "label": "tvN: «Скандал Евы»"
+        }
+      ]
+    }
   },
   {
     "id": "84623",
@@ -1701,7 +1777,39 @@ export const pilotActors = [
         "poster": "https://kobis.or.kr/common/mast/movie/2016/12/d1b03abec20a40b4bee39cb341597bef.png",
         "url": "https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20071067"
       }
-    ]
+    ],
+    "biography": {
+      "paragraphs": [
+        "Телевизионный дебют состоялся в 2007 году в дораме KBS «Счастливая женщина» (Blissful Woman / Happy Woman). Среди первых проектов — исторический сериал «Великий король Седжон» и ситком Elephant (2008); после армейской службы он вернулся на экран в финансовой драме «Мидас» (2011).",
+        "Впоследствии заметно расширил амплуа: в «Пока ты спала» (2017) сыграл морально неоднозначного адвоката Ли Ю Бома; в офисной драме On the Verge of Insanity (2021) — амбициозного руководителя отдела разработки Хан Се Гвона, за которого получил Excellence Award на MBC Drama Awards — мужская роль в мини-сериале. В «Скандале Евы» (2022) он сыграл Со Ын Пхёна, а в спортивной драме «Мой милый боксёр» (2023) — прагматичного спортивного агента."
+      ],
+      "sources": [
+        {
+          "url": "https://www.koreanfilm.or.kr/eng/films/index/peopleView.jsp?peopleCd=20133596",
+          "label": "KOFIC: биография"
+        },
+        {
+          "url": "https://programs.sbs.co.kr/programTemplate/amp/clip/pc/22000250304",
+          "label": "SBS: «Пока ты спала»"
+        },
+        {
+          "url": "https://enews.imbc.com/News/ViewAmp/316813",
+          "label": "MBC: On the Verge of Insanity"
+        },
+        {
+          "url": "https://m.imbc.com/Vod/VodView?broadcastID=1005471100006100004&progCode=1005471100000100000&type=Clip",
+          "label": "MBC: награда"
+        },
+        {
+          "url": "https://kbsworld.kbs.co.kr/program/view.php?pg_seq=2036",
+          "label": "KBS World: «Мой милый боксёр»"
+        },
+        {
+          "url": "https://tvn.cjenm.com/ko/eve/",
+          "label": "tvN: «Скандал Евы»"
+        }
+      ]
+    }
   }
 ];
 export const actorCastByFilm = Object.freeze({"61812": ["81987", "107469", "113858", "84623"]});
