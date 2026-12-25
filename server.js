@@ -9,6 +9,7 @@ import {readFileSync,statSync,mkdirSync} from 'node:fs';
 import {resolve,dirname,join} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {catalog} from './catalog.js';
+import {actorWishKey,pendingActorWish} from './actor-filmography.js';
 import {validAvatar,cleanClarification,cleanWishResult} from './drive-sync.js';
 const root=dirname(fileURLToPath(import.meta.url));
 const validUser=/^[a-z0-9_-]{2,32}$/;
@@ -16,7 +17,7 @@ const statuses=new Set(['none','want','watching','watched']);
 const hash=t=>createHash('sha256').update(t).digest('hex');
 const filmIds=new Set(catalog.map(x=>x.id));
 const sessionAge=7*24*60*60*1000;
-const staticFiles=new Set(['index.html','app.js','styles.css','catalog.js','catalog-added.js','model.js','icon.svg','tmdb-logo.svg','shared.js','drive-sync.js','feedback.js','trailers.js','watch-links.js','watch-links-expanded.js','poster-cache.js','preferences.js']);
+const staticFiles=new Set(['index.html','app.js','styles.css','catalog.js','catalog-added.js','model.js','icon.svg','tmdb-logo.svg','shared.js','drive-sync.js','feedback.js','actor-data.js','actor-filmography.js','participant-data.js','series-parts.js','trailers.js','watch-links.js','watch-links-expanded.js','poster-cache.js','preferences.js']);
 const MIME={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp'};
 export function openDB(path){
  if(path!==':memory:')mkdirSync(dirname(resolve(path)),{recursive:true,mode:0o700});
@@ -83,6 +84,7 @@ function applyAction(db,user,body){
    if(!db.prepare('SELECT id FROM comments WHERE id=? AND user<>?').get(id,user.id))return false;
    db.prepare('INSERT OR IGNORE INTO notification_reads(user,comment) VALUES (?,?)').run(user.id,id);
  }else if(['wish','feedback'].includes(type)&&text&&text.length<=2000){
+   if(type==='wish'&&actorWishKey(text)&&pendingActorWish(db.prepare("SELECT text,state,category FROM wishes WHERE state='pending' AND category='film'").all(),actorWishKey(text)))return true;
    db.prepare('INSERT INTO wishes (id,user,text,time,state,category) VALUES(?,?,?,?,?,?)').run(randomUUID(),user.id,text,now,'pending',type==='feedback'?'feedback':'film');
  }else if(type==='delete-comment'&&typeof id==='string'){
    return !!db.prepare('DELETE FROM comments WHERE id=? AND user=?').run(id,user.id).changes;

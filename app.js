@@ -1,15 +1,18 @@
-import {catalog,catalogByNewestAddition} from './catalog.js?v=0.5.29';
+import {seriesParts,seriesPartsLabel,partEpisodeLabel} from './series-parts.js?v=0.5.31';
+import {catalog,catalogByNewestAddition} from './catalog.js?v=0.5.31';
 import {trailerOptions,externalTrailerOptions,trailerUrl,trailerEmbed} from './trailers.js?v=0.5.28';
 import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?v=0.5.28';
 import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.5.28';
 const addedIds=new Set(['52863','2826']);
 const confirmedWatchLinks=id=>{const prior=priorWatchLinks(id);const publicLinks=prior.length||!addedIds.has(id)?prior:(updatedOfficialLinks[id]||[]).filter(x=>x.playable===true);const privateLinks=driveMode&&!driveNeedsAuth&&me&&drive.connected?drive.privateLinks[id]||[]:[];return [...publicLinks,...privateLinks.filter(x=>!publicLinks.some(p=>p.url===x.url))]};
-import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRating,isRating,averageRating,ratingLabel,formatAverageRating,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,shuffleCatalog,pendingText,wishCategoryOf, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop,unreadNotifications} from './model.js?v=0.5.30';
+import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRating,isRating,averageRating,ratingLabel,formatAverageRating,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,shuffleCatalog,pendingText,wishCategoryOf, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop,unreadNotifications,activeWishQuestion} from './model.js?v=0.5.31';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
-import {DriveSyncClient,createDrivePoller,validAvatar,validPrivateIcon} from './drive-sync.js?v=0.5.29';
+import {DriveSyncClient,createDrivePoller,validAvatar,validPrivateIcon} from './drive-sync.js?v=0.5.31';
 import {MAX_ATTACHMENT_BYTES,MAX_ATTACHMENTS,attachmentName,imageSignature,feedbackAttachmentRefs} from './feedback.js?v=0.5.27';
 import {DESCRIPTION_SIZE_KEY,readDescriptionSize,saveDescriptionSize} from './preferences.js?v=0.5.19';
+import {pilotActors,actorCastByFilm} from './actor-data.js?v=0.5.31';
+import {actorRoleLabels,actorCreditInCatalog,sortActorCredits,actorWishText,pendingActorWish} from './actor-filmography.js?v=0.5.31';
 // Separate Watch Together OAuth project. Do not copy QuietDay configuration.
 // Public OAuth client ID, website/API-restricted Picker key and separate project number.
 const drive=new DriveSyncClient({clientId:"96837150940-efq1sgmas57brb1fdft4lbhnobone88q.apps.googleusercontent.com",apiKey:"AIzaSyAikxTXRLpNAC7-Z5Ni0ujOyTEzk41Y72k",appId:"96837150940",filmIds:catalog.map(f=>f.id)});
@@ -37,6 +40,7 @@ const avatar=p=>`<span class="avatar ${p==='friend'?'friend':''}" aria-label="${
 const statusOptions=selected=>Object.entries(labels).map(([v,l])=>`<option value="${v}" ${v===selected?'selected':''}>${l}</option>`).join('');
 const external=(url,label,cls='source-link')=>safeUrl(url)?`<a href="${esc(safeUrl(url))}" class="${cls}" target="_blank" rel="noopener noreferrer">${esc(label)} ↗</a>`:'';
 const filmById=id=>catalog.find(f=>f.id===id);
+const actorById=id=>pilotActors.find(a=>a.id===id);
 function toast(message){const t=$('#toast');t.textContent=message;t.classList.add('visible');clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('visible'),2800)}
 function persist(){if(shared)return; if(!saveState(localStorage,state))toast('Не удалось сохранить в браузере. Изменения пока только в этой вкладке.');updateHeader()}
 let notificationTarget=null;
@@ -65,7 +69,7 @@ function finishNotificationNavigation(){
   const form=el.querySelector('.wish-reply-form');
   if(form?.dataset.questionId===target.question)form.querySelector('textarea')?.focus({preventScroll:true});
  }else if(target.kind==='wish-done'){
-  const result=el.querySelector('.wish-result');
+  const result=el.querySelector('[data-current-wish-result]');
   if(!result)return;result.scrollIntoView({block:'center'});result.focus({preventScroll:true});
   remoteAction({type:'notification-read',id:target.id},()=>{for(const b of main.querySelectorAll('[data-wish-done-read]'))if(b.dataset.wishDoneRead===target.id)b.remove()});
  }else if(target.kind==='feedback'){
@@ -119,7 +123,7 @@ function updateHeader(){
   updateNotifications();
   $('#wish-count').textContent=state.wishes.filter(w=>w.state==='pending').length;
 }
-function route(){const hash=location.hash.slice(1);return hash.startsWith('film/')?{view:'detail',id:hash.slice(5)}:hash==='wishlist'?{view:'wishlist'}:{view:'catalog'}}
+function route(){const hash=location.hash.slice(1);return hash.startsWith('film/')?{view:'detail',id:hash.slice(5)}:hash.startsWith('actor/')?{view:'actor',id:hash.slice(6)}:hash==='wishlist'?{view:'wishlist'}:{view:'catalog'}}
 let savedCatalogView=null;
 function captureCatalogView(){if(route().view!=='catalog')return; savedCatalogView={scrollY:window.scrollY,count:gridRendered,filters:JSON.stringify(filters)}}
 function navigate(hash){if(hash.startsWith('film/'))captureCatalogView();else if(hash==='catalog'&&route().view!=='detail')savedCatalogView=null;if(location.hash==='#'+hash){render();window.scrollTo(0,0)}else location.hash=hash}
@@ -128,11 +132,12 @@ function render(){
   if(driveMode)drivePoller.reschedule();
   if(shared&&!me){renderLogin();return}
   const r=route();updateHeader();
-  document.querySelectorAll('.nav-link').forEach(n=>{const active=n.dataset.view===(r.view==='detail'?'catalog':r.view);n.classList.toggle('active',active);if(active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});
+  document.querySelectorAll('.nav-link').forEach(n=>{const active=n.dataset.view===(['detail','actor'].includes(r.view)?'catalog':r.view);n.classList.toggle('active',active);if(active)n.setAttribute('aria-current','page');else n.removeAttribute('aria-current')});
   if(r.view==='detail'&&filmById(r.id))renderDetail(filmById(r.id));
+  else if(r.view==='actor'&&actorById(r.id))renderActor(actorById(r.id));
   else if(r.view==='wishlist')renderWishlist();
   else renderCatalog();
-  document.title=(r.view==='detail'&&filmById(r.id)?filmById(r.id).title+' · ':r.view==='wishlist'?'Пожелания · ':'')+'Смотрим вместе';
+  document.title=(r.view==='detail'&&filmById(r.id)?filmById(r.id).title+' · ':r.view==='actor'&&actorById(r.id)?actorById(r.id).name+' · ':r.view==='wishlist'?'Пожелания · ':'')+'Смотрим вместе';
 }
 const rotationInterval=10000, reducedMotion=matchMedia('(prefers-reduced-motion: reduce)');
 let slideId=null, carouselTimer=null, carouselPaused=reducedMotion.matches, carouselHover=false, carouselVisible=true, carouselObserver=null, swipe=null, suppressClickUntil=0;
@@ -177,7 +182,7 @@ function hero(){
   const slides=films.map((f,i)=>{
     const s=getStatus(state,f.id),active=f.id===slideId;
     return `<div class="hero-slide ${active?'is-current':''}" data-carousel-slide="${esc(f.id)}" role="group" aria-roledescription="слайд" aria-label="${i+1} из ${films.length}: ${esc(f.title)}" aria-hidden="${!active}" ${active?'':'inert'}>${backdropImg(f,'class="hero-art" '+(active?'fetchpriority="high"':'loading="lazy"'))}
-    <div class="hero-copy"><div class="eyebrow">◈ &nbsp; СЕГОДНЯ НА ПОЛКЕ</div><div class="hero-heading"><h1>${esc(f.title)}</h1>${averageBadge(f.id,true)}</div><p class="sub">${esc(f.year||'Год уточняется')} · ${esc(f.country)} · ${f.type==='Фильм'?'Фильм':f.episodes?f.episodes+' серий':'Сериал'}</p><p>${esc(f.description)}</p><div class="hero-actions"><button class="primary" data-film="${f.id}">▶ &nbsp; Подробнее</button><button class="secondary ${s==='want'?'secondary-mode':''}" data-hero-want="${f.id}">${s==='want'?'✓ В моём списке':s==='none'?'+ Хочу посмотреть':labels[s]}</button></div></div></div>`
+    <div class="hero-copy"><div class="eyebrow">◈ &nbsp; СЕГОДНЯ НА ПОЛКЕ</div><div class="hero-heading"><h1>${esc(f.title)}</h1>${averageBadge(f.id,true)}</div><p class="sub">${esc(f.year||'Год уточняется')} · ${esc(f.country)} · ${seriesPartsLabel(f)||(f.type==='Фильм'?'Фильм':f.episodes?f.episodes+' серий':'Сериал')}</p><p>${esc(f.description)}</p><div class="hero-actions"><button class="primary" data-film="${f.id}">▶ &nbsp; Подробнее</button><button class="secondary ${s==='want'?'secondary-mode':''}" data-hero-want="${f.id}">${s==='want'?'✓ В моём списке':s==='none'?'+ Хочу посмотреть':labels[s]}</button></div></div></div>`
   }).join('');
   const controls=films.length>1?`<div class="carousel-controls"><button type="button" class="carousel-step" data-carousel-prev aria-label="Предыдущая карточка">‹</button><div class="carousel-dots" role="group" aria-label="Выбрать карточку">${films.map((f,i)=>`<button type="button" data-carousel-index="${i}" aria-label="${esc(f.title)}" aria-current="${f.id===slideId}"><span></span></button>`).join('')}</div><button type="button" class="carousel-step" data-carousel-next aria-label="Следующая карточка">›</button><button type="button" class="carousel-step carousel-toggle" data-carousel-toggle></button></div>`:'';
   return `<section class="hero carousel ${controls?'has-controls':''}" data-carousel aria-label="Рекомендуем из нашей полки" aria-roledescription="карусель">${slides}${controls}</section>`
@@ -208,7 +213,7 @@ function renderCatalog(){
 }
 function cardMarkup(f){
     const s=getStatus(state,f.id), cs=state.comments.filter(c=>c.film===f.id), people=Object.keys(profiles).filter(p=>getStatus(state,f.id,p)!=='none');
-    return `<article class="card"><button class="poster-link" data-film="${f.id}" aria-label="Открыть ${esc(f.title)}">${img(f.poster,f.title,'loading="lazy" decoding="async"')||'<span class="poster-placeholder">'+esc(f.title)+'</span>'}${s==='none'?'':`<span class="badge ${s}">${esc(labels[s])}</span>`}${averageBadge(f.id)}</button><div class="card-body"><button class="card-title" data-film="${f.id}">${esc(f.title)}</button><div class="meta">${esc(f.year||'Год уточняется')} · ${f.type==='Фильм'?'Фильм':f.episodes?f.episodes+' сер.':'Сериал'} · ${esc(f.genres[0]||'')}</div><div class="chatter"><span class="mini-avatars">${people.map(avatar).join('')}</span><span>${cs.length?'💬 '+cs.length:'Без обсуждения'}</span></div></div></article>`
+    return `<article class="card"><button class="poster-link" data-film="${f.id}" aria-label="Открыть ${esc(f.title)}">${img(f.poster,f.title,'loading="lazy" decoding="async"')||'<span class="poster-placeholder">'+esc(f.title)+'</span>'}${s==='none'?'':`<span class="badge ${s}">${esc(labels[s])}</span>`}${averageBadge(f.id)}</button><div class="card-body"><button class="card-title" data-film="${f.id}">${esc(f.title)}</button><div class="meta">${esc(f.year||'Год уточняется')} · ${seriesPartsLabel(f)||(f.type==='Фильм'?'Фильм':f.episodes?f.episodes+' сер.':'Сериал')} · ${esc(f.genres[0]||'')}</div><div class="chatter"><span class="mini-avatars">${people.map(avatar).join('')}</span><span>${cs.length?'💬 '+cs.length:'Без обсуждения'}</span></div></div></article>`
 }
 function appendGrid(){
   const grid=$('#grid'),more=$('#catalog-more');if(!grid||!more)return;
@@ -282,10 +287,74 @@ async function updateRating(id,value){
   if(editor.isConnected){editor.querySelectorAll('.rating-option').forEach(b=>b.disabled=false);refreshRating(id,ok)}
  }else if(setRating(state,id,value)){persist();done()}
 }
+function actorLine(f){
+ if(f.type==='Шоу'&&f.participantGroups?.length){
+  const count=f.participantGroups.reduce((total,g)=>total+g.names.length,0);
+  return '<div class="actor-line"><strong>Участники:</strong> '+esc(count)+(count!==f.cast.length?' записей по сезонам':'')+' <button type="button" class="actor-link participant-link" data-show-participants>Список участников <span aria-hidden="true">↓</span></button></div>';
+ }
+ const ids=actorCastByFilm[f.id];
+ if(ids){return '<div class="actor-line actor-line-pilot"><strong>В ролях:</strong><div class="actor-cast-links">'+ids.map(actorById).filter(Boolean).map(a=>'<button type="button" class="actor-link" data-actor="'+esc(a.id)+'" aria-label="Фильмография '+esc(a.name)+'">'+esc(a.name)+' <span aria-hidden="true">↗</span></button>').join('')+'</div></div>'}
+ return f.cast.length?'<div class="actor-line"><strong>'+(f.type==='Шоу'?'Участники:':'В ролях:')+'</strong> '+esc(f.cast.join(', '))+'</div>':f.type==='Шоу'?'':'<div class="actor-line"><strong>В ролях:</strong> Уточняется</div>';
+}
+let actorViewId=null,actorFilter='all',actorSort='significance';
+function actorDate(date){try{return new Date(date+'T12:00:00Z').toLocaleDateString('ru-RU',{year:'numeric',month:'long',day:'numeric',timeZone:'UTC'})}catch{return 'Уточняется'}}
+function actorActionMarkup(c){
+ const own=actorCreditInCatalog(c,catalog);
+ if(own)return '<button type="button" class="actor-open-card" data-film="'+esc(own.id)+'">В коллекции <span aria-hidden="true">→</span></button>';
+ if(pendingActorWish(state.wishes,c.key))return '<span class="actor-request-queued" role="status">✓ В пожеланиях</span>';
+ if(!shared||!me||driveNeedsAuth)return '<button type="button" class="actor-request-button" data-actor-request="'+esc(c.key)+'" title="Войти через Google, чтобы создать общую заявку">＋ В пожелания</button>';
+ return '<button type="button" class="actor-request-button" data-actor-request="'+esc(c.key)+'" aria-label="Добавить в пожелания '+esc(c.title)+'">＋ В пожелания</button>';
+}
+function actorCreditMarkup(c){
+ const own=actorCreditInCatalog(c,catalog),title=own?.title||c.title,poster=own?.poster||c.poster;
+ const roleLabel=actorRoleLabels[c.roleKind]||actorRoleLabels.unknown;
+ const rating=Number.isFinite(c.rating)?'<span class="actor-rating" title="Рейтинг TVmaze">★ '+esc(c.rating.toLocaleString('ru-RU',{maximumFractionDigits:1}))+'<small>/10</small></span>':'<span class="actor-rating unrated">Без рейтинга</span>';
+ return '<article class="actor-credit'+(own?' in-library':'')+'" data-credit-key="'+esc(c.key)+'"><div class="actor-credit-poster"><span aria-hidden="true">'+esc(title)+'</span>'+img(poster,title,'loading="lazy" decoding="async"')+'</div><div class="actor-credit-content"><div class="actor-credit-head"><span class="actor-credit-type">'+esc(c.kind==='movie'?'Фильм':'Сериал')+' · '+esc(c.year||'Год уточняется')+'</span>'+rating+'</div><h3>'+esc(title)+'</h3>'+(own&&own.title!==c.title?'<p class="actor-credit-original">'+esc(c.title)+'</p>':'')+'<p class="actor-credit-role"><span class="actor-role-pill '+esc(c.roleKind)+'">'+esc(roleLabel)+'</span>'+(c.role?' <span>'+esc(c.role)+'</span>':'')+(c.guestEpisodes?' <small> · '+esc(c.guestEpisodes)+' эп.</small>':'')+'</p><div class="actor-credit-actions"><div data-actor-action="'+esc(c.key)+'">'+actorActionMarkup(c)+'</div>'+external(c.url,c.provider==='kofic'?'KOFIC':'TVmaze','actor-credit-source')+'</div></div></article>';
+}
+function actorWorks(a){return sortActorCredits(a.credits.filter(c=>actorFilter==='all'||actorFilter==='library'&&actorCreditInCatalog(c,catalog)||actorFilter===c.kind),actorSort)}
+function renderActorCredits(a){
+ const list=$('#actor-credits');if(!list)return;const works=actorWorks(a);
+ list.innerHTML=works.length?works.map(actorCreditMarkup).join(''):'<div class="empty"><h3>В этом разделе пока пусто</h3></div>';
+ $('#actor-work-count').textContent='Показано '+works.length+' из '+a.credits.length;
+}
+function refreshActorActions(){
+ const a=actorById(route().id);if(!a)return;
+ for(const el of main.querySelectorAll('[data-actor-action]')){
+  const c=a.credits.find(x=>x.key===el.dataset.actorAction);if(!c)continue;
+  const html=actorActionMarkup(c);if(el.innerHTML!==html){el.innerHTML=html}
+ }
+}
+function renderActor(a){
+ if(actorViewId!==a.id){actorViewId=a.id;actorFilter='all';actorSort='significance'}
+ const inLibrary=a.credits.filter(c=>actorCreditInCatalog(c,catalog)).length,movies=a.credits.filter(c=>c.kind==='movie').length,series=a.credits.length-movies;
+ main.innerHTML='<div class="detail-top"><button class="back" data-film="61812">← &nbsp; Скандал Евы</button><span class="meta">Актёры / '+esc(a.name)+'</span></div><section class="panel actor-hero"><div class="actor-portraits"><a class="actor-portrait" href="'+esc(safeUrl(a.portrait)||'#')+'" target="_blank" rel="noopener noreferrer">'+img(a.portrait,a.name,'fetchpriority="high"')+'</a>'+(a.rolePhoto?'<a class="actor-character-photo" href="'+esc(safeUrl(a.rolePhoto)||'#')+'" target="_blank" rel="noopener noreferrer">'+img(a.rolePhoto,a.eveRole,'loading="lazy"')+'<span>В «Скандале Евы»</span></a>':'')+'</div><div class="actor-summary"><div class="eyebrow">'+esc(a.job)+' · '+esc(a.country)+'</div><h1>'+esc(a.name)+'</h1><p class="original">'+esc(a.original)+' · '+esc(a.korean)+'</p><div class="fact-row"><span class="fact">Род. '+esc(actorDate(a.birthday))+'</span><span class="fact">Роль в «Скандале Евы»: '+esc(a.eveRole)+'</span></div><div class="actor-stats"><div><strong>'+esc(a.credits.length)+'</strong><span>Работ найдено</span></div><div><strong>'+esc(series)+' / '+esc(movies)+'</strong><span>Сериалы / фильмы</span></div><div><strong class="green">'+esc(inLibrary)+'</strong><span>В нашей коллекции</span></div></div><p class="hint">Фильмография собрана по подтверждённым записям TVmaze и Корейского совета по кино. Новые и отсутствующие в источниках работы могут ещё не отображаться.</p><div class="source-links">'+external(a.tvmaze,'TVmaze: профиль')+external(a.kofic,'KOFIC: фильмография')+'</div></div></section><section class="actor-filmography"><div class="section-head"><div><div class="eyebrow">РАБОТЫ АКТЁРА</div><h2>Фильмография</h2><p id="actor-work-count"></p></div><label class="actor-sort-label">Сортировка <select id="actor-sort">'+[['significance','Роль и рейтинг'],['rating','По рейтингу'],['newest','Сначала новые']].map(([value,label])=>'<option value="'+value+'" '+(actorSort===value?'selected':'')+'>'+label+'</option>').join('')+'</select></label></div><div class="filters actor-filters" role="group" aria-label="Работы актёра">'+[['all','Все'],['series','Сериалы'],['movie','Фильмы'],['library','В коллекции ('+inLibrary+')']].map(([value,label])=>'<button type="button" class="filter '+(actorFilter===value?'active':'')+'" data-actor-filter="'+value+'" aria-pressed="'+(actorFilter===value)+'">'+label+'</button>').join('')+'</div><p class="hint actor-explanation">Рейтинги из TVmaze, если они опубликованы. Основной состав не означает, что роль всегда главная. В кино роль часто не уточнена в источнике. Зелёная кнопка открывает карточку; плюсик создаёт пожелание'+(!shared?' после подключения Google Диска':'')+'.</p><div class="actor-credit-grid" id="actor-credits"></div></section>';
+ renderActorCredits(a);
+}
+async function requestActorCredit(key,button){
+ const a=actorById(route().id),c=a?.credits.find(x=>x.key===key);if(!c||busy)return;
+ const existing=actorCreditInCatalog(c,catalog);if(existing){navigate('film/'+existing.id);return}
+ if(pendingActorWish(state.wishes,key)){refreshActorActions();toast('Эта работа уже в пожеланиях');return}
+ if(!shared||!me||driveNeedsAuth){openDriveDialog();return}
+ const text=actorWishText(c,a.name);if(!text){toast('Не удалось определить точную работу');return}
+ button.disabled=true;
+ const ok=await remoteAction({type:'wish',text},()=>{if(route().view==='actor')refreshActorActions();toast(pendingActorWish(state.wishes,key)?'Добавлено в пожелания':'Не удалось сохранить пожелание')});
+ if(!ok&&button.isConnected)button.disabled=false;
+ if(ok&&button.isConnected)button.disabled=false;
+}
+function showParticipantsMarkup(f){
+ if(f.type!=='Шоу'||!f.participantGroups?.length)return '';
+ return '<section class="panel participant-panel" id="show-participant-list" tabindex="-1"><h2>Участники</h2><p class="hint">Подтверждённые участники, сгруппированные по сезонам; ведущие и судьи не смешиваются с участниками. Без спойлеров о результатах.</p><div class="participant-groups">'+f.participantGroups.map(g=>'<details class="participant-group" '+(f.participantGroups.length===1&&g.names.length<=15?'open':'')+'><summary><strong>'+esc(g.label)+'</strong><span>'+esc(g.names.length)+'</span></summary><ul class="participant-names">'+g.names.map(n=>'<li>'+esc(n)+'</li>').join('')+'</ul><div class="source-links">'+g.sources.map((link,i)=>external(link,'Источник '+(i+1))).join('')+'</div></details>').join('')+'</div></section>';
+}
+function seriesPartsMarkup(f){
+  const info=seriesParts[f.id];if(!info)return '';
+  return '<section class="panel series-parts" aria-label="Части сериала"><h2>Части сериала</h2><ul class="series-parts-list">'+info.parts.map(p=>'<li><strong>Часть '+esc(p.number)+' — '+esc(partEpisodeLabel(p.episodes))+' ('+esc(p.year)+')</strong><time datetime="'+esc(p.released)+'">'+esc(p.released.split('-').reverse().join('.'))+'</time></li>').join('')+'</ul><div class="source-links">'+external(info.source,'Netflix: даты выхода')+external(info.episodesSource,'Netflix: количество серий')+'</div></section>';
+}
 function renderDetail(f){
   const s=getStatus(state,f.id);
   main.innerHTML=`<div class="detail-top"><button class="back" data-view="catalog">← &nbsp; В фильмотеку</button><span class="meta">Дорамы / ${esc(f.title)}</span></div>
-    <section class="hero detail-hero">${backdropImg(f,'class="hero-art" fetchpriority="high"')}<div class="detail-layout">${img(f.poster,f.title,'class="detail-poster"')}<div class="detail-summary"><div class="detail-info"><div class="eyebrow">${esc(f.type)} · ${esc(f.country)}</div><h1>${esc(f.title)}</h1><p class="original">${esc(f.original)}</p><div class="fact-row">${[f.year||'',f.type==='Фильм'?'Фильм':f.episodes?f.episodes+' серий':'',f.runtime?'~'+f.runtime+(f.type==='Фильм'?' мин':' мин/серия'):'',...f.genres].filter(Boolean).map(x=>`<span class="fact">${esc(x)}</span>`).join('')}</div><p class="description">${esc(f.description)}</p>${f.cast.length?'<div class="actor-line"><strong>'+(f.type==='Шоу'?'Участники:':'В ролях:')+'</strong> '+esc(f.cast.join(', '))+'</div>':f.type==='Шоу'?'':'<div class="actor-line"><strong>В ролях:</strong> Уточняется</div>'}</div><div class="personal-actions" role="group" aria-label="Мои статус и оценка"><label class="sr" for="my-status">Мой статус просмотра</label><select id="my-status" class="status-select" data-status-for="${f.id}">${statusOptions(s)}</select>${ratingMarkup(f.id)}</div><div class="status-wrap">${quickWatch(f)}</div></div></div></section>
+    <section class="hero detail-hero">${backdropImg(f,'class="hero-art" fetchpriority="high"')}<div class="detail-layout">${img(f.poster,f.title,'class="detail-poster"')}<div class="detail-summary"><div class="detail-info"><div class="eyebrow">${esc(f.type)} · ${esc(f.country)}</div><h1>${esc(f.title)}</h1><p class="original">${esc(f.original)}</p><div class="fact-row">${[f.year||'',seriesPartsLabel(f)||(f.type==='Фильм'?'Фильм':f.episodes?f.episodes+' серий':''),f.runtime?'~'+f.runtime+(f.type==='Фильм'?' мин':' мин/серия'):'',...f.genres].filter(Boolean).map(x=>`<span class="fact">${esc(x)}</span>`).join('')}</div><p class="description">${esc(f.description)}</p>${actorLine(f)}</div><div class="personal-actions" role="group" aria-label="Мои статус и оценка"><label class="sr" for="my-status">Мой статус просмотра</label><select id="my-status" class="status-select" data-status-for="${f.id}">${statusOptions(s)}</select>${ratingMarkup(f.id)}</div><div class="status-wrap">${quickWatch(f)}</div></div></div></section>
+    ${seriesPartsMarkup(f)}
+    ${showParticipantsMarkup(f)}
     <div class="detail-bottom"><div><section class="panel"><h2>Кадры</h2><div class="shots">${f.stills.length?f.stills.map((im,i)=>`<button class="shot" data-shot="${i}" data-id="${f.id}" aria-label="${esc(im.caption)}">${img(stillThumbnail(im),im.caption,'loading="lazy" decoding="async"')}</button>`).join(''):'<p class="hint">Подтверждённых кадров пока нет.</p>'}</div><div class="source-links">${external(f.source,f.sourceLabel|| (f.stillsSource?'Карточка и постер: TVmaze':'Карточка и фотографии: TVmaze'))+(f.gallerySource?external(f.gallerySource,'Кадры: '+f.stillsSource):f.stillsSource?'<span class="source-link">Кадры: '+esc(f.stillsSource)+'</span>':'')}</div></section><section class="panel comments" id="comments"><h2>Обсуждение</h2><div id="comments-list"></div><form class="comment-form" id="comment-form" data-id="${f.id}"><label class="sr" for="comment-text">Комментарий</label><textarea class="field" id="comment-text" required maxlength="1500" placeholder="Что думаешь об этой дораме?"></textarea><div class="form-actions"><label class="check"><input type="checkbox" id="comment-spoiler"> Есть спойлер</label><button class="primary" type="submit">Отправить</button></div></form></section></div><aside><section class="panel"><h2>Наш круг</h2><div class="watch-list" id="watch-list"></div><p class="hint">У каждого своя отметка и оценка.</p></section><section class="panel comments"><h2>Где смотреть</h2><div class="watch-options">${watchOptions(f)}</div><p class="hint">Доступность и озвучка могут измениться; подписка и регион проверяются на площадке. Сайт не хранит видео.</p>${external(f.source,'Информация о фильме или сериале')}</section></aside></div>`;
   renderComments(f.id);renderWatchers(f.id);
 }
@@ -418,38 +487,58 @@ function renderWishlist(){
   renderWishes();
 }
 // A draft is tied to a specific question ID so polling must not attach old text to a new question.
-const wishReplyDrafts=new Map();
+const wishReplyDrafts=new Map(),wishFollowupDrafts=new Map();
 function wishPill(w){
   if(w.category==='feedback'&&w.feedbackStatus&&((w.messages||[]).length||!w.clarifications?.length)){const status=w.feedbackStatus;return [status==='done'?'done':status==='declined'?'declined':status==='needs_info'?'clarify':status==='in_progress'?'answered':'pending',feedbackStatusLabel[status]]}
   if(w.state==='done')return ['done','Готово'];
-  const q=w.clarifications?.at(-1);if(!q)return ['pending','В очереди'];
+  const q=activeWishQuestion(w);if(!q)return ['pending','В очереди'];
   return q.replies?.length?['answered','Ответ получен']:['clarify','Нужно уточнение'];
 }
-function wishThread(w){
-  const questions=w.clarifications||[],latest=questions.at(-1);if(!latest)return '';
-  return '<div class="wish-thread" aria-label="Уточнения">'+questions.map(q=>`<section class="wish-question"><div class="wish-message-head"><strong>Пупсик</strong><span class="date">${esc(formatDate(q.time))}</span></div><p>${esc(q.text)}</p>${q.candidate?`<p class="wish-candidate"><strong>Вариант:</strong> ${esc(q.candidate)}</p>`:''}${q.url?external(q.url,'Посмотреть вариант','wish-source'):''}${(q.replies||[]).map(r=>`<div class="wish-reply"><div class="comment-head">${profiles[r.user]?avatar(r.user):''}<strong>${esc(profiles[r.user]?.name||'Участник')}</strong><span class="date">${esc(formatDate(r.time))}</span></div><p>${esc(r.text)}</p></div>`).join('')}</section>`).join('')+(shared&&w.state==='pending'?`<form class="wish-reply-form" data-wish-id="${esc(w.id)}" data-question-id="${esc(latest.id)}"><label for="reply-${esc(latest.id)}" class="hint">Ответить Пупсику</label><textarea class="field" id="reply-${esc(latest.id)}" required maxlength="2000" rows="2" placeholder="Например: да, это именно он!">${esc(wishReplyDrafts.get(latest.id)||'')}</textarea><div class="form-actions"><button type="submit" class="primary">Ответить</button></div></form>`:'')+'</div>';
+function wishQuestionMarkup(q){
+ return `<section class="wish-question"><div class="wish-message-head"><strong>Пупсик</strong><span class="date">${esc(formatDate(q.time))}</span></div><p>${esc(q.text)}</p>${q.candidate?`<p class="wish-candidate"><strong>Вариант:</strong> ${esc(q.candidate)}</p>`:''}${q.url?external(q.url,'Посмотреть вариант','wish-source'):''}${(q.replies||[]).map(r=>`<div class="wish-reply"><div class="comment-head">${profiles[r.user]?avatar(r.user):''}<strong>${esc(profiles[r.user]?.name||'Участник')}</strong><span class="date">${esc(formatDate(r.time))}</span></div><p>${esc(r.text)}</p></div>`).join('')}</section>`;
 }
-function wishResult(w){
- if(w.state!=='done'||wishCategoryOf(w)!=='film'||!w.result)return '';
+function wishQuestionForm(w){
+ const latest=activeWishQuestion(w);
+ return shared&&w.state==='pending'&&latest?`<form class="wish-reply-form" data-wish-id="${esc(w.id)}" data-question-id="${esc(latest.id)}"><label for="reply-${esc(latest.id)}" class="hint">Ответить Пупсику</label><textarea class="field" id="reply-${esc(latest.id)}" required maxlength="2000" rows="2" placeholder="Например: да, это именно он!">${esc(wishReplyDrafts.get(latest.id)||'')}</textarea><div class="form-actions"><button type="submit" class="primary">Ответить</button></div></form>`:'';
+}
+function hasWishHistory(w){return wishCategoryOf(w)==='film'&&!!(w.pastResults?.length||w.followups?.length)}
+function wishThread(w){
+ const questions=w.clarifications||[];
+ if(!questions.length||hasWishHistory(w))return '';
+ return '<div class="wish-thread" aria-label="Уточнения">'+questions.map(wishQuestionMarkup).join('')+wishQuestionForm(w)+'</div>';
+}
+function wishResult(w,result=w.result,archived=false){
+ if(wishCategoryOf(w)!=='film'||!result||(!archived&&w.state!=='done'))return '';
  const group=(ids,label)=>{
   if(!Array.isArray(ids)||!ids.length)return '';
   const films=ids.map(filmById).filter(Boolean);
   return `<div class="wish-result-group"><strong>${label}</strong>${films.map(f=>`<a class="wish-source wish-result-link" href="#film/${esc(f.id)}">${esc(f.title)}${f.year?' ('+esc(f.year)+')':''} →</a>`).join('')}${films.length<ids.length?'<small class="hint">Обновите страницу, чтобы увидеть новые карточки.</small>':''}</div>`;
  };
- const unread=shared&&unreadNotifications(state).some(n=>n.kind==='wish-done'&&n.ticket===w.id);
- return `<section class="wish-result" aria-label="Результат пожелания" tabindex="-1"><div class="wish-message-head"><strong>Пупсик</strong><span class="date">${esc(formatDate(w.result.time))}</span></div>${group(w.result.added,'Добавила')}${group(w.result.existing,'Уже в каталоге')}${unread?`<button type="button" class="text-btn feedback-unread" data-wish-done-read="${esc(w.completion.id)}">● Отметить прочитанным</button>`:''}</section>`;
+ const unread=!archived&&shared&&unreadNotifications(state).some(n=>n.kind==='wish-done'&&n.ticket===w.id);
+ return `<section class="wish-result ${archived?'wish-result-history':''}" ${archived?'':'data-current-wish-result'} aria-label="${archived?'Предыдущий результат':'Результат пожелания'}" tabindex="-1"><div class="wish-message-head"><strong>${archived?'Пупсик · Предыдущий результат':'Пупсик'}</strong><span class="date">${esc(formatDate(result.time))}</span></div>${group(result.added,'Добавила')}${group(result.existing,'Уже в каталоге')}${unread?`<button type="button" class="text-btn feedback-unread" data-wish-done-read="${esc(w.completion.id)}">● Отметить прочитанным</button>`:''}</section>`;
+}
+function wishFollowupThread(w){
+ if(!hasWishHistory(w))return '';
+ const questionOrder=new Map((w.questionOrder||[]).map(q=>[q.id,q.order]));
+ const history=[...(w.clarifications||[]).map(question=>({order:questionOrder.get(question.id)??0,question})),...(w.pastResults||[]).map(result=>({order:result.order,result})),...(w.followups||[]).map(message=>({order:message.order,message}))].sort((a,b)=>a.order-b.order);
+ const items=history.map(item=>item.question?wishQuestionMarkup(item.question):item.result?wishResult(w,item.result,true):`<section class="wish-followup-message" data-wish-followup-id="${esc(item.message.id)}"><div class="comment-head">${profiles[item.message.user]?avatar(item.message.user):''}<strong>${esc(profiles[item.message.user]?.name||'Участник')}</strong><span class="date">${esc(formatDate(item.message.time))}</span></div><p>${esc(item.message.text)}</p></section>`).join('');
+ return items?'<div class="wish-followup-thread" aria-label="История пожелания">'+items+wishQuestionForm(w)+'</div>':'';
+}
+function wishFollowupForm(w){
+ if(wishCategoryOf(w)!=='film'||!richFeedback()||!(w.user===state.profile||me?.admin))return '';
+ return `<form class="wish-followup-form" data-wish-followup="${esc(w.id)}"><label for="followup-${esc(w.id)}" class="hint">${w.state==='done'?'Продолжить пожелание (оно снова откроется)':'Дополнить пожелание'}</label><textarea class="field" id="followup-${esc(w.id)}" maxlength="2000" rows="2" required placeholder="Например: ещё одна серия или уточнение…">${esc(wishFollowupDrafts.get(w.id)||'')}</textarea><div class="form-actions"><button type="submit" class="primary">Отправить дополнение</button></div></form>`;
 }
 function renderWishes(){
   const el=$('#wish-list');if(!el)return;
   updateWishCounts();
   const focusedResult=document.activeElement?.closest?.('.wish-result')?.closest('.wish-item')?.dataset.wishId;
   const list=state.wishes.filter(w=>w.state===wishFilter&&wishCategoryOf(w)===wishCategory);
-  const activeReply=document.activeElement?.closest?.('.wish-reply-form,.feedback-reply-form'),focused=activeReply?.dataset.questionId,focusFeedback=activeReply?.dataset.feedbackReply;
-  const selection=(focused||focusFeedback)&&document.activeElement?.matches('textarea')?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null;
+  const activeReply=document.activeElement?.closest?.('.wish-reply-form,.feedback-reply-form,.wish-followup-form'),focused=activeReply?.dataset.questionId,focusFeedback=activeReply?.dataset.feedbackReply,focusFollowup=activeReply?.dataset.wishFollowup;
+  const selection=(focused||focusFeedback||focusFollowup)&&document.activeElement?.matches('textarea')?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null;
   // This render can be triggered by remote polling; retain focus and the cursor.
-  el.innerHTML=list.length?list.map(w=>`<article class="wish-item" data-wish-id="${esc(w.id)}"><div class="comment-head">${avatar(w.user)}<strong>${esc(profiles[w.user].name)}</strong><span class="date">${esc(formatDate(w.time))}</span><span class="pill ${wishPill(w)[0]}">${wishPill(w)[1]}</span></div> ${w.subject?'<h3 class="feedback-subject">'+esc(w.subject)+'</h3>':''}<p>${esc(w.text)}</p>${wishThread(w)}${wishCategoryOf(w)==='feedback'?feedbackMessages(w):''}${wishResult(w)}<div class="wish-actions">${isAdmin()&&!(richFeedback()&&w.category==='feedback')?'<button class="smallbtn" data-toggle-wish="'+esc(w.id)+'">'+(w.state==='pending'?'Отметить готовым':'Вернуть в очередь')+'</button>':''}${w.user===state.profile?'<button class="text-btn delete" data-delete-wish="'+esc(w.id)+'">Удалить</button>':''}</div></article>`).join(''):`<div class="empty"><h3>${wishFilter==='pending'?'Очередь пуста':'Пока нет обработанных'}</h3><p>${wishFilter==='pending'?(wishCategory==='feedback'?'Оставьте замечание или идею выше.':'Добавьте название или ссылку выше.'):'Завершённые пожелания появятся здесь.'}</p></div>`;
-  if(focusedResult){const item=Array.from(el.querySelectorAll('.wish-item')).find(w=>w.dataset.wishId===focusedResult);item?.querySelector('.wish-result')?.focus({preventScroll:true})}
-  if(focused||focusFeedback){const field=document.getElementById(focused?'reply-'+focused:'feedback-reply-'+focusFeedback);if(field){field.focus({preventScroll:true});if(selection)field.setSelectionRange(...selection)}}
+  el.innerHTML=list.length?list.map(w=>`<article class="wish-item" data-wish-id="${esc(w.id)}"><div class="comment-head">${avatar(w.user)}<strong>${esc(profiles[w.user].name)}</strong><span class="date">${esc(formatDate(w.time))}</span><span class="pill ${wishPill(w)[0]}">${wishPill(w)[1]}</span></div> ${w.subject?'<h3 class="feedback-subject">'+esc(w.subject)+'</h3>':''}<p>${esc(w.text)}</p>${wishThread(w)}${wishCategoryOf(w)==='feedback'?feedbackMessages(w):''}${wishFollowupThread(w)}${wishResult(w)}${wishFollowupForm(w)}<div class="wish-actions">${isAdmin()&&!(richFeedback()&&w.category==='feedback')?'<button class="smallbtn" data-toggle-wish="'+esc(w.id)+'">'+(w.state==='pending'?'Отметить готовым':'Вернуть в очередь')+'</button>':''}${w.user===state.profile?'<button class="text-btn delete" data-delete-wish="'+esc(w.id)+'">Удалить</button>':''}</div></article>`).join(''):`<div class="empty"><h3>${wishFilter==='pending'?'Очередь пуста':'Пока нет обработанных'}</h3><p>${wishFilter==='pending'?(wishCategory==='feedback'?'Оставьте замечание или идею выше.':'Добавьте название или ссылку выше.'):'Завершённые пожелания появятся здесь.'}</p></div>`;
+  if(focusedResult){const item=Array.from(el.querySelectorAll('.wish-item')).find(w=>w.dataset.wishId===focusedResult);item?.querySelector('[data-current-wish-result]')?.focus({preventScroll:true})}
+  if(focused||focusFeedback||focusFollowup){const field=document.getElementById(focused?'reply-'+focused:focusFeedback?'feedback-reply-'+focusFeedback:'followup-'+focusFollowup);if(field){field.focus({preventScroll:true});if(selection)field.setSelectionRange(...selection)}}
 }
 function openModal(title,content,trigger=document.activeElement){pauseCarousel();lastFocus=trigger;$('#modal-body').innerHTML=`<h2 id="modal-title">${esc(title)}</h2>${content}`;modal.showModal()}
 function dismissModal(){modal.close();lastFocus?.focus?.()}
@@ -503,7 +592,7 @@ function acceptDrive(){
   let nameRequested=false;
   drive.connect({requestName:()=>{nameRequested=true;return requestDriveName()},chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.30 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.31 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{
     if($('#drive-error')&&!(nameRequested&&error.code==='CANCELED'&&!modal.open)){
       $('#drive-connect-options').hidden=false;$('#drive-join-step').innerHTML='';$('#drive-error').textContent=error.code==='CANCELED'?'Выбор таблицы отменён. Попробуйте ещё раз.':error.message;
@@ -519,10 +608,10 @@ function driveAuthExpired(error){
   if(driveMode&&['AUTH_REQUIRED','PERMISSION','NOT_FOUND'].includes(error?.code)){drive.forgetTabSession();driveNeedsAuth=true;drive.privateLinks=Object.create(null);drive.privateIcons=Object.create(null);drivePoller.stop();clearFeedbackDrafts();updateHeader();if(route().view==='wishlist'&&wishCategory==='feedback')renderWishlist();refreshViewingLinks();toast(error.message)}
 }
 function leaveDrive(){
-  clearFeedbackDrafts();wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
+  clearFeedbackDrafts();wishReplyDrafts.clear();wishFollowupDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.30';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.31';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -601,24 +690,26 @@ modal.addEventListener('submit',async e=>{
  if(!ok&&form.isConnected){button.disabled=false;const err=$('#rename-error');if(err)err.textContent='Не удалось сохранить профиль. Проверьте подключение и повторите.'}
 });
 function isAdmin(){return shared?!!me?.admin:state.profile==='alex'}
-function applyShared(data){shared=true;if(me?.id!==data.user?.id){clearFeedbackDrafts();closeNotifications();notificationTarget=null;slideId=null;wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';}me=data.user;if(!me)return;for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,data.profiles);state=data.state}
+function applyShared(data){shared=true;if(me?.id!==data.user?.id){clearFeedbackDrafts();closeNotifications();notificationTarget=null;slideId=null;wishReplyDrafts.clear();wishFollowupDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';}me=data.user;if(!me)return;for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,data.profiles);state=data.state}
 async function remoteAction(action,done){
  if(busy)return false;busy=true;revision++;
  try{const data=await request('action',action);applyShared(data);updateHeader();done?.();return true}catch(e){driveAuthExpired(e);toast(e.message);return false}finally{busy=false}
 }
 function renderLogin(){
- closeNotifications();notificationTarget=null;wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';stopCarousel();
+ closeNotifications();notificationTarget=null;wishReplyDrafts.clear();wishFollowupDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';stopCarousel();
  document.querySelectorAll('nav,.profile').forEach(el=>el.hidden=true);
  main.innerHTML='<section class="panel login-panel"><div class="eyebrow">ЗАКРЫТЫЙ КРУГ</div><h1>Смотрим вместе</h1><p class="hint">Войдите в свой аккаунт. Участников добавляет владелец фильмотеки.</p><form id="login-form" class="comment-form"><label for="username">Логин</label><input class="login-input" id="username" autocomplete="username" required><label for="password">Пароль</label><input class="login-input" id="password" type="password" autocomplete="current-password" required><button class="primary" type="submit">Войти</button><div id="login-error" role="alert" class="hint"></div></form></section>';
 }
 async function refreshShared(manual=false){
  if(!shared||!me||busy||document.hidden||driveNeedsAuth)return;
- const snapshot=revision,previousLinks=JSON.stringify([drive.privateLinks,drive.privateIcons]);try{const data=await fetchSession();if(snapshot!==revision||busy||!me)return;if(previousLinks!==JSON.stringify([drive.privateLinks,drive.privateIcons]))refreshViewingLinks();if(!data?.user){me=null;wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';renderLogin();return}if(JSON.stringify(data.state)!==JSON.stringify(state)||JSON.stringify(data.profiles)!==JSON.stringify(profiles)){
+ const snapshot=revision,previousLinks=JSON.stringify([drive.privateLinks,drive.privateIcons]);try{const data=await fetchSession();if(snapshot!==revision||busy||!me)return;if(previousLinks!==JSON.stringify([drive.privateLinks,drive.privateIcons]))refreshViewingLinks();if(!data?.user){me=null;wishReplyDrafts.clear();wishFollowupDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';renderLogin();return}if(JSON.stringify(data.state)!==JSON.stringify(state)||JSON.stringify(data.profiles)!==JSON.stringify(profiles)){
    const activeRoute=route(),oldMyStatus=JSON.stringify(state.status[state.profile]||{});applyShared(data);updateHeader();
    if(activeRoute.view==='detail'&&filmById(activeRoute.id)&&$('#comments-list')){
      renderComments(activeRoute.id);renderWatchers(activeRoute.id);refreshRating(activeRoute.id);if($('#my-status'))$('#my-status').value=getStatus(state,activeRoute.id);
    }else if(activeRoute.view==='wishlist'&&$('#wish-list')){
      renderWishes();
+   }else if(activeRoute.view==='actor'&&actorById(activeRoute.id)){
+     refreshActorActions();
    }else if($('#grid')){
      renderGrid(true);if(oldMyStatus!==JSON.stringify(state.status[state.profile]||{})){const old=$('[data-carousel]')||$('.demo-banner+section');if(old){stopCarousel();old.outerHTML=hero();initCarousel()}}else refreshHeroRatings()
    }else render();
@@ -661,6 +752,10 @@ document.addEventListener('click',e=>{
   if('carouselPrev' in d){moveSlide(-1);return}
   if('carouselNext' in d){moveSlide(1);return}
   if('carouselIndex' in d){selectSlide(Number(d.carouselIndex),true);return}
+  if('showParticipants' in d){const panel=$('#show-participant-list');if(panel){const first=panel.querySelector('details');if(first&&!panel.querySelector('details[open]'))first.open=true;panel.scrollIntoView({block:'start',behavior:reducedMotion.matches?'instant':'smooth'});panel.focus({preventScroll:true})}return}
+  if(d.actor&&actorById(d.actor)){navigate('actor/'+d.actor);return}
+  if(d.actorFilter&&route().view==='actor'){const a=actorById(route().id);if(a&&['all','series','movie','library'].includes(d.actorFilter)){actorFilter=d.actorFilter;for(const x of main.querySelectorAll('[data-actor-filter]')){x.classList.toggle('active',x===b);x.setAttribute('aria-pressed',String(x===b))}renderActorCredits(a)}return}
+  if(d.actorRequest){requestActorCredit(d.actorRequest,b);return}
   if(d.view){navigate(d.view);return}
   if(d.film){navigate('film/'+d.film);return}
   if('newWish' in d){wishCategory='film';wishFilter='pending';navigate('wishlist');requestAnimationFrame(()=>$('#wish-text')?.focus());return}
@@ -694,7 +789,8 @@ main.addEventListener('input',e=>{
   if(e.target.id==='feedback-subject')getFeedbackDraft('new').subject=e.target.value;
   const reply=e.target.closest('.feedback-reply-form');if(reply&&e.target.matches('textarea'))getFeedbackDraft(reply.dataset.feedbackReply).text=e.target.value;
  }
- const form=e.target.closest('.wish-reply-form');if(form&&e.target.matches('textarea'))wishReplyDrafts.set(form.dataset.questionId,e.target.value)});
+ const form=e.target.closest('.wish-reply-form');if(form&&e.target.matches('textarea'))wishReplyDrafts.set(form.dataset.questionId,e.target.value);
+ const followup=e.target.closest('.wish-followup-form');if(followup&&e.target.matches('textarea'))wishFollowupDrafts.set(followup.dataset.wishFollowup,e.target.value)});
 main.addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='login-form'&&shared){
@@ -704,6 +800,14 @@ main.addEventListener('submit',e=>{
   if(e.target.id==='comment-form'&&shared){const id=e.target.dataset.id,input=$('#comment-text'),spoiler=$('#comment-spoiler');if(!input.value.trim())return;remoteAction({type:'comment',film:id,text:input.value,spoiler:spoiler.checked},()=>{input.value='';spoiler.checked=false;renderComments(id);toast('Комментарий добавлен')});return}
   if(e.target.matches('.feedback-reply-form')&&richFeedback()){submitFeedback(e.target,e.target.dataset.feedbackReply);return}
   if(e.target.id==='wish-form'&&wishCategory==='feedback'&&driveMode){if(richFeedback())submitFeedback(e.target,'new');else{toast('Для отправки обратной связи подключите Google Диск снова.');openDriveDialog()}return}
+  if(e.target.matches('.wish-followup-form')&&richFeedback()){
+    const id=e.target.dataset.wishFollowup,input=e.target.querySelector('textarea');if(!input.value.trim())return;
+    remoteAction({type:'wish-followup',id,text:input.value},()=>{
+      wishFollowupDrafts.delete(id);
+      if(route().view==='wishlist'&&wishCategory==='film'){wishFilter='pending';refreshWishes($('#wish-text')?.value||'')}
+      toast('Дополнение отправлено, пожелание снова в очереди')
+    });return;
+  }
   if(e.target.matches('.wish-reply-form')&&shared){
     const {wishId,questionId}=e.target.dataset,input=e.target.querySelector('textarea');if(!input.value.trim())return;
     remoteAction({type:'wish-reply',id:wishId,question:questionId,text:input.value},()=>{wishReplyDrafts.delete(questionId);renderWishes();toast('Ответ отправлен Пупсику')});return;
@@ -770,10 +874,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.30 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.31 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.30 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.31 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }
@@ -782,3 +886,5 @@ setInterval(()=>{if(!driveMode&&!document.activeElement?.matches('input,textarea
 // Register independently of startup. Do not intercept or cache OAuth, API, HTML or JS.
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./poster-cache.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
 boot();
+
+document.addEventListener('change',e=>{if(e.target.id==='actor-sort'&&route().view==='actor'&&['significance','rating','newest'].includes(e.target.value)){actorSort=e.target.value;const a=actorById(route().id);if(a)renderActorCredits(a)}});

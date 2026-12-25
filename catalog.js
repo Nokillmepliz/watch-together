@@ -1,3 +1,4 @@
+import {showParticipants} from './participant-data.js?v=0.5.31';
 import {newCatalog} from './catalog-added.js?v=0.5.28';
 // Демонстрационные данные TVmaze (CC BY-SA), русские описания адаптированы.
 export const catalog = [
@@ -1628,6 +1629,13 @@ export const catalog = [
   },
   ...newCatalog
 ];
+
+// A participant is not an actor credit. Preserve distinct season groups while
+// the flat immutable-name list continues to power the existing catalogue search.
+for(const f of catalog){
+ const roster=showParticipants[f.id];
+ if(f.type==='Шоу'&&roster){f.cast=[...roster.cast];f.participantGroups=roster.groups;}
+}
 
 // Verified publication order, newest first. Prepend only IDs of newly published
 // cards here; an old card edited in place keeps its original position.

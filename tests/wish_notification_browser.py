@@ -102,7 +102,7 @@ try:
         expect(page.locator('[data-wish-category="film"]')).to_have_attribute("aria-pressed","true")
         expect(page.locator('[data-wish-filter="done"]')).to_have_attribute("aria-pressed","true")
         counts(page,1,2)
-        result=page.locator('[data-wish-id="new"] .wish-result')
+        result=page.locator('[data-wish-id="new"] [data-current-wish-result]')
         expect(result).to_be_focused()
         expect(result.locator('a[href="#film/62357"]')).to_be_visible()
         expect(result.locator('a[href="#film/16150"]')).to_be_visible()

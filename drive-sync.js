@@ -1,3 +1,4 @@
+import {actorWishKey,pendingActorWish} from './actor-filmography.js?v=0.5.31';
 import {FEEDBACK_ATTACHMENT_TAB,MAX_ATTACHMENT_BYTES,attachmentName,cleanFeedbackAction,cleanAttachments,attachmentRows,appendedAttachmentStart,decodeAttachment,feedbackAttachmentRefs} from './feedback.js?v=0.5.27';
 // Browser-only private shared mode. Google Drive ACLs restrict the spreadsheet
 // to trusted participants; the event log is not a security boundary between editors.
@@ -28,6 +29,7 @@ export function cleanClarification(body){
     return {type:body.type,id:body.id,question:body.question,text};
   }
   const action={type:body.type,id:body.id,text};
+  if(body.followup!==undefined){if(typeof body.followup!=='string'||!EVENT_ID.test(body.followup))return null;action.followup=body.followup}
   if(body.url!==undefined&&body.url!==''){
     if(typeof body.url!=='string'||body.url.length>2048)return null;
     try{const u=new URL(body.url);if(u.protocol!=='https:'||u.username||u.password)return null;action.url=u.href}catch{return null}
@@ -54,9 +56,11 @@ const cleanAction=(body,filmIds)=>{
   if(body?.type==='comment'&&film){const text=textField(body.text,1500);return text?{type:'comment',film,text,spoiler:body.spoiler===true}:null}
   if(body?.type==='wish'){const text=textField(body.text,2000);return text?{type:body.type,text}:null}
   if(['feedback','feedback-reply','feedback-answer'].includes(body?.type))return cleanFeedbackAction(body);
+  if(body?.type==='wish-followup'&&typeof body.id==='string'&&EVENT_ID.test(body.id)){const text=textField(body.text,2000);return text?{type:body.type,id:body.id,text}:null}
   if(['delete-comment','delete-wish','notification-read'].includes(body?.type)&&typeof body.id==='string'&&EVENT_ID.test(body.id))return {type:body.type,id:body.id};
   if(body?.type==='wish-state'&&typeof body.id==='string'&&EVENT_ID.test(body.id)&&['pending','done'].includes(body.state)){
     const action={type:'wish-state',id:body.id,state:body.state};
+    if(body.followup!==undefined){if(typeof body.followup!=='string'||!EVENT_ID.test(body.followup))return null;action.followup=body.followup}
     if(body.result!==undefined){const result=cleanWishResult(body.result);if(body.state!=='done'||!result)return null;action.result=result}
     return action;
   }
@@ -73,6 +77,16 @@ function parseRow(row,filmIds){
 function encodeEvent(op){return [op.id,op.actor,op.time,JSON.stringify(op.action)]}
 function matchingHeader(rows){return Array.isArray(rows?.[0])&&DRIVE_HEADER.every((value,index)=>rows[0][index]===value)}
 
+// Preserve each previous verified result before the next request starts.
+// Completion ID stays in history, but only the current result can notify.
+function archiveWishResult(wish){
+ if(wish.category==='feedback'||!wish.result)return;
+ const history=wish.pastResults??=[];
+ history.push({...wish.result,completionId:wish.completion?.id,order:wish.resultOrder??0});
+}
+const currentFollowup=(wish,action)=>action.followup===undefined||wish.followups?.at(-1)?.id===action.followup;
+const activeQuestion=wish=>{const q=wish.clarifications?.at(-1);return q&&q.id!==wish.followups?.at(-1)?.afterQuestion?q:null};
+
 /** Deterministically replay append order, deduping duplicate operation IDs.
  * Timestamps are for display only; they never decide operation order.
  * Invalid data is ignored; the first two distinct joined accounts are members.
@@ -80,8 +94,9 @@ function matchingHeader(rows){return Array.isArray(rows?.[0])&&DRIVE_HEADER.ever
 export function replayDriveRows(rows,actor,filmIds=null){
   if(!matchingHeader(rows))throw problem('WRONG_SHEET','Это не таблица «Смотрим вместе»: проверьте вкладку WatchTogether и первую строку.');
   const profiles={},status={},ratings={},comments=[],wishes=[],notificationReads=new Set(),seen=new Set(),applied=new Set();
+  let order=0;
   for(const row of rows.slice(1)){
-    const op=parseRow(row,filmIds);if(!op||seen.has(op.id))continue;
+    order++;const op=parseRow(row,filmIds);if(!op||seen.has(op.id))continue;
     seen.add(op.id);
     const {id,actor:who,time,action:a}=op;
     if(a.type==='join'){
@@ -107,7 +122,15 @@ export function replayDriveRows(rows,actor,filmIds=null){
       if(!comments.some(c=>c.id===a.id&&c.user!==who)&&!wishes.some(w=>w.user===who&&(w.category==='feedback'?w.messages?.some(m=>m.id===a.id&&m.author==='assistant'):w.state==='done'&&w.result&&w.completion?.id===a.id)))continue;
       if(who===actor)notificationReads.add(a.id);
     }else if(a.type==='wish'||a.type==='feedback'){
+      // Concurrent one-click requests for the exact same work are logically idempotent.
+      if(a.type==='wish'&&pendingActorWish(wishes,actorWishKey(a.text))){applied.add(id);continue}
       wishes.unshift({id,user:who,text:a.text,time,state:'pending',clarifications:[],...(a.type==='feedback'?{category:'feedback',feedbackStatus:'new',subject:a.subject||'',attachments:a.attachments||[],messages:[]}:{})});
+    }else if(a.type==='wish-followup'){
+      const wish=wishes.find(w=>w.id===a.id&&w.category!=='feedback');
+      if(!wish||(wish.user!==who&&!profiles[who].admin))continue;
+      if(wish.state==='done')archiveWishResult(wish);
+      wish.state='pending';delete wish.result;delete wish.resultOrder;delete wish.completion;
+      (wish.followups??=[]).push({id,user:who,time,text:a.text,order,afterQuestion:wish.clarifications?.at(-1)?.id||null});
     }else if(a.type==='feedback-reply'||a.type==='feedback-answer'){
       const wish=wishes.find(w=>w.id===a.id&&w.category==='feedback');if(!wish)continue;
       if(a.type==='feedback-reply'){
@@ -124,19 +147,20 @@ export function replayDriveRows(rows,actor,filmIds=null){
     }else if(a.type==='wish-clarify'||a.type==='wish-reply'){
       const wish=wishes.find(x=>x.id===a.id&&x.state==='pending');if(!wish)continue;
       if(a.type==='wish-clarify'){
-        if(!profiles[who].admin)continue;
+        if(!profiles[who].admin||!currentFollowup(wish,a))continue;
         wish.clarifications.push({id,user:who,time,text:a.text,...(a.candidate?{candidate:a.candidate}:{}),...(a.url?{url:a.url}:{}),replies:[]});
+        if(wish.category!=='feedback')(wish.questionOrder??=[]).push({id,order});
       }else{
-        const q=wish.clarifications.at(-1);if(!q||q.id!==a.question)continue;
+        const q=activeQuestion(wish);if(!q||q.id!==a.question)continue;
         q.replies.push({id,user:who,time,text:a.text});
       }
     }else if(a.type==='wish-state'){
-      if(!profiles[who].admin)continue;const wish=wishes.find(x=>x.id===a.id);if(!wish||a.result&&wish.category==='feedback')continue;
+      if(!profiles[who].admin)continue;const wish=wishes.find(x=>x.id===a.id);if(!wish||a.result&&wish.category==='feedback'||!currentFollowup(wish,a))continue;
       // An actual result creates one completion identity per closed lifecycle.
       // Repeated done rows can update the result, but cannot create new alerts.
       if(a.result&&!wish.completion)wish.completion={id,time};
-      if(a.state==='pending')delete wish.completion;
-      wish.state=a.state;if(wish.category==='feedback')wish.feedbackStatus=a.state==='done'?'done':'new';if(a.result)wish.result={...a.result,time};else delete wish.result;
+      if(a.state==='pending'){archiveWishResult(wish);delete wish.completion}
+      wish.state=a.state;if(wish.category==='feedback')wish.feedbackStatus=a.state==='done'?'done':'new';if(a.result){wish.result={...a.result,time};wish.resultOrder=order}else{delete wish.result;delete wish.resultOrder}
     }
     applied.add(id);
   }
@@ -151,9 +175,10 @@ function allowed(action,data){
   if(action.type==='feedback-reply')return state.wishes.some(w=>w.id===action.id&&w.category==='feedback'&&w.user===user.id);
   if(action.type==='delete-comment')return state.comments.some(c=>c.id===action.id&&c.user===user.id);
   if(action.type==='delete-wish')return state.wishes.some(w=>w.id===action.id&&w.user===user.id);
-  if(action.type==='wish-clarify')return user.admin&&state.wishes.some(w=>w.id===action.id&&w.state==='pending');
-  if(action.type==='wish-reply')return state.wishes.some(w=>w.id===action.id&&w.state==='pending'&&w.clarifications?.at(-1)?.id===action.question);
-  if(action.type==='wish-state')return user.admin&&state.wishes.some(w=>w.id===action.id&&(!action.result||w.category!=='feedback'));
+  if(action.type==='wish-followup')return state.wishes.some(w=>w.id===action.id&&w.category!=='feedback'&&(w.user===user.id||user.admin));
+  if(action.type==='wish-clarify')return user.admin&&state.wishes.some(w=>w.id===action.id&&w.state==='pending'&&currentFollowup(w,action));
+  if(action.type==='wish-reply')return state.wishes.some(w=>w.id===action.id&&w.state==='pending'&&activeQuestion(w)?.id===action.question);
+  if(action.type==='wish-state')return user.admin&&state.wishes.some(w=>w.id===action.id&&(!action.result||w.category!=='feedback')&&currentFollowup(w,action));
   return true;
 }
 export function driveConfigured(config={}){
@@ -439,6 +464,7 @@ export class DriveSyncClient{
         const prior=this.pending;this.pending=null;
         if(prior.signature===signature){if(!before.applied.has(prior.op.id))throw problem('INVALID_ACTION','Предыдущее изменение не применено.');this.last=before;return before.data}
       }
+      if(action?.type==='wish'&&before.data.user&&pendingActorWish(before.data.state.wishes,actorWishKey(action.text))){this.last=before;return before.data}
       if(!allowed(action,before.data))throw problem('INVALID_ACTION','Недопустимое действие или нет прав.');
       if(this.pending&&this.pending.key===key&&this.pending.signature!==signature)throw problem('PENDING','Предыдущее сохранение не подтверждено. Повторите прежнее действие.');
       const op=this.pending?.key===key&&this.pending.signature===signature?this.pending.op:{id:this.uuid(),actor:c.actor,time:new Date(this.now()).toISOString(),action};

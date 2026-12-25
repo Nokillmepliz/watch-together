@@ -1,3 +1,4 @@
+import {matchingPartIds} from './series-parts.js?v=0.5.31';
 export const profiles = {alex:{name:'Алекс',letter:'А'},friend:{name:'Друг',letter:'Д'}};
 export const labels = {none:'Без отметки',want:'Хочу посмотреть',watching:'Смотрю',watched:'Просмотрено'};
 export const key='watch-together-demo-v1';
@@ -39,7 +40,8 @@ export function addWish(state,text,id=crypto.randomUUID(),time=new Date().toISOS
 export function removeOwn(state,collection,id){if(!['comments','wishes'].includes(collection))return false;let i=state[collection].findIndex(x=>x.id===id&&x.user===state.profile);if(i===-1)return false;state[collection].splice(i,1);return true}
 export function filterCatalog(catalog,state,{query='',status='all',genre='all',sort='default'}={}){
   const words=query.toLowerCase().trim().split(/\s+/).filter(Boolean);
-  const result=catalog.filter(f=>{const hay=[f.title,f.original,f.year,f.country,f.type,...f.genres,...f.cast].join(' ').toLowerCase();const matches=words.some(w=>w.length===1)?hay.includes(words.join(' ')):words.every(w=>hay.includes(w));const current=getStatus(state,f.id);return matches&&(status==='all'||(status==='unwatched'?current!=='watched':current===status))&&(genre==='all'||f.genres.includes(genre))});
+  const partMatches=matchingPartIds(catalog,query);
+  const result=catalog.filter(f=>{const hay=[f.title,f.original,f.year,f.country,f.type,...f.genres,...f.cast].join(' ').toLowerCase();const matches=partMatches.size?partMatches.has(f.id):words.some(w=>w.length===1)?hay.includes(words.join(' ')):words.every(w=>hay.includes(w));const current=getStatus(state,f.id);return matches&&(status==='all'||(status==='unwatched'?current!=='watched':current===status))&&(genre==='all'||f.genres.includes(genre))});
   if(status==='unwatched'){
     const priority={watching:0,want:1,none:2};
     result.sort((a,b)=>(priority[getStatus(state,a.id)]??2)-(priority[getStatus(state,b.id)]??2));
@@ -53,7 +55,7 @@ export function filterCatalog(catalog,state,{query='',status='all',genre='all',s
   return result;
 }
 export const wishCategoryOf=w=>w?.category==='feedback'?'feedback':'film';
-export function pendingText(state,category='film'){return state.wishes.filter(w=>w.state==='pending'&&wishCategoryOf(w)===category).map(w=>profiles[w.user].name+': '+w.text).join('\n\n')}
+export function pendingText(state,category='film'){return state.wishes.filter(w=>w.state==='pending'&&wishCategoryOf(w)===category).map(w=>profiles[w.user].name+': '+w.text+(category==='film'?(w.followups||[]).map(m=>'\nДополнение ('+(profiles[m.user]?.name||'Участник')+'): '+m.text).join(''):'')).join('\n\n')}
 export function safeUrl(s){try{const u=new URL(s);return u.protocol==='https:'?u.href:null}catch{return null}}
 
 // The watchlist takes priority; watched titles never fill spare slots.
@@ -88,10 +90,15 @@ export function moveAvatarCrop(width,height,crop,dx,dy,previewSize){
 // then every actual new completion lifecycle is independently readable.
 export const WISH_COMPLETION_NOTIFY_SINCE=Date.parse('2026-12-25T14:27:00Z');
 // Real shared events only. No comment text is exposed in the notification payload.
+// A new free-form follow-up starts a new round. Prior clarifications remain
+// visible as history, but their old unanswered prompt must not notify again.
+export function activeWishQuestion(w){
+ const q=w.clarifications?.at(-1);return q&&q.id!==w.followups?.at(-1)?.afterQuestion?q:null;
+}
 export function unreadNotifications(state){
  const read=new Set(Array.isArray(state.notificationReads)?state.notificationReads:[]);
  const wishes=state.wishes.flatMap(w=>{
-  const q=w.clarifications?.at(-1);
+  const q=activeWishQuestion(w);
   return w.user===state.profile&&w.state==='pending'&&q&&!(q.replies?.length)?[{kind:'wish',id:w.id,question:q.id,time:q.time,candidate:q.candidate||''}]:[];
  });
  const completed=state.wishes.flatMap(w=>{
