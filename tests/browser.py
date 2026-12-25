@@ -24,7 +24,7 @@ with sync_playwright() as p:
     page.get_by_role('button',name='Подробнее').click()
     expect(page.get_by_role('heading',name='Необычный адвокат У Ён У')).to_be_visible()
     page.locator('#my-status').select_option('watched')
-    expect(page.locator('#watch-list')).to_contain_text('Посмотрено')
+    expect(page.locator('#watch-list')).to_contain_text('Просмотрено')
     page.locator('#comment-text').fill('<script>demo</script> Хороший сериал')
     page.locator('#comment-spoiler').check()
     page.get_by_role('button',name='Отправить').click()

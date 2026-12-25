@@ -4,7 +4,7 @@ import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?
 import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.5.28';
 const addedIds=new Set(['52863','2826']);
 const confirmedWatchLinks=id=>{const prior=priorWatchLinks(id);const publicLinks=prior.length||!addedIds.has(id)?prior:(updatedOfficialLinks[id]||[]).filter(x=>x.playable===true);const privateLinks=driveMode&&!driveNeedsAuth&&me&&drive.connected?drive.privateLinks[id]||[]:[];return [...publicLinks,...privateLinks.filter(x=>!publicLinks.some(p=>p.url===x.url))]};
-import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRating,isRating,averageRating,ratingLabel,formatAverageRating,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,shuffleCatalog,pendingText,wishCategoryOf, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop,unreadNotifications} from './model.js?v=0.5.29';
+import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRating,isRating,averageRating,ratingLabel,formatAverageRating,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,shuffleCatalog,pendingText,wishCategoryOf, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop,unreadNotifications} from './model.js?v=0.5.30';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
 import {DriveSyncClient,createDrivePoller,validAvatar,validPrivateIcon} from './drive-sync.js?v=0.5.29';
@@ -203,7 +203,7 @@ function renderCatalog(){
   const genres=[...new Set(catalog.flatMap(f=>f.genres))].sort((a,b)=>a.localeCompare(b,'ru'));
   main.innerHTML=`<div class="demo-banner">${shared?'<span><strong>Закрытый круг</strong> · Общая фильмотека</span><button class="text-btn" data-refresh>Обновить</button>':'<span><strong>Локальный режим</strong> · Данные только в этом браузере</span><button class="text-btn" data-info>Что это значит?</button>'}</div>${hero()}
   <div class="section-head"><div><div class="eyebrow">НАША КОЛЛЕКЦИЯ</div><h2>Что посмотрим?</h2><p id="result-count"></p></div><label class="search"><span aria-hidden="true">⌕</span><span class="sr">Найти фильм, сериал или актёра</span><input id="search" type="search" placeholder="Название, жанр, актёр…" value="${esc(filters.query)}" autocomplete="off"></label></div>
-  <div class="filters" aria-label="Фильтры"><div role="group" aria-label="Мои статусы">${[['all','Все'],['watched','Посмотрено'],['want','Хочу посмотреть'],['watching','Смотрю'],['unwatched','Не просмотрено']].map(([k,l])=>`<button class="filter ${filters.status===k?'active':''}" aria-pressed="${filters.status===k}" data-filter="${k}">${l}</button>`).join(' ')}</div><label class="sr" for="genre">Жанр</label><select id="genre"><option value="all">Все жанры</option>${genres.map(g=>`<option value="${esc(g)}" ${filters.genre===g?'selected':''}>${esc(g)}</option>`).join('')}</select>${shared?`<label class="sr" for="rating-sort">Сортировка каталога</label><select id="rating-sort" aria-label="Сортировка каталога">${[['default','По умолчанию'],['rating-desc','Рейтинг ↓'],['rating-asc','Рейтинг ↑']].map(([value,label])=>`<option value="${value}" ${filters.sort===value?'selected':''}>${label}</option>`).join('')}</select>`:''}<button class="secondary smallbtn" data-new-wish>＋ Предложить фильм</button></div>
+  <div class="filters" aria-label="Фильтры"><div role="group" aria-label="Мои статусы">${[['all','Все'],['watched','Просмотрено'],['want','Хочу посмотреть'],['watching','Смотрю'],['unwatched','Не просмотрено']].map(([k,l])=>`<button class="filter ${filters.status===k?'active':''}" aria-pressed="${filters.status===k}" data-filter="${k}">${l}</button>`).join(' ')}</div><label class="sr" for="genre">Жанр</label><select id="genre"><option value="all">Все жанры</option>${genres.map(g=>`<option value="${esc(g)}" ${filters.genre===g?'selected':''}>${esc(g)}</option>`).join('')}</select>${shared?`<label class="sr" for="rating-sort">Сортировка каталога</label><select id="rating-sort" aria-label="Сортировка каталога">${[['default','По умолчанию'],['rating-desc','Рейтинг ↓'],['rating-asc','Рейтинг ↑']].map(([value,label])=>`<option value="${value}" ${filters.sort===value?'selected':''}>${label}</option>`).join('')}</select>`:''}<button class="secondary smallbtn" data-new-wish>＋ Предложить фильм</button></div>
   <div class="grid" id="grid"></div><div class="catalog-more" id="catalog-more" hidden><button type="button" class="secondary" data-load-more>Показать ещё</button><span id="grid-progress" aria-live="polite"></span></div>`;renderGrid();initCarousel();
 }
 function cardMarkup(f){
@@ -503,7 +503,7 @@ function acceptDrive(){
   let nameRequested=false;
   drive.connect({requestName:()=>{nameRequested=true;return requestDriveName()},chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.29 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.30 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{
     if($('#drive-error')&&!(nameRequested&&error.code==='CANCELED'&&!modal.open)){
       $('#drive-connect-options').hidden=false;$('#drive-join-step').innerHTML='';$('#drive-error').textContent=error.code==='CANCELED'?'Выбор таблицы отменён. Попробуйте ещё раз.':error.message;
@@ -522,7 +522,7 @@ function leaveDrive(){
   clearFeedbackDrafts();wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.29';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.30';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -770,10 +770,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.29 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.30 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.29 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.30 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

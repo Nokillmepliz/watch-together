@@ -1,5 +1,5 @@
 export const profiles = {alex:{name:'Алекс',letter:'А'},friend:{name:'Друг',letter:'Д'}};
-export const labels = {none:'Без отметки',want:'Хочу посмотреть',watching:'Смотрю',watched:'Посмотрено'};
+export const labels = {none:'Без отметки',want:'Хочу посмотреть',watching:'Смотрю',watched:'Просмотрено'};
 export const key='watch-together-demo-v1';
 export const isStatus = value => Object.hasOwn(labels,value);
 export const isRating = value => Number.isInteger(value)&&value>=0&&value<=10;
