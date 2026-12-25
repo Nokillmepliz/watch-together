@@ -1,5 +1,5 @@
 import {watchLinks as existing} from './watch-links.js?v=0.5.14';
-import {newWatchLinks} from './catalog-added.js?v=0.5.8';
+import {newWatchLinks} from './catalog-added.js?v=0.5.28';
 
 // Public viewing options only. Members' bookmarks are loaded directly from their Google Sheet.
 export const watchLinks={...existing,...newWatchLinks};
@@ -16,5 +16,7 @@ addWatchPage('75589', 'WeTV', 'https://wetv.vip/en/play/1ijyvjw08wkemg5-Filter/g
 
 addWatchPage('89784', 'Netflix', 'https://www.netflix.com/title/82682338', 'Официальный выпуск Netflix. Доступ в России и русский звук не подтверждены.');
 addWatchPage('89480', 'Viki', 'https://www.viki.com/tv/41274c-positively-yours', 'Официальная страница просмотра Viki. Доступ и языки зависят от региона.');
+
+addWatchPage('206764', 'Viki', 'https://www.viki.com/tv/41620c-good-partner-2', 'Официальная страница второго сезона; есть английские субтитры, часть серий — Viki Pass. Русские субтитры и доступ в России не подтверждены.', 2);
 
 export function confirmedWatchLinks(id){return (watchLinks[id]||[]).filter(x=>x.playable===true)}

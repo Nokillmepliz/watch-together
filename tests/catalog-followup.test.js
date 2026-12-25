@@ -40,10 +40,12 @@ test('follow-up galleries use real distinct scenes, with local fallback files',(
   assert.equal(new Set(f.stills.map(s=>s.large||s.full)).size,count);
   for(const s of f.stills){assert.ok(s.nativeWidth>0);assert.ok(existsSync(new URL('../'+s.full.replace(/^\.\//,''),import.meta.url)))}
  }
- assert.equal(catalog.length,141);
+ assert.equal(catalog.length,142);
  for(const f of catalog){
   assert.equal(f.stills.length,5,f.title);
-  assert.ok(f.backdrop.startsWith('./assets/') && existsSync(new URL('../'+f.backdrop,import.meta.url)),f.title);
+  if(f.id==='206764') {
+   assert.equal(new URL(f.backdrop).hostname,'1.vikiplatform.com');
+  } else assert.ok(f.backdrop.startsWith('./assets/') && existsSync(new URL('../'+f.backdrop,import.meta.url)),f.title);
   assert.equal(new Set(f.stills.map(s=>s.full)).size,5,f.title);
   for(const s of f.stills){
    for(const asset of [s.url,s.full,s.large,s.uhd].filter(url=>url?.startsWith('./assets/'))){
@@ -69,4 +71,23 @@ test('two distinct titles added from a single wish have complete native gallerie
   assert.ok(f.stills.every(s=>s.nativeWidth===1920&&s.nativeHeight===height));assert.equal(trailers[id],video);assert.deepEqual(confirmedWatchLinks(id).map(x=>x.label),[provider]);
   for(const a of [f.poster,f.backdrop,...f.stills.flatMap(s=>[s.url,s.full])])assert.ok(existsSync(new URL('../'+a.replace(/^\.\//,''),import.meta.url)));
  }
+});
+
+test('Good Partner seasons retain independent IDs and verified source-hosted second-season galleries',()=>{
+ const first=catalog.find(f=>f.id==='78050'),second=catalog.find(f=>f.id==='206764');
+ assert.equal(first.title,'Хороший партнёр');assert.equal(first.episodes,16);assert.equal(first.year,2024);
+ assert.equal(second.title,'Хороший партнёр 2');assert.equal(second.episodes,16);assert.equal(second.year,2026);
+ assert.equal(second.source,'https://www.tvmaze.com/seasons/206764/good-partner-season-2');
+ assert.equal(second.poster,'https://img.sbs.co.kr/newsnet/etv/upload/2026/10/30/30001096783_1280.jpg');
+ assert.equal(second.backdropUhd,'https://1.vikiplatform.com/c/41620c/c3bca3907b.jpg');
+ const photos=second.stills.map(s=>s.full);
+ assert.deepEqual(photos,[
+  'https://1.vikiplatform.com/v/1274160v/d82ccb6fd1.jpg',
+  'https://1.vikiplatform.com/v/1274161v/566caa4a86.jpg',
+  'https://1.vikiplatform.com/v/1274162v/26f375ea8e.jpg',
+  'https://1.vikiplatform.com/videos/1274163v/1274163v_0ac2e6_2611281231_1.jpg',
+  'https://1.vikiplatform.com/v/1274164v/b10038a9aa.jpg'
+ ]);
+ assert.ok(second.stills.every(s=>s.nativeWidth===1920&&s.nativeHeight===1080&&s.sourceLabel==='Viki'));
+ assert.equal(trailers[second.id],'BafpvTJJOIk');assert.deepEqual(confirmedWatchLinks(second.id).map(x=>[x.label,x.season]),[['Viki',2]]);
 });

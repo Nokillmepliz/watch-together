@@ -1,8 +1,9 @@
-import {newTrailers} from './catalog-added.js?v=0.5.8';
+import {newTrailers} from './catalog-added.js?v=0.5.28';
 // Official distribution channels. Each video returned a YouTube oEmbed iframe
 // on 2026-12-22; actual playback may vary by region or change over time.
 export const trailers = Object.freeze({
   ...newTrailers,
+  '206764': 'BafpvTJJOIk', // Viki Global TV, official season 2 trailer (oEmbed verified)
   '89784': 'k5IDEniQNEk', // Netflix K-Content, official trailer
   '89480': 'vzKMSVmNn_Y', // Channel A, original teaser
   '62357': 'MxeXECe2t-c', // Netflix K-Content

@@ -1,4 +1,4 @@
-import {newCatalog} from './catalog-added.js?v=0.5.8';
+import {newCatalog} from './catalog-added.js?v=0.5.28';
 // Демонстрационные данные TVmaze (CC BY-SA), русские описания адаптированы.
 export const catalog = [
   {
@@ -1531,6 +1531,98 @@ export const catalog = [
       ]
     },
     "stillsSource": "TVmaze",
+    "watch": "",
+    "watchLabel": ""
+  },
+  {
+    "id": "206764",
+    "title": "Хороший партнёр 2",
+    "original": "Good Partner 2 · 굿파트너 2",
+    "year": 2026,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Драма",
+      "Комедия",
+      "Юриспруденция"
+    ],
+    "episodes": 16,
+    "runtime": 70,
+    "poster": "https://img.sbs.co.kr/newsnet/etv/upload/2026/10/30/30001096783_1280.jpg",
+    "backdrop": "https://1.vikiplatform.com/c/41620c/c3bca3907b.jpg?x=b&s=960x540&e=t&q=g",
+    "backdropLarge": "https://1.vikiplatform.com/c/41620c/c3bca3907b.jpg?x=b&s=1600x900&e=t&q=g",
+    "backdropUhd": "https://1.vikiplatform.com/c/41620c/c3bca3907b.jpg",
+    "description": "После ухода из крупной фирмы адвокат по разводам Чха Ын Гён открывает собственное бюро «Рибом». Она объединяется с талантливой Кан Хе Сон, бывшей соперницей в суде, и вместе они пытаются отстаивать интересы клиентов на фоне напряжённой конкуренции с адвокатом-блогером Пак Тэ Су. Второй сезон выходит с 20 ноября 2026 года; финал из 16 серий ожидается 9 января 2027 года.",
+    "cast": [
+      "Jang Na Ra",
+      "Kim Hye Yoon",
+      "Park Hae Jin",
+      "Pyo Ji Hoon"
+    ],
+    "source": "https://www.tvmaze.com/seasons/206764/good-partner-season-2",
+    "sourceLabel": "Карточка: TVmaze · постер: SBS",
+    "gallerySource": "https://www.viki.com/tv/41620c-good-partner-2#episodes",
+    "stillsSource": "Viki · сезон 2",
+    "stills": [
+      {
+        "url": "https://1.vikiplatform.com/v/1274160v/d82ccb6fd1.jpg?x=b&s=480x270&e=t&q=g",
+        "full": "https://1.vikiplatform.com/v/1274160v/d82ccb6fd1.jpg",
+        "large": "https://1.vikiplatform.com/v/1274160v/d82ccb6fd1.jpg",
+        "caption": "Кадр из серии 1, сезон 2",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "sourceLabel": "Viki"
+      },
+      {
+        "url": "https://1.vikiplatform.com/v/1274161v/566caa4a86.jpg?x=b&s=480x270&e=t&q=g",
+        "full": "https://1.vikiplatform.com/v/1274161v/566caa4a86.jpg",
+        "large": "https://1.vikiplatform.com/v/1274161v/566caa4a86.jpg",
+        "caption": "Кадр из серии 2, сезон 2",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "sourceLabel": "Viki"
+      },
+      {
+        "url": "https://1.vikiplatform.com/v/1274162v/26f375ea8e.jpg?x=b&s=480x270&e=t&q=g",
+        "full": "https://1.vikiplatform.com/v/1274162v/26f375ea8e.jpg",
+        "large": "https://1.vikiplatform.com/v/1274162v/26f375ea8e.jpg",
+        "caption": "Кадр из серии 3, сезон 2",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "sourceLabel": "Viki"
+      },
+      {
+        "url": "https://1.vikiplatform.com/videos/1274163v/1274163v_0ac2e6_2611281231_1.jpg?x=b&s=480x270&e=t&q=g",
+        "full": "https://1.vikiplatform.com/videos/1274163v/1274163v_0ac2e6_2611281231_1.jpg",
+        "large": "https://1.vikiplatform.com/videos/1274163v/1274163v_0ac2e6_2611281231_1.jpg",
+        "caption": "Кадр из серии 4, сезон 2",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "sourceLabel": "Viki"
+      },
+      {
+        "url": "https://1.vikiplatform.com/v/1274164v/b10038a9aa.jpg?x=b&s=480x270&e=t&q=g",
+        "full": "https://1.vikiplatform.com/v/1274164v/b10038a9aa.jpg",
+        "large": "https://1.vikiplatform.com/v/1274164v/b10038a9aa.jpg",
+        "caption": "Кадр из серии 5, сезон 2",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "sourceLabel": "Viki"
+      }
+    ],
+    "imageSources": {
+      "poster": "https://img.sbs.co.kr/newsnet/etv/upload/2026/10/30/30001096783_1280.jpg",
+      "backdrop": "https://1.vikiplatform.com/c/41620c/c3bca3907b.jpg",
+      "stills": [
+        "https://1.vikiplatform.com/v/1274160v/d82ccb6fd1.jpg",
+        "https://1.vikiplatform.com/v/1274161v/566caa4a86.jpg",
+        "https://1.vikiplatform.com/v/1274162v/26f375ea8e.jpg",
+        "https://1.vikiplatform.com/videos/1274163v/1274163v_0ac2e6_2611281231_1.jpg",
+        "https://1.vikiplatform.com/v/1274164v/b10038a9aa.jpg"
+      ],
+      "posterReference": "https://ent.sbs.co.kr/news/article.do?article_id=E10010324055&cooper=ent.sbs.co.kr",
+      "backdropReference": "https://www.viki.com/tv/41620c-good-partner-2"
+    },
     "watch": "",
     "watchLabel": ""
   },
