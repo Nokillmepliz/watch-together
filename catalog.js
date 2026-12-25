@@ -1728,6 +1728,109 @@ export const catalog = [
     },
     "watch": null
   },
+  {
+    "id": "71197",
+    "title": "История розы",
+    "original": "The Tale of Rose · Full Bloom · Mei Gui Gu Shi (玫瑰的故事)",
+    "year": 2024,
+    "country": "Китай",
+    "type": "Дорама",
+    "genres": [
+      "Драма",
+      "Мелодрама"
+    ],
+    "episodes": 38,
+    "runtime": 45,
+    "poster": "https://1.vikiplatform.com/c/40351c/23e5695a6b.jpg?x=b&s=480x720&e=t&q=g",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/pAcTNgtz4HZWli6enJtpCyydfKK.jpg",
+    "backdropUhd": "https://image.tmdb.org/t/p/original/pAcTNgtz4HZWli6enJtpCyydfKK.jpg",
+    "description": "Талантливая Хуан Имэй с детства увлекается искусством и мечтает найти своё место в жизни. На пути к самостоятельности её ждут первая любовь, новые знакомства, учёба, профессиональные вызовы и важные решения. Вместе с ней меняется её взгляд на отношения, семью и собственное счастье. Экранизация романа И Шу.",
+    "cast": [
+      "Лю Ифэй",
+      "Тун Давэй",
+      "Линь Гэнсинь",
+      "Вань Цянь",
+      "Линь И",
+      "Пэн Гуаньин",
+      "Уоллес Хо",
+      "Чжу Чжу"
+    ],
+    "stills": [
+      {
+        "url": "https://image.tmdb.org/t/p/w300/7BdmBAZQWeDjRPX3E6VdECOEEZT.jpg",
+        "full": "https://image.tmdb.org/t/p/original/7BdmBAZQWeDjRPX3E6VdECOEEZT.jpg",
+        "large": "https://image.tmdb.org/t/p/original/7BdmBAZQWeDjRPX3E6VdECOEEZT.jpg",
+        "uhd": "https://image.tmdb.org/t/p/original/7BdmBAZQWeDjRPX3E6VdECOEEZT.jpg",
+        "nativeWidth": 3840,
+        "nativeHeight": 2160,
+        "caption": "Кадр из сериала 1",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/t7M5zr7288wfii8SM1VLpZlhf6B.jpg",
+        "full": "https://image.tmdb.org/t/p/original/t7M5zr7288wfii8SM1VLpZlhf6B.jpg",
+        "large": "https://image.tmdb.org/t/p/original/t7M5zr7288wfii8SM1VLpZlhf6B.jpg",
+        "uhd": "https://image.tmdb.org/t/p/original/t7M5zr7288wfii8SM1VLpZlhf6B.jpg",
+        "nativeWidth": 3840,
+        "nativeHeight": 2160,
+        "caption": "Кадр из сериала 2",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/xKnEOFlWwJykfwBowYRLx8PjTnS.jpg",
+        "full": "https://image.tmdb.org/t/p/original/xKnEOFlWwJykfwBowYRLx8PjTnS.jpg",
+        "large": "https://image.tmdb.org/t/p/original/xKnEOFlWwJykfwBowYRLx8PjTnS.jpg",
+        "uhd": "https://image.tmdb.org/t/p/original/xKnEOFlWwJykfwBowYRLx8PjTnS.jpg",
+        "nativeWidth": 3840,
+        "nativeHeight": 2160,
+        "caption": "Кадр из сериала 3",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/1Fks5831kcbXPSlWNrT5r7f2rby.jpg",
+        "full": "https://image.tmdb.org/t/p/original/1Fks5831kcbXPSlWNrT5r7f2rby.jpg",
+        "large": "https://image.tmdb.org/t/p/original/1Fks5831kcbXPSlWNrT5r7f2rby.jpg",
+        "uhd": "https://image.tmdb.org/t/p/original/1Fks5831kcbXPSlWNrT5r7f2rby.jpg",
+        "nativeWidth": 3840,
+        "nativeHeight": 2160,
+        "caption": "Кадр из сериала 4",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/75yHW9wRpVGzvhCH45JHeATTNrm.jpg",
+        "full": "https://image.tmdb.org/t/p/original/75yHW9wRpVGzvhCH45JHeATTNrm.jpg",
+        "large": "https://image.tmdb.org/t/p/original/75yHW9wRpVGzvhCH45JHeATTNrm.jpg",
+        "uhd": "https://image.tmdb.org/t/p/original/75yHW9wRpVGzvhCH45JHeATTNrm.jpg",
+        "nativeWidth": 3840,
+        "nativeHeight": 2160,
+        "caption": "Кадр из сериала 5",
+        "sourceLabel": "TMDB"
+      }
+    ],
+    "source": "https://www.tvmaze.com/shows/71197/full-bloom",
+    "sourceLabel": "Карточка: TVmaze · постер: Viki",
+    "gallerySource": "https://www.themoviedb.org/tv/229202/images/backdrops",
+    "stillsSource": "TMDB",
+    "imageProvider": "TMDB",
+    "imageSources": {
+      "poster": "https://1.vikiplatform.com/c/40351c/23e5695a6b.jpg",
+      "posterOriginalWidth": 2000,
+      "posterOriginalHeight": 3000,
+      "posterReference": "https://www.viki.com/tv/40351c-the-tale-of-rose",
+      "backdrop": "https://image.tmdb.org/t/p/original/pAcTNgtz4HZWli6enJtpCyydfKK.jpg",
+      "backdropOriginalWidth": 3840,
+      "backdropOriginalHeight": 2160,
+      "stills": [
+        "https://image.tmdb.org/t/p/original/7BdmBAZQWeDjRPX3E6VdECOEEZT.jpg",
+        "https://image.tmdb.org/t/p/original/t7M5zr7288wfii8SM1VLpZlhf6B.jpg",
+        "https://image.tmdb.org/t/p/original/xKnEOFlWwJykfwBowYRLx8PjTnS.jpg",
+        "https://image.tmdb.org/t/p/original/1Fks5831kcbXPSlWNrT5r7f2rby.jpg",
+        "https://image.tmdb.org/t/p/original/75yHW9wRpVGzvhCH45JHeATTNrm.jpg"
+      ],
+      "galleryReference": "https://www.themoviedb.org/tv/229202/images/backdrops"
+    },
+    "watch": null
+  },
   ...newCatalog
 ];
 
@@ -1740,7 +1843,7 @@ for(const f of catalog){
 
 // Verified publication order, newest first. Prepend only IDs of newly published
 // cards here; an old card edited in place keeps its original position.
-export const latestAddedIds=Object.freeze(['9615173','206764','89784','89480','75589','1138111']);
+export const latestAddedIds=Object.freeze(['71197','9615173','206764','89784','89480','75589','1138111']);
 const latestAddedRank=new Map(latestAddedIds.map((id,index)=>[id,index]));
 export const catalogByNewestAddition=[...catalog].sort((a,b)=>
   (latestAddedRank.get(a.id)??latestAddedIds.length)-(latestAddedRank.get(b.id)??latestAddedIds.length));

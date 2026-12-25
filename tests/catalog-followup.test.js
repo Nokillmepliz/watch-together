@@ -40,12 +40,12 @@ test('follow-up galleries use real distinct scenes, with local fallback files',(
   assert.equal(new Set(f.stills.map(s=>s.large||s.full)).size,count);
   for(const s of f.stills){assert.ok(s.nativeWidth>0);assert.ok(existsSync(new URL('../'+s.full.replace(/^\.\//,''),import.meta.url)))}
  }
- assert.equal(catalog.length,143);
+ assert.equal(catalog.length,144);
  for(const f of catalog){
   assert.equal(f.stills.length,5,f.title);
   if(f.id==='206764') {
    assert.equal(new URL(f.backdrop).hostname,'1.vikiplatform.com');
-  } else if(f.id==='9615173') {
+  } else if(['9615173','71197'].includes(f.id)) {
    assert.equal(new URL(f.backdrop).hostname,'image.tmdb.org');
   } else assert.ok(f.backdrop.startsWith('./assets/') && existsSync(new URL('../'+f.backdrop,import.meta.url)),f.title);
   assert.equal(new Set(f.stills.map(s=>s.full)).size,5,f.title);
@@ -104,4 +104,16 @@ test('The Witch sequel is separate from the 2018 film and uses verified remote i
  assert.deepEqual(second.stills.map(s=>[s.nativeWidth,s.nativeHeight]),[[3840,2160],[3840,2160],[2741,1542],[2000,1125],[2000,1125]]);
  for(const s of second.stills){assert.match(s.url,/^https:\/\/image\.tmdb\.org\/t\/p\/w300\//);assert.match(s.full,/^https:\/\/image\.tmdb\.org\/t\/p\/original\//)}
  assert.equal(trailers[second.id],'0zjDQe4LnAA');assert.deepEqual(confirmedWatchLinks(second.id).map(x=>x.label),['Wink','KION']);
+});
+
+test('The Tale of Rose is a distinct 38-episode TVmaze series with five distinct native 4K gallery images',()=>{
+ const matches=catalog.filter(f=>f.id==='71197');assert.equal(matches.length,1);const f=matches[0];
+ assert.equal(f.title,'История розы');assert.equal(f.year,2024);assert.equal(f.country,'Китай');assert.equal(f.runtime,45);assert.equal(f.episodes,38);
+ assert.equal(f.source,'https://www.tvmaze.com/shows/71197/full-bloom');
+ assert.equal(f.imageSources.posterOriginalWidth,2000);assert.equal(f.imageSources.posterOriginalHeight,3000);
+ assert.equal(new URL(f.poster).hostname,'1.vikiplatform.com');
+ assert.equal(f.imageSources.backdropOriginalWidth,3840);assert.equal(f.imageSources.backdropOriginalHeight,2160);
+ assert.equal(f.stills.length,5);assert.equal(new Set(f.stills.map(s=>s.full)).size,5);
+ for(const s of f.stills){assert.equal(s.nativeWidth,3840);assert.equal(s.nativeHeight,2160);assert.equal(s.uhd,s.full);assert.ok(s.url.startsWith('https://image.tmdb.org/t/p/w300/'));assert.ok(s.full.startsWith('https://image.tmdb.org/t/p/original/'))}
+ assert.equal(trailers[f.id],'-K1_LdBISgE');assert.deepEqual(confirmedWatchLinks(f.id).map(x=>x.label),['Okko','WeTV','Viki']);
 });

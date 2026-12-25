@@ -22,4 +22,8 @@ addWatchPage('206764', 'Viki', 'https://www.viki.com/tv/41620c-good-partner-2', 
 addWatchPage('9615173', 'Wink', 'https://wink.ru/movies/eksperiment-vedma-year-2022', 'Официальная страница просмотра; в каталоге отмечен бесплатный просмотр, доступ зависит от региона. Версия 132 мин.');
 addWatchPage('9615173', 'KION', 'https://kion.ru/film/eksperiment-vedma', 'Официальная страница просмотра; русская дорожка, версия 132 мин. Доступ зависит от региона.');
 
+addWatchPage('71197', 'Okko', 'https://okko.tv/serial/mei-gui-gu-shi', 'Официальная страница просмотра с кнопкой «Смотреть» и подписками; в регионе проверки недоступна. Язык и воспроизведение в России нужно проверить.');
+addWatchPage('71197', 'WeTV', 'https://wetv.vip/en/play/6e50vxglt6hfegq', 'Официальная страница всех 38 серий, 1–2 серии без VIP; английские субтитры, другие серии VIP. Доступ и русский язык зависят от региона.');
+addWatchPage('71197', 'Viki', 'https://www.viki.com/tv/40351c-the-tale-of-rose', 'Официальная страница 38 серий с английскими субтитрами; доступность в России и русский язык не подтверждены.');
+
 export function confirmedWatchLinks(id){return (watchLinks[id]||[]).filter(x=>x.playable===true)}

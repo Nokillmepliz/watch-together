@@ -3,6 +3,7 @@ import {newTrailers} from './catalog-added.js?v=0.5.28';
 // on 2026-12-22; actual playback may vary by region or change over time.
 export const trailers = Object.freeze({
   ...newTrailers,
+  '71197': '-K1_LdBISgE', // Tencent Video / WeTV official original trailer; oEmbed verified
   '9615173': '0zjDQe4LnAA', // It's NEW official Korean main trailer; oEmbed verified
   '206764': 'BafpvTJJOIk', // Viki Global TV, official season 2 trailer (oEmbed verified)
   '89784': 'k5IDEniQNEk', // Netflix K-Content, official trailer
@@ -68,6 +69,7 @@ const iviTrailer=(path,season)=>({
   label:season?'Русский трейлер · сезон '+season:'Русский трейлер'
 });
 export const externalTrailers=Object.freeze({
+  '71197': [{language:'ru',provider:'Кинопоиск',url:'https://www.kinopoisk.ru/film/5699552/video/198332/',label:'Русский трейлер · Кинопоиск'}], // Russian trailer confirmed in the exact series catalogue; regional playback not verified
   '9615173': [{language:'ru',provider:'Кинопоиск',url:'https://www.kinopoisk.ru/film/1278912/video/184469/',label:'Русский трейлер · Кинопоиск'}], // dubbed trailer in exact provider catalogue; playback may depend on region
   '66960': [{language:'unverified',provider:'Кинопоиск',url:'https://hd.kinopoisk.ru/film/f22da065a2ba4221920279741473d87a',label:'Трейлер · Кинопоиск'}],
   '9437109': [{language:'unverified',provider:'Кинопоиск',url:'https://hd.kinopoisk.ru/film/ebe531bf21194247b838a8dbfb59d4fd',label:'Трейлер · Кинопоиск'}],
