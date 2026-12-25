@@ -339,31 +339,47 @@ function openDriveDialog(){
   prepareDrive();refreshDriveDialogButton();
 }
 function requestDriveName(){
-  if(!modal.open||!$('[data-drive-connect]'))return Promise.resolve(null);
+  if(!$('[data-drive-connect]'))return Promise.resolve(null);
   const options=$('#drive-connect-options'),step=$('#drive-join-step');
   options.hidden=true;
   step.innerHTML='<form id="drive-join-form"><p>Вы впервые подключаетесь к этой фильмотеке.</p><label for="drive-name">Как вас называть</label><input id="drive-name" class="login-input" maxlength="40" required autocomplete="nickname"><div class="form-actions"><button type="button" class="secondary" data-close>Отмена</button><button type="submit" class="primary">Войти</button></div><p class="hint" id="drive-name-error" role="alert"></p></form>';
   return new Promise(resolve=>{
     const form=$('#drive-join-form'),input=$('#drive-name');
     function finish(value){modal.removeEventListener('close',cancel);form.removeEventListener('submit',submit);resolve(value)}
-    function cancel(){finish(null)}
+    function cancel(){if(!modal.open)finish(null)}
     function submit(e){
       e.preventDefault();const name=input.value.trim();
       if(!name||name.length>40){$('#drive-name-error').textContent='Введите имя (до 40 символов).';return}
       form.querySelectorAll('input,button').forEach(el=>el.disabled=true);
       finish(name)
     }
-    modal.addEventListener('close',cancel,{once:true});form.addEventListener('submit',submit);input.focus()
+    modal.addEventListener('close',cancel);form.addEventListener('submit',submit);if(!modal.open)modal.showModal();input.focus()
   })
 }
 function acceptDrive(){
   if(!driveReady||driveLoading||busy)return;
   const chooseAccount=$('#drive-choose').checked,forcePicker=$('#drive-pick').checked,rememberTab=$('#drive-remember-tab').checked;
-    const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
-  drive.connect({requestName:requestDriveName,chooseAccount,forcePicker,rememberTab}).then(data=>{
+  const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
+  // Native modal dialogs occupy the browser top layer. Google Picker is an
+  // independently inserted iframe, so no CSS z-index can put it above ours.
+  // Leave our dialog (and preserve its contents) before OAuth/Picker; reopen
+  // it only for the first-time nickname or a recoverable connection error.
+  const background=[...document.querySelectorAll('body > header, body > main, body > footer')].map(el=>[el,el.inert]);
+  modal.close();for(const [el] of background)el.inert=true;
+  let nameRequested=false;
+  drive.connect({requestName:()=>{nameRequested=true;return requestDriveName()},chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    dismissModal();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.25 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
-  }).catch(error=>{if(modal.open&&$('#drive-error')){ $('#drive-connect-options').hidden=false;$('#drive-join-step').innerHTML='';$('#drive-error').textContent=error.code==='CANCELED'?'':error.message }if(driveMode){driveNeedsAuth=true;refreshViewingLinks();updateHeader()}}).finally(()=>{busy=false;submit.disabled=false})
+    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.26 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+  }).catch(error=>{
+    if($('#drive-error')&&!(nameRequested&&error.code==='CANCELED'&&!modal.open)){
+      $('#drive-connect-options').hidden=false;$('#drive-join-step').innerHTML='';$('#drive-error').textContent=error.code==='CANCELED'?'Выбор таблицы отменён. Попробуйте ещё раз.':error.message;
+      if(!modal.open)modal.showModal();
+    }
+    if(driveMode){driveNeedsAuth=true;refreshViewingLinks();updateHeader()}
+  }).finally(()=>{
+    busy=false;submit.disabled=false;for(const [el,wasInert] of background)el.inert=wasInert;
+    if(!modal.open)lastFocus?.focus?.();
+  })
 }
 function driveAuthExpired(error){
   if(driveMode&&['AUTH_REQUIRED','PERMISSION','NOT_FOUND'].includes(error?.code)){drive.forgetTabSession();driveNeedsAuth=true;drive.privateLinks=Object.create(null);drive.privateIcons=Object.create(null);drivePoller.stop();updateHeader();refreshViewingLinks();toast(error.message)}
@@ -372,7 +388,7 @@ function leaveDrive(){
   wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.25';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.26';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -604,10 +620,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.25 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.26 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.25 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.26 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }
