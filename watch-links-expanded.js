@@ -34,4 +34,8 @@ addWatchPage('86342', 'Viki', 'https://www.viki.com/tv/41238c-dear-x', 'Офиц
 
 addWatchPage('46570', 'Netflix', 'https://www.netflix.com/title/81061734', 'Официальная страница всех трёх сезонов Netflix. Требуется подписка; доступ в России и русский звук не подтверждены.');
 
+addWatchPage('18630', 'Viki', 'https://www.viki.com/tv/40923c-moon-lovers-scarlet-heart-ryeo', 'Официальная страница 20 серий с Viki Pass и английскими субтитрами; доступность в России и русский язык не подтверждены.');
+addWatchPage('18630', 'SBS', 'https://programs.sbs.co.kr/drama/scarletheart/vods/52264', 'Официальная корейская страница всех серий, вещатель указывает бесплатные VOD; русский язык и доступ за пределами Кореи не подтверждены.');
+watchLinks['18630'].push({label:'Wink',url:'https://wink.ru/series/aloe-serdtse-year-2016',note:'В каталоге указано, что сериал пока недоступен.',playable:false});
+
 export function confirmedWatchLinks(id){return (watchLinks[id]||[]).filter(x=>x.playable===true)}

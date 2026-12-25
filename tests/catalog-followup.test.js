@@ -40,12 +40,12 @@ test('follow-up galleries use real distinct scenes, with local fallback files',(
   assert.equal(new Set(f.stills.map(s=>s.large||s.full)).size,count);
   for(const s of f.stills){assert.ok(s.nativeWidth>0);assert.ok(existsSync(new URL('../'+s.full.replace(/^\.\//,''),import.meta.url)))}
  }
- assert.equal(catalog.length,147);
+ assert.equal(catalog.length,148);
  for(const f of catalog){
   assert.equal(f.stills.length,5,f.title);
   if(['206764','86342'].includes(f.id)) {
    assert.equal(new URL(f.backdrop).hostname,'1.vikiplatform.com');
-  } else if(['9615173','71197','91455','46570'].includes(f.id)) {
+  } else if(['9615173','71197','91455','46570','18630'].includes(f.id)) {
    assert.equal(new URL(f.backdrop).hostname,'image.tmdb.org');
   } else assert.ok(f.backdrop.startsWith('./assets/') && existsSync(new URL('../'+f.backdrop,import.meta.url)),f.title);
   assert.equal(new Set(f.stills.map(s=>s.full)).size,5,f.title);
@@ -150,4 +150,12 @@ test('Sweet Home is one complete 26-episode series with actual scenes from all t
  assert.equal(f.stills.length,5);assert.equal(new Set(f.stills.map(s=>s.full)).size,5);
  for(const s of f.stills){assert.equal(s.nativeWidth,1920);assert.equal(s.nativeHeight,1080);assert.match(s.full,/^https:\/\/static\.tvmaze\.com\//);assert.ok(!s.uhd)}
  assert.equal(trailers[f.id],'7rI56NmD33Y');assert.deepEqual(confirmedWatchLinks(f.id).map(x=>x.label),['Netflix']);
+});
+
+test('Scarlet Heart is the Korean 2016 series, not the Chinese original, with five separate native UHD images',()=>{
+ const rows=catalog.filter(f=>f.id==='18630');assert.equal(rows.length,1);const f=rows[0];
+ assert.equal(f.title,'Алое сердце');assert.equal(f.year,2016);assert.equal(f.country,'Южная Корея');assert.equal(f.episodes,20);assert.equal(f.runtime,60);
+ assert.match(f.original,/달의 연인 - 보보경심 려/);assert.equal(f.castRoles.length,10);
+ assert.equal(f.stills.length,5);assert.equal(new Set(f.stills.map(x=>x.full)).size,5);assert.ok(f.stills.every(x=>x.nativeWidth===3840&&x.nativeHeight===2160&&x.uhd===x.full&&new URL(x.url).hostname==='image.tmdb.org'));
+ assert.equal(trailers[f.id],'FDmU_lRxmH8');assert.deepEqual(confirmedWatchLinks(f.id).map(x=>x.label),['Viki','SBS']);
 });

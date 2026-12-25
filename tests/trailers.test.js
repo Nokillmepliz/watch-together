@@ -17,13 +17,13 @@ test('all available trailers have unique verified embed IDs; unavailable trailer
  for(const bad of [null,'','../evil','<script>','https://x.com','x'.repeat(12)])assert.equal(trailerEmbed(bad),'');
 });
 test('public watch links contain only official services and no duplicates',()=>{
- const providers=new Map([['Кинопоиск',['www.kinopoisk.ru','hd.kinopoisk.ru']],['Okko',['okko.tv']],['Иви',['www.ivi.tv']],['Wink',['wink.ru']],['PREMIER',['premier.one']],['viju',['viju.ru']],['Netflix',['www.netflix.com']],['WeTV',['wetv.vip']],['Viki',['www.viki.com']],['KION',['kion.ru']],['Prime Video',['www.primevideo.com']],['Movix',['movix.ru']]]);
+ const providers=new Map([['Кинопоиск',['www.kinopoisk.ru','hd.kinopoisk.ru']],['Okko',['okko.tv']],['Иви',['www.ivi.tv']],['Wink',['wink.ru']],['PREMIER',['premier.one']],['viju',['viju.ru']],['Netflix',['www.netflix.com']],['WeTV',['wetv.vip']],['Viki',['www.viki.com']],['KION',['kion.ru']],['Prime Video',['www.primevideo.com']],['Movix',['movix.ru']],['SBS',['programs.sbs.co.kr']]]);
  let total=0,withLinks=0;
  for(const {id} of catalog){const links=confirmedWatchLinks(id);assert.ok(Array.isArray(links));if(links.length)withLinks++;
   assert.equal(new Set(links.map(x=>x.url)).size,links.length);
   for(const x of links){const u=new URL(x.url);assert.equal(x.playable,true);assert.equal(u.protocol,'https:');assert.ok(providers.get(x.label)?.includes(u.hostname));total++}
  }
- assert.equal(total,152);assert.equal(withLinks,79);
+ assert.equal(total,154);assert.equal(withLinks,80);
  assert.deepEqual(confirmedWatchLinks("86298").map(x=>x.label),["Кинопоиск","Wink"]);
  assert.deepEqual(confirmedWatchLinks("75589").map(x=>x.label),["WeTV"]);
  assert.deepEqual(confirmedWatchLinks("62357"),[]);
@@ -58,8 +58,8 @@ test('localized Seobok trailer is a separate optional choice',()=>{
 });
 
 import {externalTrailerOptions} from '../trailers.js';
-test('all 147 titles have verified YouTube or external trailer options, with separate Russian alternative',()=>{
- assert.equal(catalog.length,147);assert.equal(catalog.filter(f=>trailerOptions(f.id).length).length,142);
+test('all 148 titles have verified YouTube or external trailer options, with separate Russian alternative',()=>{
+ assert.equal(catalog.length,148);assert.equal(catalog.filter(f=>trailerOptions(f.id).length).length,143);
  for(const film of catalog){const original=trailerOptions(film.id).filter(t=>t.language==='original').concat(externalTrailerOptions(film).filter(t=>t.language==='original'));assert.equal(original.length,1,film.title);for(const t of externalTrailerOptions(film))assert.equal(new URL(t.url).protocol,'https:')}
  assert.deepEqual(externalTrailerOptions(catalog.find(f=>f.id==='18853')).map(t=>[t.language,t.provider]),[['original','Viki'],['ru','Иви']]);
  assert.equal(externalTrailerOptions(catalog.find(f=>f.id==='1138111'))[0].provider,'Cine21');
@@ -94,3 +94,5 @@ test('Russian videos keep one original, use distinct links and label teasers and
  });
 
 test('Nine to Six uses the verified SBS Catch external promo without claiming embed or Russian dubbing',()=>{assert.equal(trailerOptions('91455').length,0);assert.deepEqual(externalTrailerOptions('91455'),[{language:'original',provider:'YouTube · SBS Catch',url:'https://www.youtube.com/watch?v=659jQXJUZnc',label:'Оригинальный тизер'}]);});
+
+test('Scarlet Heart uses the SBS Korean teaser and does not invent Russian localization',()=>{assert.deepEqual(trailerOptions('18630'),[{language:'original',label:'Тизер',id:'FDmU_lRxmH8'}]);assert.deepEqual(externalTrailerOptions('18630'),[]);assert.ok(watchLinks['18630'].some(x=>x.label==='Wink'&&x.playable===false));});

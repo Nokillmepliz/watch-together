@@ -2175,6 +2175,157 @@ export const catalog = [
     },
     "watch": null
   },
+  {
+    "id": "18630",
+    "title": "Алое сердце",
+    "original": "Moon Lovers: Scarlet Heart Ryeo · Алые сердца: Корё · Лунные влюблённые · 달의 연인 - 보보경심 려",
+    "year": 2016,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Мелодрама",
+      "Исторический",
+      "Фэнтези"
+    ],
+    "episodes": 20,
+    "runtime": 60,
+    "poster": "https://1.vikiplatform.com/c/40923c/67b1f3cab8.jpg?x=b&s=480x720&e=t&q=g",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/7nc3hPLMWdIyEDTCCyIn5cBocQo.jpg",
+    "backdropUhd": "https://image.tmdb.org/t/p/original/7nc3hPLMWdIyEDTCCyIn5cBocQo.jpg",
+    "description": "Во время солнечного затмения Ко Ха Джин, девушка из современного мира, переносится в государство Корё и оказывается в теле юной Хэ Су. При дворе она знакомится с сыновьями правителя, в том числе с отчуждённым четвёртым принцем Ван Со. Знание будущего не спасает её от дворцовых интриг, чувства и борьбы за престол. Историческая фантазия по роману Тун Хуа.",
+    "cast": [
+      "Ли Джун Ги",
+      "Ли Джи Ын (IU)",
+      "Кан Ха Ныль",
+      "Хон Джон Хён",
+      "Нам Джу Хёк",
+      "Пэкхён",
+      "Ким Джи Су",
+      "Юн Сон У",
+      "Ким Сан Хо",
+      "Кан Хан На"
+    ],
+    "castRoles": [
+      {
+        "actor": "Ли Джун Ги",
+        "character": "Ван Со, 4-й принц"
+      },
+      {
+        "actor": "Ли Джи Ын (IU)",
+        "character": "Ко Ха Джин / Хэ Су"
+      },
+      {
+        "actor": "Кан Ха Ныль",
+        "character": "Ван Ук, 8-й принц"
+      },
+      {
+        "actor": "Хон Джон Хён",
+        "character": "Ван Ё, 3-й принц"
+      },
+      {
+        "actor": "Нам Джу Хёк",
+        "character": "Пэк А, 13-й принц"
+      },
+      {
+        "actor": "Пэкхён",
+        "character": "Ван Ын, 10-й принц"
+      },
+      {
+        "actor": "Ким Джи Су",
+        "character": "Ван Джон, 14-й принц"
+      },
+      {
+        "actor": "Юн Сон У",
+        "character": "Ван Вон, 9-й принц"
+      },
+      {
+        "actor": "Ким Сан Хо",
+        "character": "Ван Му, наследный принц"
+      },
+      {
+        "actor": "Кан Хан На",
+        "character": "Хванбо Ёнхва"
+      }
+    ],
+    "castSource": "https://programs.sbs.co.kr/drama/scarletheart/cast/52267",
+    "stills": [
+      {
+        "url": "https://image.tmdb.org/t/p/w300/3zSl512iepudiFDzHLbx7nF1Fnj.jpg",
+        "full": "https://image.tmdb.org/t/p/original/3zSl512iepudiFDzHLbx7nF1Fnj.jpg",
+        "large": "https://image.tmdb.org/t/p/original/3zSl512iepudiFDzHLbx7nF1Fnj.jpg",
+        "uhd": "https://image.tmdb.org/t/p/original/3zSl512iepudiFDzHLbx7nF1Fnj.jpg",
+        "nativeWidth": 3840,
+        "nativeHeight": 2160,
+        "caption": "Кадр из сериала 1",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/6MxnUWIscgFC3AnUjfk6R7XzOIJ.jpg",
+        "full": "https://image.tmdb.org/t/p/original/6MxnUWIscgFC3AnUjfk6R7XzOIJ.jpg",
+        "large": "https://image.tmdb.org/t/p/original/6MxnUWIscgFC3AnUjfk6R7XzOIJ.jpg",
+        "uhd": "https://image.tmdb.org/t/p/original/6MxnUWIscgFC3AnUjfk6R7XzOIJ.jpg",
+        "nativeWidth": 3840,
+        "nativeHeight": 2160,
+        "caption": "Кадр из сериала 2",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/4W5J5eByBcMcBHmQ2Y6D9qF92nT.jpg",
+        "full": "https://image.tmdb.org/t/p/original/4W5J5eByBcMcBHmQ2Y6D9qF92nT.jpg",
+        "large": "https://image.tmdb.org/t/p/original/4W5J5eByBcMcBHmQ2Y6D9qF92nT.jpg",
+        "uhd": "https://image.tmdb.org/t/p/original/4W5J5eByBcMcBHmQ2Y6D9qF92nT.jpg",
+        "nativeWidth": 3840,
+        "nativeHeight": 2160,
+        "caption": "Кадр из сериала 3",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/zoG0HKcEnGnqbrL9jDbggjIps4E.jpg",
+        "full": "https://image.tmdb.org/t/p/original/zoG0HKcEnGnqbrL9jDbggjIps4E.jpg",
+        "large": "https://image.tmdb.org/t/p/original/zoG0HKcEnGnqbrL9jDbggjIps4E.jpg",
+        "uhd": "https://image.tmdb.org/t/p/original/zoG0HKcEnGnqbrL9jDbggjIps4E.jpg",
+        "nativeWidth": 3840,
+        "nativeHeight": 2160,
+        "caption": "Кадр из сериала 4",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/bBvSXeFPwAcEYZcAESuLoVYj34v.jpg",
+        "full": "https://image.tmdb.org/t/p/original/bBvSXeFPwAcEYZcAESuLoVYj34v.jpg",
+        "large": "https://image.tmdb.org/t/p/original/bBvSXeFPwAcEYZcAESuLoVYj34v.jpg",
+        "uhd": "https://image.tmdb.org/t/p/original/bBvSXeFPwAcEYZcAESuLoVYj34v.jpg",
+        "nativeWidth": 3840,
+        "nativeHeight": 2160,
+        "caption": "Кадр из сериала 5",
+        "sourceLabel": "TMDB"
+      }
+    ],
+    "source": "https://www.tvmaze.com/shows/18630/moon-lovers-scarlet-heart-ryeo",
+    "sourceLabel": "Карточка: TVmaze · постер: Viki",
+    "gallerySource": "https://www.scenerove.com/en/stills/tv/66433-scarlet-heart-ryeo/",
+    "stillsSource": "TMDB",
+    "imageProvider": "Viki · TMDB",
+    "imageSources": {
+      "poster": "https://1.vikiplatform.com/c/40923c/67b1f3cab8.jpg",
+      "posterOriginalWidth": 2000,
+      "posterOriginalHeight": 3000,
+      "posterReference": "https://www.viki.com/tv/40923c-moon-lovers-scarlet-heart-ryeo",
+      "backdrop": "https://image.tmdb.org/t/p/original/7nc3hPLMWdIyEDTCCyIn5cBocQo.jpg",
+      "backdropOriginalWidth": 3840,
+      "backdropOriginalHeight": 2160,
+      "stills": [
+        "https://image.tmdb.org/t/p/original/3zSl512iepudiFDzHLbx7nF1Fnj.jpg",
+        "https://image.tmdb.org/t/p/original/6MxnUWIscgFC3AnUjfk6R7XzOIJ.jpg",
+        "https://image.tmdb.org/t/p/original/4W5J5eByBcMcBHmQ2Y6D9qF92nT.jpg",
+        "https://image.tmdb.org/t/p/original/zoG0HKcEnGnqbrL9jDbggjIps4E.jpg",
+        "https://image.tmdb.org/t/p/original/bBvSXeFPwAcEYZcAESuLoVYj34v.jpg"
+      ],
+      "galleryReference": "https://www.themoviedb.org/tv/66433/images/backdrops",
+      "galleryIndex": "https://www.scenerove.com/en/stills/tv/66433-scarlet-heart-ryeo/",
+      "episodeReference": "https://api.tvmaze.com/shows/18630/episodes"
+    },
+    "watch": null
+  },
   ...newCatalog
 ];
 
@@ -2187,7 +2338,7 @@ for(const f of catalog){
 
 // Verified publication order, newest first. Prepend only IDs of newly published
 // cards here; an old card edited in place keeps its original position.
-export const latestAddedIds=Object.freeze(['46570','86342','91455','71197','9615173','206764','89784','89480','75589','1138111']);
+export const latestAddedIds=Object.freeze(['18630','46570','86342','91455','71197','9615173','206764','89784','89480','75589','1138111']);
 const latestAddedRank=new Map(latestAddedIds.map((id,index)=>[id,index]));
 export const catalogByNewestAddition=[...catalog].sort((a,b)=>
   (latestAddedRank.get(a.id)??latestAddedIds.length)-(latestAddedRank.get(b.id)??latestAddedIds.length));
