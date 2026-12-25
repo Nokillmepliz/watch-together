@@ -40,10 +40,10 @@ test('follow-up galleries use real distinct scenes, with local fallback files',(
   assert.equal(new Set(f.stills.map(s=>s.large||s.full)).size,count);
   for(const s of f.stills){assert.ok(s.nativeWidth>0);assert.ok(existsSync(new URL('../'+s.full.replace(/^\.\//,''),import.meta.url)))}
  }
- assert.equal(catalog.length,145);
+ assert.equal(catalog.length,146);
  for(const f of catalog){
   assert.equal(f.stills.length,5,f.title);
-  if(f.id==='206764') {
+  if(['206764','86342'].includes(f.id)) {
    assert.equal(new URL(f.backdrop).hostname,'1.vikiplatform.com');
   } else if(['9615173','71197','91455'].includes(f.id)) {
    assert.equal(new URL(f.backdrop).hostname,'image.tmdb.org');
@@ -128,4 +128,15 @@ test('Nine to Six: exact verified TVmaze identity, two native UHD scenes, three 
  assert.equal(f.stills.filter(x=>x.nativeWidth===3840&&x.nativeHeight===2160&&x.uhd===x.full).length,2);
  assert.equal(f.stills.filter(x=>x.nativeWidth===1920&&x.nativeHeight===1040).length,3);
  assert.deepEqual(confirmedWatchLinks(f.id).map(x=>x.label),['Prime Video']);
+});
+
+test('Dear X has independent TVmaze identity and five distinct real BIFF press stills',()=>{
+ const matches=catalog.filter(f=>f.id==='86342');assert.equal(matches.length,1);const f=matches[0];
+ assert.equal(f.title,'Дорогой Икс');assert.equal(f.year,2025);assert.equal(f.country,'Южная Корея');assert.equal(f.runtime,64);assert.equal(f.episodes,12);
+ assert.equal(f.source,'https://www.tvmaze.com/shows/86342/dear-x');
+ assert.equal(f.imageSources.posterOriginalWidth,2000);assert.equal(f.imageSources.posterOriginalHeight,3000);
+ assert.equal(f.imageSources.backdropOriginalWidth,3840);assert.equal(f.imageSources.backdropOriginalHeight,2160);
+ assert.equal(f.stills.length,5);assert.equal(new Set(f.stills.map(s=>s.full)).size,5);
+ for(const s of f.stills){assert.equal(s.nativeWidth,2000);assert.equal(s.nativeHeight,1333);assert.equal(s.sourceLabel,'BIFF');assert.ok(s.full.startsWith('https://www.biff.kr/9611_DATA/FILM_PHOTO/'));assert.equal(s.url,s.full);assert.ok(!s.uhd)}
+ assert.equal(trailers[f.id],'62WcqUVFxS8');assert.deepEqual(confirmedWatchLinks(f.id).map(x=>x.label),['Movix','Viki']);
 });

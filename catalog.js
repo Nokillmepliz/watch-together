@@ -1979,6 +1979,101 @@ export const catalog = [
     },
     "watch": null
   },
+  {
+    "id": "86342",
+    "title": "Дорогой Икс",
+    "original": "Dear X · Chinaehaneun X (친애하는 X)",
+    "year": 2025,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Драма",
+      "Триллер",
+      "Мелодрама"
+    ],
+    "episodes": 12,
+    "runtime": 64,
+    "poster": "https://1.vikiplatform.com/c/41238c/4e4130d591.jpg?x=b&s=480x720&e=t&q=g",
+    "backdrop": "https://1.vikiplatform.com/c/41238c/e7fb68b86d.jpg?x=b&s=1280x720&e=t&q=g",
+    "backdropUhd": "https://1.vikiplatform.com/c/41238c/e7fb68b86d.jpg",
+    "description": "Пэк А Джин, знаменитая актриса, скрывает за безупречным образом тяжёлое прошлое. Чтобы подняться на вершину киноиндустрии, она научилась управлять чувствами окружающих. Когда последствия прежних решений настигают её, давний друг Юн Джун Со оказывается перед мучительным выбором. Психологическая драма по одноимённому вебтуну.",
+    "cast": [
+      "Ким Ю Джон",
+      "Ким Ён Дэ",
+      "Ким До Хун",
+      "Ли Ё Рым"
+    ],
+    "stills": [
+      {
+        "url": "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901.jpg",
+        "full": "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901.jpg",
+        "large": "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901.jpg",
+        "nativeWidth": 2000,
+        "nativeHeight": 1333,
+        "caption": "Кадр из сериала 1",
+        "sourceLabel": "BIFF"
+      },
+      {
+        "url": "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901(0).jpg",
+        "full": "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901(0).jpg",
+        "large": "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901(0).jpg",
+        "nativeWidth": 2000,
+        "nativeHeight": 1333,
+        "caption": "Кадр из сериала 2",
+        "sourceLabel": "BIFF"
+      },
+      {
+        "url": "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901(1).jpg",
+        "full": "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901(1).jpg",
+        "large": "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901(1).jpg",
+        "nativeWidth": 2000,
+        "nativeHeight": 1333,
+        "caption": "Кадр из сериала 3",
+        "sourceLabel": "BIFF"
+      },
+      {
+        "url": "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901(2).jpg",
+        "full": "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901(2).jpg",
+        "large": "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901(2).jpg",
+        "nativeWidth": 2000,
+        "nativeHeight": 1333,
+        "caption": "Кадр из сериала 4",
+        "sourceLabel": "BIFF"
+      },
+      {
+        "url": "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901(3).jpg",
+        "full": "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901(3).jpg",
+        "large": "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901(3).jpg",
+        "nativeWidth": 2000,
+        "nativeHeight": 1333,
+        "caption": "Кадр из сериала 5",
+        "sourceLabel": "BIFF"
+      }
+    ],
+    "source": "https://www.tvmaze.com/shows/86342/dear-x",
+    "sourceLabel": "Карточка: TVmaze · постер: Viki",
+    "gallerySource": "https://www.biff.kr/eng/html/archive/arc_history_view.asp?kind=history&m_idx=82770&pyear=2025",
+    "stillsSource": "BIFF",
+    "imageProvider": "Viki · BIFF",
+    "imageSources": {
+      "poster": "https://1.vikiplatform.com/c/41238c/4e4130d591.jpg",
+      "posterOriginalWidth": 2000,
+      "posterOriginalHeight": 3000,
+      "posterReference": "https://www.viki.com/tv/41238c-dear-x",
+      "backdrop": "https://1.vikiplatform.com/c/41238c/e7fb68b86d.jpg",
+      "backdropOriginalWidth": 3840,
+      "backdropOriginalHeight": 2160,
+      "stills": [
+        "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901.jpg",
+        "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901(0).jpg",
+        "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901(1).jpg",
+        "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901(2).jpg",
+        "https://www.biff.kr/9611_DATA/FILM_PHOTO/2025/1753921901(3).jpg"
+      ],
+      "galleryReference": "https://www.biff.kr/eng/html/archive/arc_history_view.asp?kind=history&m_idx=82770&pyear=2025"
+    },
+    "watch": null
+  },
   ...newCatalog
 ];
 
@@ -1991,7 +2086,7 @@ for(const f of catalog){
 
 // Verified publication order, newest first. Prepend only IDs of newly published
 // cards here; an old card edited in place keeps its original position.
-export const latestAddedIds=Object.freeze(['91455','71197','9615173','206764','89784','89480','75589','1138111']);
+export const latestAddedIds=Object.freeze(['86342','91455','71197','9615173','206764','89784','89480','75589','1138111']);
 const latestAddedRank=new Map(latestAddedIds.map((id,index)=>[id,index]));
 export const catalogByNewestAddition=[...catalog].sort((a,b)=>
   (latestAddedRank.get(a.id)??latestAddedIds.length)-(latestAddedRank.get(b.id)??latestAddedIds.length));

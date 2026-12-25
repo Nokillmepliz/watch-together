@@ -3,6 +3,7 @@ import {newTrailers} from './catalog-added.js?v=0.5.28';
 // on 2026-12-22; actual playback may vary by region or change over time.
 export const trailers = Object.freeze({
   ...newTrailers,
+  '86342': '62WcqUVFxS8', // CJ ENM Global official original trailer; oEmbed verified
   '71197': '-K1_LdBISgE', // Tencent Video / WeTV official original trailer; oEmbed verified
   '9615173': '0zjDQe4LnAA', // It's NEW official Korean main trailer; oEmbed verified
   '206764': 'BafpvTJJOIk', // Viki Global TV, official season 2 trailer (oEmbed verified)
@@ -69,6 +70,7 @@ const iviTrailer=(path,season)=>({
   label:season?'Русский трейлер · сезон '+season:'Русский трейлер'
 });
 export const externalTrailers=Object.freeze({
+  '86342': [{language:'ru',provider:'Кинопоиск',url:'https://www.kinopoisk.ru/film/6099833/video/208323/',label:'Русский тизер-трейлер · Кинопоиск'}], // Russian 1:05 teaser uploaded by Kinopoisk, dated 11.11.2025
   '91455': [{language:'original',provider:'YouTube · SBS Catch',url:'https://www.youtube.com/watch?v=659jQXJUZnc',label:'Оригинальный тизер'}], // Official SBS Catch; search metadata verified, playback/embed unavailable in test region
   '71197': [{language:'ru',provider:'Кинопоиск',url:'https://www.kinopoisk.ru/film/5699552/video/198332/',label:'Русский трейлер · Кинопоиск'}], // Russian trailer confirmed in the exact series catalogue; regional playback not verified
   '9615173': [{language:'ru',provider:'Кинопоиск',url:'https://www.kinopoisk.ru/film/1278912/video/184469/',label:'Русский трейлер · Кинопоиск'}], // dubbed trailer in exact provider catalogue; playback may depend on region

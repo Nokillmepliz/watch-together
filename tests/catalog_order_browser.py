@@ -16,8 +16,8 @@ try:
             context=browser.new_context(viewport={'width':width,'height':800},service_workers='block')
             context.route('https://**',lambda route:route.abort())
             page=context.new_page();page.goto(url)
-            expect(page.locator('#grid .card-title').first).to_have_text('С девяти до шести')
-            expected=['91455','71197','9615173','206764','89784']
+            expect(page.locator('#grid .card-title').first).to_have_text('Дорогой Икс')
+            expected=['86342','91455','71197','9615173','206764']
             assert page.locator('#grid .card-title').evaluate_all('(els)=>els.slice(0,5).map(e=>e.dataset.film)')==expected
             page.locator('#search').fill('Хороший партнёр 2')
             expect(page.locator('#grid .card-title')).to_have_count(1)

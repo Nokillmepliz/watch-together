@@ -12,8 +12,7 @@ with sync_playwright() as p:
         context=browser.new_context(viewport={'width':width,'height':900},service_workers='block')
         context.route('https://**',lambda route:route.abort())
         page=context.new_page();page.goto(url)
-        expect(page.locator('#grid .card-title').first).to_have_text('С девяти до шести')
-        expect(page.locator('#grid .card-title').first).to_have_attribute('data-film','91455')
+        expect(page.locator('#grid .card-title[data-film="91455"]')).to_have_text('С девяти до шести')
         for query in ['С девяти до шести','Nine to Six','9 to 6','나인 투 식스','Nain tu sikseu']:
             page.locator('#search').fill(query)
             expect(page.locator('#grid .card-title[data-film="91455"]')).to_have_count(1)
@@ -34,5 +33,5 @@ with sync_playwright() as p:
         assert page.locator('body').evaluate('el=>el.scrollWidth<=innerWidth+2')
         context.close()
     browser.close()
-    print('Nine to Six: newest, aliases, metadata, 5 still URLs, trailer, legal pages, detail layout at 390/1440/2560: PASS')
+    print('Nine to Six: card, aliases, metadata, 5 still URLs, trailer, legal pages, detail layout at 390/1440/2560: PASS')
 server.shutdown()
