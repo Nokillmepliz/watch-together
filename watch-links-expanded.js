@@ -26,4 +26,7 @@ addWatchPage('71197', 'Okko', 'https://okko.tv/serial/mei-gui-gu-shi', 'Офиц
 addWatchPage('71197', 'WeTV', 'https://wetv.vip/en/play/6e50vxglt6hfegq', 'Официальная страница всех 38 серий, 1–2 серии без VIP; английские субтитры, другие серии VIP. Доступ и русский язык зависят от региона.');
 addWatchPage('71197', 'Viki', 'https://www.viki.com/tv/40351c-the-tale-of-rose', 'Официальная страница 38 серий с английскими субтитрами; доступность в России и русский язык не подтверждены.');
 
+addWatchPage('91455', 'Prime Video', 'https://www.primevideo.com/detail/0JRZLO4QTYXGBBQWGCQ0LF4W5H', 'Официальная страница 12 серий, доступ по подписке; русская дорожка не указана. Доступность в России не подтверждена.');
+watchLinks['91455'].push({label:'Netflix',url:'https://www.netflix.com/kr/title/83373836',note:'Официальная карточка корейского выпуска; в регионе проверки недоступно. Воспроизведение и русский язык не подтверждены.',playable:false});
+
 export function confirmedWatchLinks(id){return (watchLinks[id]||[]).filter(x=>x.playable===true)}

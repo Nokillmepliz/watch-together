@@ -12,7 +12,7 @@ test('newly published cards lead default catalogue without disturbing existing I
  assert.equal(new Set(ids(catalogByNewestAddition)).size,catalog.length);
  assert.deepEqual(ids(catalogByNewestAddition.filter(f=>!latestAddedIds.includes(f.id))),ids(catalog.filter(f=>!latestAddedIds.includes(f.id))));
  const state=createState();
- assert.equal(filterCatalog(catalogByNewestAddition,state)[0].id,'71197');
+ assert.equal(filterCatalog(catalogByNewestAddition,state)[0].id,'91455');
  assert.equal(filterCatalog(catalogByNewestAddition,state,{query:'Хороший партнёр 2'})[0].id,'206764');
  setRating(state,'62357',10);
  assert.equal(filterCatalog(catalogByNewestAddition,state,{sort:'rating-desc'})[0].id,'62357');

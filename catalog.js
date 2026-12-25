@@ -1831,6 +1831,154 @@ export const catalog = [
     },
     "watch": null
   },
+  {
+    "id": "91455",
+    "title": "С девяти до шести",
+    "original": "Nine to Six · 9 to 6 · 나인 투 식스 · Nain tu sikseu",
+    "year": 2026,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Драма",
+      "Мелодрама",
+      "Комедия"
+    ],
+    "episodes": 12,
+    "runtime": 61,
+    "poster": "https://img.sbs.co.kr/newsnet/etv/upload/2026/11/03/30001097316.jpg",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/eQQ5z8oHYBGTAVsvRm9TYibCWVD.jpg",
+    "backdropUhd": "https://image.tmdb.org/t/p/original/eQQ5z8oHYBGTAVsvRm9TYibCWVD.jpg",
+    "description": "Кан И Джи (Пак Мин Ён) привыкла решать проблемы на работе по правилам и с холодной головой. Но когда её обвиняют в профессиональной ошибке, даже привычный порядок начинает рушиться. На помощь приходят доброжелательный стажёр Хан Сон У (Юк Сон Джэ) и талантливый руководитель Пак Хён Тэ (Ко Су). Офисная романтическая комедия о том, как найти баланс между карьерой, чувствами и личной жизнью. Первый сезон: 12 серий, премьера 25 ноября 2026 года. По расписанию на 25 декабря последние две серии ожидаются 6 и 7 января 2027 года.",
+    "cast": [
+      "Пак Мин Ён",
+      "Юк Сон Джэ",
+      "Ко Су",
+      "Чу Хён Ён",
+      "Ким Ми Гён",
+      "Нам Юн Хо",
+      "Чхве Джи Су",
+      "Чхон У Джин",
+      "Чон Хэ Гюн",
+      "Чо Бон Нэ"
+    ],
+    "castRoles": [
+      {
+        "actor": "Пак Мин Ён",
+        "character": "Кан И Джи"
+      },
+      {
+        "actor": "Юк Сон Джэ",
+        "character": "Хан Сон У"
+      },
+      {
+        "actor": "Ко Су",
+        "character": "Пак Хён Тэ"
+      },
+      {
+        "actor": "Чу Хён Ён",
+        "character": "Син Джи Вон"
+      },
+      {
+        "actor": "Ким Ми Гён",
+        "character": "Ли Гён Сим"
+      },
+      {
+        "actor": "Нам Юн Хо",
+        "character": "Ли Ён Ун"
+      },
+      {
+        "actor": "Чхве Джи Су",
+        "character": "Им Ын Ха"
+      },
+      {
+        "actor": "Чхон У Джин",
+        "character": "Чон Тхэ Джун"
+      },
+      {
+        "actor": "Чон Хэ Гюн",
+        "character": "Сон Бён Джэ"
+      },
+      {
+        "actor": "Чо Бон Нэ",
+        "character": "Чон Ки Тхэ"
+      }
+    ],
+    "castSource": "https://programs.sbs.co.kr/drama/ninetosix/cast/90786",
+    "stills": [
+      {
+        "url": "https://image.tmdb.org/t/p/w780/pvPdLZ9l3jxoXErmlPPIZzo3qtE.jpg",
+        "full": "https://image.tmdb.org/t/p/original/pvPdLZ9l3jxoXErmlPPIZzo3qtE.jpg",
+        "large": "https://image.tmdb.org/t/p/original/pvPdLZ9l3jxoXErmlPPIZzo3qtE.jpg",
+        "uhd": "https://image.tmdb.org/t/p/original/pvPdLZ9l3jxoXErmlPPIZzo3qtE.jpg",
+        "nativeWidth": 3840,
+        "nativeHeight": 2160,
+        "caption": "Кадр из серии 1",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w1280/qU9sIaKu2w07v9wNR9iBGU3EzvM.jpg",
+        "full": "https://image.tmdb.org/t/p/original/qU9sIaKu2w07v9wNR9iBGU3EzvM.jpg",
+        "large": "https://image.tmdb.org/t/p/original/qU9sIaKu2w07v9wNR9iBGU3EzvM.jpg",
+        "uhd": "https://image.tmdb.org/t/p/original/qU9sIaKu2w07v9wNR9iBGU3EzvM.jpg",
+        "nativeWidth": 3840,
+        "nativeHeight": 2160,
+        "caption": "Кадр из сериала",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "https://static.tvmaze.com/uploads/images/medium_landscape/655/1639873.jpg",
+        "full": "https://static.tvmaze.com/uploads/images/original_untouched/655/1639873.jpg",
+        "large": "https://static.tvmaze.com/uploads/images/original_untouched/655/1639873.jpg",
+        "nativeWidth": 1920,
+        "nativeHeight": 1040,
+        "caption": "Кадр из серии 4",
+        "sourceLabel": "TVmaze"
+      },
+      {
+        "url": "https://static.tvmaze.com/uploads/images/medium_landscape/657/1643658.jpg",
+        "full": "https://static.tvmaze.com/uploads/images/original_untouched/657/1643658.jpg",
+        "large": "https://static.tvmaze.com/uploads/images/original_untouched/657/1643658.jpg",
+        "nativeWidth": 1920,
+        "nativeHeight": 1040,
+        "caption": "Кадр из серии 5",
+        "sourceLabel": "TVmaze"
+      },
+      {
+        "url": "https://static.tvmaze.com/uploads/images/medium_landscape/658/1646244.jpg",
+        "full": "https://static.tvmaze.com/uploads/images/original_untouched/658/1646244.jpg",
+        "large": "https://static.tvmaze.com/uploads/images/original_untouched/658/1646244.jpg",
+        "nativeWidth": 1920,
+        "nativeHeight": 1040,
+        "caption": "Кадр из серии 7",
+        "sourceLabel": "TVmaze"
+      }
+    ],
+    "source": "https://www.tvmaze.com/shows/91455/nine-to-six",
+    "sourceLabel": "Карточка: TVmaze · постер: SBS",
+    "gallerySource": "https://jinjja.club/en/series/nine-to-six",
+    "stillsSource": "TMDB · TVmaze",
+    "imageProvider": "TMDB",
+    "imageSources": {
+      "poster": "https://img.sbs.co.kr/newsnet/etv/upload/2026/11/03/30001097316.jpg",
+      "posterOriginalWidth": 1400,
+      "posterOriginalHeight": 2000,
+      "posterReference": "https://ent.sbs.co.kr/news/article.do?article_id=E10010324176",
+      "backdrop": "https://image.tmdb.org/t/p/original/eQQ5z8oHYBGTAVsvRm9TYibCWVD.jpg",
+      "backdropOriginalWidth": 3840,
+      "backdropOriginalHeight": 2160,
+      "stills": [
+        "https://image.tmdb.org/t/p/original/pvPdLZ9l3jxoXErmlPPIZzo3qtE.jpg",
+        "https://image.tmdb.org/t/p/original/qU9sIaKu2w07v9wNR9iBGU3EzvM.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/655/1639873.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/657/1643658.jpg",
+        "https://static.tvmaze.com/uploads/images/original_untouched/658/1646244.jpg"
+      ],
+      "galleryReference": "https://www.themoviedb.org/tv/310209/images/backdrops",
+      "galleryIndex": "https://jinjja.club/en/series/nine-to-six",
+      "episodeReference": "https://api.tvmaze.com/shows/91455/episodes"
+    },
+    "watch": null
+  },
   ...newCatalog
 ];
 
@@ -1843,7 +1991,7 @@ for(const f of catalog){
 
 // Verified publication order, newest first. Prepend only IDs of newly published
 // cards here; an old card edited in place keeps its original position.
-export const latestAddedIds=Object.freeze(['71197','9615173','206764','89784','89480','75589','1138111']);
+export const latestAddedIds=Object.freeze(['91455','71197','9615173','206764','89784','89480','75589','1138111']);
 const latestAddedRank=new Map(latestAddedIds.map((id,index)=>[id,index]));
 export const catalogByNewestAddition=[...catalog].sort((a,b)=>
   (latestAddedRank.get(a.id)??latestAddedIds.length)-(latestAddedRank.get(b.id)??latestAddedIds.length));

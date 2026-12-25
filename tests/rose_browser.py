@@ -12,8 +12,8 @@ with sync_playwright() as p:
         context=browser.new_context(viewport={'width':width,'height':900},service_workers='block')
         context.route('https://**',lambda route:route.abort())
         page=context.new_page();page.goto(url)
-        expect(page.locator('#grid .card-title').first).to_have_text('История розы')
-        expect(page.locator('#grid .card-title').first).to_have_attribute('data-film','71197')
+        expect(page.locator('#grid .card-title').nth(1)).to_have_text('История розы')
+        expect(page.locator('#grid .card-title').nth(1)).to_have_attribute('data-film','71197')
         for query in ['История розы','The Tale of Rose','Full Bloom','玫瑰的故事','Mei Gui Gu Shi']:
             page.locator('#search').fill(query)
             expect(page.locator('#grid .card-title[data-film="71197"]')).to_have_count(1)
@@ -31,5 +31,5 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         context.close()
     browser.close()
-    print('Rose: new card first, original/alternative titles, metadata, native image links, 5 stills, trailers and legal viewing links, widths 390/1440/2560: PASS')
+    print('Rose: newest cohort, original/alternative titles, metadata, native image links, 5 stills, trailers and legal viewing links, widths 390/1440/2560: PASS')
 server.shutdown()
