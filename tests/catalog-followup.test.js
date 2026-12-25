@@ -40,11 +40,13 @@ test('follow-up galleries use real distinct scenes, with local fallback files',(
   assert.equal(new Set(f.stills.map(s=>s.large||s.full)).size,count);
   for(const s of f.stills){assert.ok(s.nativeWidth>0);assert.ok(existsSync(new URL('../'+s.full.replace(/^\.\//,''),import.meta.url)))}
  }
- assert.equal(catalog.length,142);
+ assert.equal(catalog.length,143);
  for(const f of catalog){
   assert.equal(f.stills.length,5,f.title);
   if(f.id==='206764') {
    assert.equal(new URL(f.backdrop).hostname,'1.vikiplatform.com');
+  } else if(f.id==='9615173') {
+   assert.equal(new URL(f.backdrop).hostname,'image.tmdb.org');
   } else assert.ok(f.backdrop.startsWith('./assets/') && existsSync(new URL('../'+f.backdrop,import.meta.url)),f.title);
   assert.equal(new Set(f.stills.map(s=>s.full)).size,5,f.title);
   for(const s of f.stills){
@@ -90,4 +92,16 @@ test('Good Partner seasons retain independent IDs and verified source-hosted sec
  ]);
  assert.ok(second.stills.every(s=>s.nativeWidth===1920&&s.nativeHeight===1080&&s.sourceLabel==='Viki'));
  assert.equal(trailers[second.id],'BafpvTJJOIk');assert.deepEqual(confirmedWatchLinks(second.id).map(x=>[x.label,x.season]),[['Viki',2]]);
+});
+
+test('The Witch sequel is separate from the 2018 film and uses verified remote image originals',()=>{
+ const first=catalog.find(f=>f.id==='9530254'),second=catalog.find(f=>f.id==='9615173');
+ assert.equal(first.title,'Ведьма');assert.equal(first.year,2018);assert.equal(first.runtime,125);
+ assert.equal(second.title,'Эксперимент «Ведьма»');assert.equal(second.year,2022);assert.equal(second.runtime,137);assert.equal(second.type,'Фильм');assert.equal(second.episodes,1);
+ assert.equal(second.source,'https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20224882');
+ assert.equal(second.imageSources.posterOriginalWidth,2000);assert.equal(second.imageSources.posterOriginalHeight,3000);
+ assert.equal(second.imageSources.backdropOriginalWidth,3840);assert.equal(second.imageSources.backdropOriginalHeight,2160);
+ assert.deepEqual(second.stills.map(s=>[s.nativeWidth,s.nativeHeight]),[[3840,2160],[3840,2160],[2741,1542],[2000,1125],[2000,1125]]);
+ for(const s of second.stills){assert.match(s.url,/^https:\/\/image\.tmdb\.org\/t\/p\/w300\//);assert.match(s.full,/^https:\/\/image\.tmdb\.org\/t\/p\/original\//)}
+ assert.equal(trailers[second.id],'0zjDQe4LnAA');assert.deepEqual(confirmedWatchLinks(second.id).map(x=>x.label),['Wink','KION']);
 });

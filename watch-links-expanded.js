@@ -19,4 +19,7 @@ addWatchPage('89480', 'Viki', 'https://www.viki.com/tv/41274c-positively-yours',
 
 addWatchPage('206764', 'Viki', 'https://www.viki.com/tv/41620c-good-partner-2', 'Официальная страница второго сезона; есть английские субтитры, часть серий — Viki Pass. Русские субтитры и доступ в России не подтверждены.', 2);
 
+addWatchPage('9615173', 'Wink', 'https://wink.ru/movies/eksperiment-vedma-year-2022', 'Официальная страница просмотра; в каталоге отмечен бесплатный просмотр, доступ зависит от региона. Версия 132 мин.');
+addWatchPage('9615173', 'KION', 'https://kion.ru/film/eksperiment-vedma', 'Официальная страница просмотра; русская дорожка, версия 132 мин. Доступ зависит от региона.');
+
 export function confirmedWatchLinks(id){return (watchLinks[id]||[]).filter(x=>x.playable===true)}

@@ -1627,6 +1627,107 @@ export const catalog = [
     "watch": "",
     "watchLabel": ""
   },
+  {
+    "id": "9615173",
+    "title": "Эксперимент «Ведьма»",
+    "original": "The Witch: Part 2. The Other One (Manyeo 2 · 마녀 Part2. The Other One)",
+    "year": 2022,
+    "country": "Южная Корея",
+    "type": "Фильм",
+    "genres": [
+      "Боевик",
+      "Триллер",
+      "Фантастика"
+    ],
+    "episodes": 1,
+    "runtime": 137,
+    "poster": "https://image.tmdb.org/t/p/w500/9YTuscJXmr9Iua62amCgGSU8PDW.jpg",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/iryef4LKiPQkvhNJS1EtLlay3br.jpg",
+    "backdropUhd": "https://image.tmdb.org/t/p/original/iryef4LKiPQkvhNJS1EtLlay3br.jpg",
+    "description": "После нападения на секретную лабораторию девушка с необычайными способностями оказывается на свободе. Встретив брата и сестру, которые дают ей приют, она пытается освоиться в незнакомом мире. Но бывшие хозяева эксперимента и другие преследователи не собираются её отпускать. Продолжение фильма «Ведьма» (2018).",
+    "cast": [
+      "Щин Щи А",
+      "Пак Ын Бин",
+      "Со Ын Су",
+      "Чин Гу",
+      "Сон Ю Бин",
+      "Чо Мин Су",
+      "Ли Джон Сок",
+      "Ким Да Ми"
+    ],
+    "stills": [
+      {
+        "url": "https://image.tmdb.org/t/p/w300/8ZIPhOZLzQJ7udEJjwQs6Ukq1uN.jpg",
+        "full": "https://image.tmdb.org/t/p/original/8ZIPhOZLzQJ7udEJjwQs6Ukq1uN.jpg",
+        "large": "https://image.tmdb.org/t/p/original/8ZIPhOZLzQJ7udEJjwQs6Ukq1uN.jpg",
+        "nativeWidth": 3840,
+        "nativeHeight": 2160,
+        "caption": "Кадр из фильма 1",
+        "sourceLabel": "TMDB",
+        "uhd": "https://image.tmdb.org/t/p/original/8ZIPhOZLzQJ7udEJjwQs6Ukq1uN.jpg"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/oSeEisN69X13DAGyXy7iHx6ScM9.jpg",
+        "full": "https://image.tmdb.org/t/p/original/oSeEisN69X13DAGyXy7iHx6ScM9.jpg",
+        "large": "https://image.tmdb.org/t/p/original/oSeEisN69X13DAGyXy7iHx6ScM9.jpg",
+        "nativeWidth": 3840,
+        "nativeHeight": 2160,
+        "caption": "Кадр из фильма 2",
+        "sourceLabel": "TMDB",
+        "uhd": "https://image.tmdb.org/t/p/original/oSeEisN69X13DAGyXy7iHx6ScM9.jpg"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/8cV7zcFvazfEY8uStId95FHXcwk.jpg",
+        "full": "https://image.tmdb.org/t/p/original/8cV7zcFvazfEY8uStId95FHXcwk.jpg",
+        "large": "https://image.tmdb.org/t/p/original/8cV7zcFvazfEY8uStId95FHXcwk.jpg",
+        "nativeWidth": 2741,
+        "nativeHeight": 1542,
+        "caption": "Кадр из фильма 3",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/yCLPWu56FBKaLeK2DsnQr4QLkIt.jpg",
+        "full": "https://image.tmdb.org/t/p/original/yCLPWu56FBKaLeK2DsnQr4QLkIt.jpg",
+        "large": "https://image.tmdb.org/t/p/original/yCLPWu56FBKaLeK2DsnQr4QLkIt.jpg",
+        "nativeWidth": 2000,
+        "nativeHeight": 1125,
+        "caption": "Кадр из фильма 4",
+        "sourceLabel": "TMDB"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/lMqLH8ic4kQBA9sfw7UWcn6fILD.jpg",
+        "full": "https://image.tmdb.org/t/p/original/lMqLH8ic4kQBA9sfw7UWcn6fILD.jpg",
+        "large": "https://image.tmdb.org/t/p/original/lMqLH8ic4kQBA9sfw7UWcn6fILD.jpg",
+        "nativeWidth": 2000,
+        "nativeHeight": 1125,
+        "caption": "Кадр из фильма 5",
+        "sourceLabel": "TMDB"
+      }
+    ],
+    "source": "https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20224882",
+    "sourceLabel": "Карточка: KOFIC · постер: TMDB",
+    "gallerySource": "https://www.themoviedb.org/movie/615173/images/backdrops",
+    "stillsSource": "TMDB",
+    "imageProvider": "TMDB",
+    "imageSources": {
+      "poster": "https://image.tmdb.org/t/p/original/9YTuscJXmr9Iua62amCgGSU8PDW.jpg",
+      "posterOriginalWidth": 2000,
+      "posterOriginalHeight": 3000,
+      "backdrop": "https://image.tmdb.org/t/p/original/iryef4LKiPQkvhNJS1EtLlay3br.jpg",
+      "backdropOriginalWidth": 3840,
+      "backdropOriginalHeight": 2160,
+      "stills": [
+        "https://image.tmdb.org/t/p/original/8ZIPhOZLzQJ7udEJjwQs6Ukq1uN.jpg",
+        "https://image.tmdb.org/t/p/original/oSeEisN69X13DAGyXy7iHx6ScM9.jpg",
+        "https://image.tmdb.org/t/p/original/8cV7zcFvazfEY8uStId95FHXcwk.jpg",
+        "https://image.tmdb.org/t/p/original/yCLPWu56FBKaLeK2DsnQr4QLkIt.jpg",
+        "https://image.tmdb.org/t/p/original/lMqLH8ic4kQBA9sfw7UWcn6fILD.jpg"
+      ],
+      "galleryReference": "https://jinjja.de/filme/the-witch-the-other-one",
+      "officialPosterReference": "https://www.its-new.co.kr/movie/works/detail.aspx?lang=kr&pageNum=1&seq=1122&type=&year="
+    },
+    "watch": null
+  },
   ...newCatalog
 ];
 
@@ -1639,7 +1740,7 @@ for(const f of catalog){
 
 // Verified publication order, newest first. Prepend only IDs of newly published
 // cards here; an old card edited in place keeps its original position.
-export const latestAddedIds=Object.freeze(['206764','89784','89480','75589','1138111']);
+export const latestAddedIds=Object.freeze(['9615173','206764','89784','89480','75589','1138111']);
 const latestAddedRank=new Map(latestAddedIds.map((id,index)=>[id,index]));
 export const catalogByNewestAddition=[...catalog].sort((a,b)=>
   (latestAddedRank.get(a.id)??latestAddedIds.length)-(latestAddedRank.get(b.id)??latestAddedIds.length));
