@@ -1628,3 +1628,10 @@ export const catalog = [
   },
   ...newCatalog
 ];
+
+// Verified publication order, newest first. Prepend only IDs of newly published
+// cards here; an old card edited in place keeps its original position.
+export const latestAddedIds=Object.freeze(['206764','89784','89480','75589','1138111']);
+const latestAddedRank=new Map(latestAddedIds.map((id,index)=>[id,index]));
+export const catalogByNewestAddition=[...catalog].sort((a,b)=>
+  (latestAddedRank.get(a.id)??latestAddedIds.length)-(latestAddedRank.get(b.id)??latestAddedIds.length));

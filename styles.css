@@ -421,3 +421,10 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 #feedback-image-view{min-width:0}
 #feedback-image-view img{display:block;width:100%;height:auto;object-fit:contain;max-height:70vh;background:#101217}
 #modal:has(#feedback-image-view){width:min(94vw,1100px)}
+
+/* Completed-count filter: green in both states, more pronounced when selected. */
+.filter.wish-filter-done{color:var(--green);border-color:#82c3a04d;background:#82c3a00b}
+.filter.wish-filter-done.active{color:var(--green);border-color:#82c3a099;background:#82c3a026}
+.notification-item.wish-done .notification-dot{background:var(--green)}
+.notification-item.wish-done strong{color:var(--green)}
+.wish-result:focus{outline:2px solid #82c3a0;outline-offset:3px}

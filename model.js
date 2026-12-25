@@ -83,6 +83,10 @@ export function moveAvatarCrop(width,height,crop,dx,dy,previewSize){
  return avatarCropRect(width,height,current.zoom,current.cx-dx*current.size/(width*previewSize),current.cy-dy*current.size/(height*previewSize));
 }
 
+// Migration baseline: preserve the first new completion at 14:27 UTC on
+// 25 December 2026, without resurfacing historical finished wishes. Since
+// then every actual new completion lifecycle is independently readable.
+export const WISH_COMPLETION_NOTIFY_SINCE=Date.parse('2026-12-25T14:27:00Z');
 // Real shared events only. No comment text is exposed in the notification payload.
 export function unreadNotifications(state){
  const read=new Set(Array.isArray(state.notificationReads)?state.notificationReads:[]);
@@ -90,7 +94,11 @@ export function unreadNotifications(state){
   const q=w.clarifications?.at(-1);
   return w.user===state.profile&&w.state==='pending'&&q&&!(q.replies?.length)?[{kind:'wish',id:w.id,question:q.id,time:q.time,candidate:q.candidate||''}]:[];
  });
+ const completed=state.wishes.flatMap(w=>{
+  const c=w.completion;
+  return w.user===state.profile&&wishCategoryOf(w)==='film'&&w.state==='done'&&w.result&&c&&typeof c.id==='string'&&Date.parse(c.time)>=WISH_COMPLETION_NOTIFY_SINCE&&!read.has(c.id)?[{kind:'wish-done',id:c.id,ticket:w.id,time:c.time}]:[];
+ });
  const feedback=state.wishes.flatMap(w=>w.category==='feedback'&&w.user===state.profile?(w.messages||[]).filter(m=>m.author==='assistant'&&!read.has(m.id)).map(m=>({kind:'feedback',id:m.id,ticket:w.id,time:m.time,status:m.status})):[]);
  const comments=state.comments.filter(c=>c.user!==state.profile&&!read.has(c.id)).map(c=>({kind:'comment',id:c.id,film:c.film,user:c.user,time:c.time}));
- return [...wishes,...feedback,...comments].sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
+ return [...wishes,...completed,...feedback,...comments].sort((a,b)=>Date.parse(b.time)-Date.parse(a.time));
 }

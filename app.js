@@ -1,13 +1,13 @@
-import {catalog} from './catalog.js?v=0.5.28';
+import {catalog,catalogByNewestAddition} from './catalog.js?v=0.5.29';
 import {trailerOptions,externalTrailerOptions,trailerUrl,trailerEmbed} from './trailers.js?v=0.5.28';
 import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?v=0.5.28';
 import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.5.28';
 const addedIds=new Set(['52863','2826']);
 const confirmedWatchLinks=id=>{const prior=priorWatchLinks(id);const publicLinks=prior.length||!addedIds.has(id)?prior:(updatedOfficialLinks[id]||[]).filter(x=>x.playable===true);const privateLinks=driveMode&&!driveNeedsAuth&&me&&drive.connected?drive.privateLinks[id]||[]:[];return [...publicLinks,...privateLinks.filter(x=>!publicLinks.some(p=>p.url===x.url))]};
-import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRating,isRating,averageRating,ratingLabel,formatAverageRating,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,shuffleCatalog,pendingText,wishCategoryOf, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop,unreadNotifications} from './model.js?v=0.5.27';
+import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRating,isRating,averageRating,ratingLabel,formatAverageRating,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,shuffleCatalog,pendingText,wishCategoryOf, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop,unreadNotifications} from './model.js?v=0.5.29';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
-import {DriveSyncClient,createDrivePoller,validAvatar,validPrivateIcon} from './drive-sync.js?v=0.5.27';
+import {DriveSyncClient,createDrivePoller,validAvatar,validPrivateIcon} from './drive-sync.js?v=0.5.29';
 import {MAX_ATTACHMENT_BYTES,MAX_ATTACHMENTS,attachmentName,imageSignature,feedbackAttachmentRefs} from './feedback.js?v=0.5.27';
 import {DESCRIPTION_SIZE_KEY,readDescriptionSize,saveDescriptionSize} from './preferences.js?v=0.5.19';
 // Separate Watch Together OAuth project. Do not copy QuietDay configuration.
@@ -41,25 +41,33 @@ function toast(message){const t=$('#toast');t.textContent=message;t.classList.ad
 function persist(){if(shared)return; if(!saveState(localStorage,state))toast('Не удалось сохранить в браузере. Изменения пока только в этой вкладке.');updateHeader()}
 let notificationTarget=null;
 function closeNotifications(){const popup=$('#notification-popup');popup.hidden=true;$('#notification-bell').setAttribute('aria-expanded','false')}
+function completedWishTitle(id){
+ const result=state.wishes.find(w=>w.id===id)?.result;
+ return [...(result?.added||[]),...(result?.existing||[])].map(filmById).filter(Boolean).map(f=>f.title).join(', ').slice(0,120)||'Готовое пожелание';
+}
 function updateNotifications(){
  const wrap=$('#notification-wrap'),badge=$('#notification-count'),bell=$('#notification-bell');
  wrap.hidden=!shared||!me;if(wrap.hidden){closeNotifications();return}
- const items=unreadNotifications(state).filter(n=>n.kind==='wish'||n.kind==='feedback'||filmById(n.film));
+ const items=unreadNotifications(state).filter(n=>n.kind==='wish'||n.kind==='wish-done'||n.kind==='feedback'||filmById(n.film));
  badge.textContent=items.length;badge.hidden=!items.length;
  bell.setAttribute('aria-label','Уведомления'+(items.length?': '+items.length:''));
- $('#notification-list').innerHTML=items.length?items.map(n=>`<button type="button" class="notification-item ${n.kind}" data-notification-kind="${n.kind}" data-notification-id="${esc(n.id)}"><span class="notification-dot" aria-hidden="true"></span><span><strong>${n.kind==='wish'?'Пупсик · Нужно уточнение':n.kind==='feedback'?'Пупсик · Ответ на обращение':esc(profiles[n.user]?.name||'Участник')+' · Новый комментарий'}</strong><span>${esc(n.kind==='wish'?(n.candidate||(state.wishes.find(w=>w.id===n.id)?.category==='feedback'?'Обратная связь ждёт ответа':'Пожелание ждёт ответа')):n.kind==='feedback'?(state.wishes.find(w=>w.id===n.ticket)?.subject||'Обратная связь'):filmById(n.film)?.title)}</span><small>${esc(formatCommentTime(n.time))}</small></span></button>`).join(''):'<p class="hint">Новых уведомлений нет.</p>';
+ $('#notification-list').innerHTML=items.length?items.map(n=>`<button type="button" class="notification-item ${n.kind}" data-notification-kind="${n.kind}" data-notification-id="${esc(n.id)}"><span class="notification-dot" aria-hidden="true"></span><span><strong>${n.kind==='wish'?'Пупсик · Нужно уточнение':n.kind==='wish-done'?'Пупсик · Пожелание выполнено':n.kind==='feedback'?'Пупсик · Ответ на обращение':esc(profiles[n.user]?.name||'Участник')+' · Новый комментарий'}</strong><span>${esc(n.kind==='wish'?(n.candidate||(state.wishes.find(w=>w.id===n.id)?.category==='feedback'?'Обратная связь ждёт ответа':'Пожелание ждёт ответа')):n.kind==='wish-done'?completedWishTitle(n.ticket):n.kind==='feedback'?(state.wishes.find(w=>w.id===n.ticket)?.subject||'Обратная связь'):filmById(n.film)?.title)}</span><small>${esc(formatCommentTime(n.time))}</small></span></button>`).join(''):'<p class="hint">Новых уведомлений нет.</p>';
 }
 function finishNotificationNavigation(){
  const target=notificationTarget;notificationTarget=null;
  if(!target||target.actor!==me?.id)return;
- const attr=target.kind==='wish'||target.kind==='feedback'?'wishId':'commentId';
- const selector=target.kind==='wish'||target.kind==='feedback'?'.wish-item':'.comment';
+ const attr=target.kind==='wish'||target.kind==='wish-done'||target.kind==='feedback'?'wishId':'commentId';
+ const selector=target.kind==='wish'||target.kind==='wish-done'||target.kind==='feedback'?'.wish-item':'.comment';
  const el=Array.from(document.querySelectorAll(selector)).find(e=>e.dataset[attr]===(target.ticket||target.id));
  if(!el)return;
  el.scrollIntoView({block:'center'});
  if(target.kind==='wish'){
   const form=el.querySelector('.wish-reply-form');
   if(form?.dataset.questionId===target.question)form.querySelector('textarea')?.focus({preventScroll:true});
+ }else if(target.kind==='wish-done'){
+  const result=el.querySelector('.wish-result');
+  if(!result)return;result.scrollIntoView({block:'center'});result.focus({preventScroll:true});
+  remoteAction({type:'notification-read',id:target.id},()=>{for(const b of main.querySelectorAll('[data-wish-done-read]'))if(b.dataset.wishDoneRead===target.id)b.remove()});
  }else if(target.kind==='feedback'){
   const message=Array.from(el.querySelectorAll('[data-feedback-message]')).find(e=>e.dataset.feedbackMessage===target.id);
   if(!message)return;message.scrollIntoView({block:'center'});message.focus({preventScroll:true});
@@ -74,8 +82,9 @@ function openNotification(kind,id){
  const n=unreadNotifications(state).find(item=>item.kind===kind&&item.id===id);if(!n||busy)return;
  closeNotifications();notificationTarget={...n,actor:me.id};
  if(kind==='wish'){wishFilter='pending';wishCategory=wishCategoryOf(state.wishes.find(w=>w.id===id));}
+ if(kind==='wish-done'){wishCategory='film';wishFilter='done'}
  if(kind==='feedback'){wishCategory='feedback';wishFilter=state.wishes.find(w=>w.id===n.ticket)?.state||'pending'}
- const hash=kind==='wish'||kind==='feedback'?'wishlist':'film/'+n.film;
+ const hash=kind==='wish'||kind==='wish-done'||kind==='feedback'?'wishlist':'film/'+n.film;
  if(location.hash==='#'+hash){render();finishNotificationNavigation()}else navigate(hash);
 }
 const profileToggle=()=>$('#mobile-profile-toggle');
@@ -210,7 +219,7 @@ function appendGrid(){
 }
 function renderGrid(preserveCount=false){
   const grid=$('#grid');if(!grid)return;
-  stopGridObserver();const oldCount=preserveCount?gridRendered:0;gridResults=filterCatalog(catalog,state,shared?filters:{...filters,sort:"default"});
+  stopGridObserver();const oldCount=preserveCount?gridRendered:0;gridResults=filterCatalog(catalogByNewestAddition,state,shared?filters:{...filters,sort:"default"});
   $('#result-count').textContent='В коллекции '+catalog.length+' · найдено '+gridResults.length;
   gridRendered=0;grid.innerHTML='';
   if(!gridResults.length){grid.innerHTML='<div class="empty"><h3>Ничего не нашли</h3><p>Попробуйте другое название или снимите фильтры.</p><button class="secondary" data-reset-filters>Сбросить фильтры</button></div>';$('#catalog-more').hidden=true;return}
@@ -286,7 +295,15 @@ function renderComments(id){
   const comments=state.comments.filter(c=>c.film===id);
   el.innerHTML=comments.length?comments.map(c=>`<article class="comment" data-comment-id="${esc(c.id)}" tabindex="-1">${avatar(c.user)}<div class="comment-content"><div class="comment-head"><strong>${esc(profiles[c.user].name)}</strong><span class="date">${esc(formatCommentTime(c.time))}</span>${c.user===state.profile?'<button class="text-btn delete" data-delete-comment="'+esc(c.id)+'">Удалить</button>':''}</div>${c.spoiler?'<details><summary class="hint">⚠ Спойлер — показать</summary><p>'+esc(c.text)+'</p></details>':'<p>'+esc(c.text)+'</p>'}</div></article>`).join(''):'<p class="hint">Пока тихо. Напишите первое впечатление!</p>';
 }
-const categoryPending=()=>state.wishes.filter(w=>w.state==='pending'&&wishCategoryOf(w)===wishCategory).length;
+const categoryCount=status=>state.wishes.filter(w=>w.state===status&&wishCategoryOf(w)===wishCategory).length;
+const categoryPending=()=>categoryCount('pending');
+function updateWishCounts(){
+ const pending=$('[data-wish-filter="pending"]'),done=$('[data-wish-filter="done"]'),copy=$('[data-copy-wishes]');
+ const count=categoryPending();
+ if(pending)pending.textContent='Ожидают ('+count+')';
+ if(done)done.textContent='Готово ('+categoryCount('done')+')';
+ if(copy)copy.disabled=!count;
+}
 const categoryDrafts={film:'',feedback:''};
 const richFeedback=()=>!!(driveMode&&!driveNeedsAuth&&me&&drive.connected);
 const feedbackDrafts=new Map();
@@ -397,7 +414,7 @@ function renderWishlist(){
   const count=categoryPending(),feedback=wishCategory==='feedback',rich=feedback&&richFeedback(),draft=rich?getFeedbackDraft('new'):null;
   main.innerHTML=`<div class="demo-banner">${shared?'<span><strong>Закрытый круг</strong> · Общие пожелания</span><button class="text-btn" data-refresh>Обновить</button>':'<span><strong>Локальный режим</strong> · Пожелания сохраняются в этом браузере</span><button class="text-btn" data-info>Подробнее</button>'}</div><div class="wish-header"><div><div class="eyebrow">ИДЕИ НА БУДУЩЕЕ</div><h1>Пожелания</h1><p>${feedback?'Расскажите о проблеме, неточности в карточке или предложите улучшение.':'Кидайте названия или ссылки — позже соберём из них красивые карточки.'}</p></div><button class="secondary" data-copy-wishes ${count?'':'disabled'}>⧉ &nbsp; Скопировать для Пупсика</button></div>
   <div class="filters wish-tabs" role="group" aria-label="Раздел пожеланий"><button type="button" class="filter ${!feedback?'active':''}" data-wish-category="film" aria-pressed="${!feedback}">Фильмы и сериалы</button><button type="button" class="filter ${feedback?'active':''}" data-wish-category="feedback" aria-pressed="${feedback}">Обратная связь</button></div>
-  <div class="wish-layout"><section class="panel"><h2>${feedback?'Оставить обратную связь':'Предложить фильм или дораму'}</h2><form id="wish-form" class="comment-form">${rich?'<label for="feedback-subject" class="hint">Тема (необязательно)</label><input id="feedback-subject" class="field" maxlength="120" data-feedback-subject value="'+esc(draft.subject)+'" placeholder="Коротко о замечании">':''}<label class="sr" for="wish-text">Название, ссылка или произвольный текст</label><textarea class="field" id="wish-text" ${rich?'':'required'} maxlength="2000" rows="4" placeholder="${feedback?'Например: не открывается трейлер, ошибка в описании, идея для сайта…':'Например: Алхимия душ, Деловое предложение, ссылка на интересную дораму…'}">${rich?esc(draft.text):''}</textarea>${rich?feedbackDraftMarkup('new'):''}<div class="form-actions"><span class="hint">${feedback?(rich?'Текст и скриншоты остаются в приватной общей таблице.':'Можно описать всё своими словами. Вложения доступны после подключения Google Диска.'):'Можно написать сразу несколько названий.'}</span><button type="submit" class="primary">＋ Добавить</button></div></form><hr style="border:0;border-top:1px solid var(--line);margin:24px 0"><div class="filters"><button class="filter ${wishFilter==='pending'?'active':''}" data-wish-filter="pending" aria-pressed="${wishFilter==='pending'}">Ожидают (${count})</button><button class="filter ${wishFilter==='done'?'active':''}" data-wish-filter="done" aria-pressed="${wishFilter==='done'}">Готово</button></div><div class="wish-list" id="wish-list"></div></section><aside class="panel"><h2>Как это работает</h2><p class="hint"><strong>1.</strong> Каждый добавляет идеи свободным текстом.<br><br><strong>2.</strong> ${feedback?'Пупсик ответит прямо в обращении. Можно продолжить переписку и отправить скриншоты.':'Пупсик изучает список и создаёт карточки с описаниями, постерами и ссылками.'}<br><br><strong>3.</strong> Если нужен ответ, Пупсик задаст вопрос прямо в пожелании. Ответьте здесь, чтобы продолжить.<br><br><strong>4.</strong> Готовые пожелания уходят в обработанные.</p><p class="hint">${shared?'Запросы сохраняются в общей очереди.':'Подключите Google Drive для общей очереди. Локальные пожелания можно проверить в этом браузере.'}</p></aside></div>`;
+  <div class="wish-layout"><section class="panel"><h2>${feedback?'Оставить обратную связь':'Предложить фильм или дораму'}</h2><form id="wish-form" class="comment-form">${rich?'<label for="feedback-subject" class="hint">Тема (необязательно)</label><input id="feedback-subject" class="field" maxlength="120" data-feedback-subject value="'+esc(draft.subject)+'" placeholder="Коротко о замечании">':''}<label class="sr" for="wish-text">Название, ссылка или произвольный текст</label><textarea class="field" id="wish-text" ${rich?'':'required'} maxlength="2000" rows="4" placeholder="${feedback?'Например: не открывается трейлер, ошибка в описании, идея для сайта…':'Например: Алхимия душ, Деловое предложение, ссылка на интересную дораму…'}">${rich?esc(draft.text):''}</textarea>${rich?feedbackDraftMarkup('new'):''}<div class="form-actions"><span class="hint">${feedback?(rich?'Текст и скриншоты остаются в приватной общей таблице.':'Можно описать всё своими словами. Вложения доступны после подключения Google Диска.'):'Можно написать сразу несколько названий.'}</span><button type="submit" class="primary">＋ Добавить</button></div></form><hr style="border:0;border-top:1px solid var(--line);margin:24px 0"><div class="filters"><button class="filter ${wishFilter==='pending'?'active':''}" data-wish-filter="pending" aria-pressed="${wishFilter==='pending'}">Ожидают (${count})</button><button class="filter wish-filter-done ${wishFilter==='done'?'active':''}" data-wish-filter="done" aria-pressed="${wishFilter==='done'}">Готово (${categoryCount('done')})</button></div><div class="wish-list" id="wish-list"></div></section><aside class="panel"><h2>Как это работает</h2><p class="hint"><strong>1.</strong> Каждый добавляет идеи свободным текстом.<br><br><strong>2.</strong> ${feedback?'Пупсик ответит прямо в обращении. Можно продолжить переписку и отправить скриншоты.':'Пупсик изучает список и создаёт карточки с описаниями, постерами и ссылками.'}<br><br><strong>3.</strong> Если нужен ответ, Пупсик задаст вопрос прямо в пожелании. Ответьте здесь, чтобы продолжить.<br><br><strong>4.</strong> Готовые пожелания уходят в обработанные.</p><p class="hint">${shared?'Запросы сохраняются в общей очереди.':'Подключите Google Drive для общей очереди. Локальные пожелания можно проверить в этом браузере.'}</p></aside></div>`;
   renderWishes();
 }
 // A draft is tied to a specific question ID so polling must not attach old text to a new question.
@@ -419,15 +436,19 @@ function wishResult(w){
   const films=ids.map(filmById).filter(Boolean);
   return `<div class="wish-result-group"><strong>${label}</strong>${films.map(f=>`<a class="wish-source wish-result-link" href="#film/${esc(f.id)}">${esc(f.title)}${f.year?' ('+esc(f.year)+')':''} →</a>`).join('')}${films.length<ids.length?'<small class="hint">Обновите страницу, чтобы увидеть новые карточки.</small>':''}</div>`;
  };
- return `<section class="wish-result" aria-label="Результат пожелания"><div class="wish-message-head"><strong>Пупсик</strong><span class="date">${esc(formatDate(w.result.time))}</span></div>${group(w.result.added,'Добавила')}${group(w.result.existing,'Уже в каталоге')}</section>`;
+ const unread=shared&&unreadNotifications(state).some(n=>n.kind==='wish-done'&&n.ticket===w.id);
+ return `<section class="wish-result" aria-label="Результат пожелания" tabindex="-1"><div class="wish-message-head"><strong>Пупсик</strong><span class="date">${esc(formatDate(w.result.time))}</span></div>${group(w.result.added,'Добавила')}${group(w.result.existing,'Уже в каталоге')}${unread?`<button type="button" class="text-btn feedback-unread" data-wish-done-read="${esc(w.completion.id)}">● Отметить прочитанным</button>`:''}</section>`;
 }
 function renderWishes(){
   const el=$('#wish-list');if(!el)return;
+  updateWishCounts();
+  const focusedResult=document.activeElement?.closest?.('.wish-result')?.closest('.wish-item')?.dataset.wishId;
   const list=state.wishes.filter(w=>w.state===wishFilter&&wishCategoryOf(w)===wishCategory);
   const activeReply=document.activeElement?.closest?.('.wish-reply-form,.feedback-reply-form'),focused=activeReply?.dataset.questionId,focusFeedback=activeReply?.dataset.feedbackReply;
   const selection=(focused||focusFeedback)&&document.activeElement?.matches('textarea')?[document.activeElement.selectionStart,document.activeElement.selectionEnd]:null;
   // This render can be triggered by remote polling; retain focus and the cursor.
   el.innerHTML=list.length?list.map(w=>`<article class="wish-item" data-wish-id="${esc(w.id)}"><div class="comment-head">${avatar(w.user)}<strong>${esc(profiles[w.user].name)}</strong><span class="date">${esc(formatDate(w.time))}</span><span class="pill ${wishPill(w)[0]}">${wishPill(w)[1]}</span></div> ${w.subject?'<h3 class="feedback-subject">'+esc(w.subject)+'</h3>':''}<p>${esc(w.text)}</p>${wishThread(w)}${wishCategoryOf(w)==='feedback'?feedbackMessages(w):''}${wishResult(w)}<div class="wish-actions">${isAdmin()&&!(richFeedback()&&w.category==='feedback')?'<button class="smallbtn" data-toggle-wish="'+esc(w.id)+'">'+(w.state==='pending'?'Отметить готовым':'Вернуть в очередь')+'</button>':''}${w.user===state.profile?'<button class="text-btn delete" data-delete-wish="'+esc(w.id)+'">Удалить</button>':''}</div></article>`).join(''):`<div class="empty"><h3>${wishFilter==='pending'?'Очередь пуста':'Пока нет обработанных'}</h3><p>${wishFilter==='pending'?(wishCategory==='feedback'?'Оставьте замечание или идею выше.':'Добавьте название или ссылку выше.'):'Завершённые пожелания появятся здесь.'}</p></div>`;
+  if(focusedResult){const item=Array.from(el.querySelectorAll('.wish-item')).find(w=>w.dataset.wishId===focusedResult);item?.querySelector('.wish-result')?.focus({preventScroll:true})}
   if(focused||focusFeedback){const field=document.getElementById(focused?'reply-'+focused:'feedback-reply-'+focusFeedback);if(field){field.focus({preventScroll:true});if(selection)field.setSelectionRange(...selection)}}
 }
 function openModal(title,content,trigger=document.activeElement){pauseCarousel();lastFocus=trigger;$('#modal-body').innerHTML=`<h2 id="modal-title">${esc(title)}</h2>${content}`;modal.showModal()}
@@ -482,7 +503,7 @@ function acceptDrive(){
   let nameRequested=false;
   drive.connect({requestName:()=>{nameRequested=true;return requestDriveName()},chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.28 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.29 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{
     if($('#drive-error')&&!(nameRequested&&error.code==='CANCELED'&&!modal.open)){
       $('#drive-connect-options').hidden=false;$('#drive-join-step').innerHTML='';$('#drive-error').textContent=error.code==='CANCELED'?'Выбор таблицы отменён. Попробуйте ещё раз.':error.message;
@@ -501,7 +522,7 @@ function leaveDrive(){
   clearFeedbackDrafts();wishReplyDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.28';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.29';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -597,7 +618,7 @@ async function refreshShared(manual=false){
    if(activeRoute.view==='detail'&&filmById(activeRoute.id)&&$('#comments-list')){
      renderComments(activeRoute.id);renderWatchers(activeRoute.id);refreshRating(activeRoute.id);if($('#my-status'))$('#my-status').value=getStatus(state,activeRoute.id);
    }else if(activeRoute.view==='wishlist'&&$('#wish-list')){
-     renderWishes();const pending=$('[data-wish-filter="pending"]');if(pending)pending.textContent='Ожидают ('+categoryPending()+')';const copy=$('[data-copy-wishes]');if(copy)copy.disabled=!categoryPending();
+     renderWishes();
    }else if($('#grid')){
      renderGrid(true);if(oldMyStatus!==JSON.stringify(state.status[state.profile]||{})){const old=$('[data-carousel]')||$('.demo-banner+section');if(old){stopCarousel();old.outerHTML=hero();initCarousel()}}else refreshHeroRatings()
    }else render();
@@ -613,6 +634,7 @@ document.addEventListener('click',e=>{
   if('descriptionSize' in d){descriptionSize=saveDescriptionSize(localStorage,d.descriptionSize);applyDescriptionSize();return}
   if(b.id==='notification-bell'){const popup=$('#notification-popup');if(popup.hidden){updateNotifications();popup.hidden=false;b.setAttribute('aria-expanded','true')}else closeNotifications();return}
   if(d.notificationKind){openNotification(d.notificationKind,d.notificationId);return}
+  if(d.wishDoneRead&&shared){remoteAction({type:'notification-read',id:d.wishDoneRead},()=>{for(const el of main.querySelectorAll('[data-wish-done-read]'))if(el.dataset.wishDoneRead===d.wishDoneRead)el.remove()});return}
   if(d.feedbackOpen){openFeedbackAttachment(d.feedbackTicket,d.feedbackOpen,b);return}
   if(d.feedbackPreview!==undefined&&richFeedback()){
    const file=getFeedbackDraft(d.feedbackDraftId).files[Number(d.feedbackPreview)];if(file){const version=beginFeedbackImage(file.blob.name,b);showFeedbackBlob(file.blob,version)}return
@@ -748,10 +770,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.28 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.29 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.28 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.29 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

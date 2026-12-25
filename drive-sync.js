@@ -104,7 +104,7 @@ export function replayDriveRows(rows,actor,filmIds=null){
     }else if(a.type==='comment'){
       comments.push({id,film:a.film,user:who,text:a.text,time,spoiler:a.spoiler});
     }else if(a.type==='notification-read'){
-      if(!comments.some(c=>c.id===a.id&&c.user!==who)&&!wishes.some(w=>w.category==='feedback'&&w.user===who&&w.messages?.some(m=>m.id===a.id&&m.author==='assistant')))continue;
+      if(!comments.some(c=>c.id===a.id&&c.user!==who)&&!wishes.some(w=>w.user===who&&(w.category==='feedback'?w.messages?.some(m=>m.id===a.id&&m.author==='assistant'):w.state==='done'&&w.result&&w.completion?.id===a.id)))continue;
       if(who===actor)notificationReads.add(a.id);
     }else if(a.type==='wish'||a.type==='feedback'){
       wishes.unshift({id,user:who,text:a.text,time,state:'pending',clarifications:[],...(a.type==='feedback'?{category:'feedback',feedbackStatus:'new',subject:a.subject||'',attachments:a.attachments||[],messages:[]}:{})});
@@ -132,17 +132,21 @@ export function replayDriveRows(rows,actor,filmIds=null){
       }
     }else if(a.type==='wish-state'){
       if(!profiles[who].admin)continue;const wish=wishes.find(x=>x.id===a.id);if(!wish||a.result&&wish.category==='feedback')continue;
+      // An actual result creates one completion identity per closed lifecycle.
+      // Repeated done rows can update the result, but cannot create new alerts.
+      if(a.result&&!wish.completion)wish.completion={id,time};
+      if(a.state==='pending')delete wish.completion;
       wish.state=a.state;if(wish.category==='feedback')wish.feedbackStatus=a.state==='done'?'done':'new';if(a.result)wish.result={...a.result,time};else delete wish.result;
     }
     applied.add(id);
   }
   const member=Object.hasOwn(profiles,actor)?profiles[actor]:null;
-  return {data:{mode:'shared',user:member?{id:actor,name:member.name,admin:member.admin}:null,profiles,state:{version:1,profile:actor,status,ratings,comments,wishes,notificationReads:[...notificationReads].filter(id=>comments.some(c=>c.id===id)||wishes.some(w=>w.messages?.some(m=>m.id===id&&m.author==='assistant')))}},seen,applied};
+  return {data:{mode:'shared',user:member?{id:actor,name:member.name,admin:member.admin}:null,profiles,state:{version:1,profile:actor,status,ratings,comments,wishes,notificationReads:[...notificationReads].filter(id=>comments.some(c=>c.id===id)||wishes.some(w=>w.messages?.some(m=>m.id===id&&m.author==='assistant')||w.completion?.id===id))}},seen,applied};
 }
 function allowed(action,data){
   if(!data.user||!action||action.type==='join')return false;
   const {state,user}=data;
-  if(action.type==='notification-read')return state.comments.some(c=>c.id===action.id&&c.user!==user.id)||state.wishes.some(w=>w.category==='feedback'&&w.user===user.id&&w.messages?.some(m=>m.id===action.id&&m.author==='assistant'));
+  if(action.type==='notification-read')return state.comments.some(c=>c.id===action.id&&c.user!==user.id)||state.wishes.some(w=>w.user===user.id&&(w.category==='feedback'?w.messages?.some(m=>m.id===action.id&&m.author==='assistant'):w.state==='done'&&w.result&&w.completion?.id===action.id));
   if(action.type==='feedback-answer')return false; // only the configured assistant writes these through the private connector
   if(action.type==='feedback-reply')return state.wishes.some(w=>w.id===action.id&&w.category==='feedback'&&w.user===user.id);
   if(action.type==='delete-comment')return state.comments.some(c=>c.id===action.id&&c.user===user.id);
