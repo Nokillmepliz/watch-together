@@ -10,16 +10,16 @@ const confirmedWatchLinks=id=>{const prior=priorWatchLinks(id);const publicLinks
 import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRating,isRating,averageRating,ratingLabel,formatAverageRating,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,shuffleCatalog,pendingText,wishCategoryOf, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop,unreadNotifications,activeWishQuestion} from './model.js?v=0.5.45';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
-import {DriveSyncClient,createDrivePoller,validAvatar,validPrivateIcon} from './drive-sync.js?v=0.5.52';
+import {DriveSyncClient,createDrivePoller,validAvatar,validPrivateIcon} from './drive-sync.js?v=0.5.53';
 import {MAX_ATTACHMENT_BYTES,MAX_ATTACHMENTS,attachmentName,imageSignature,feedbackAttachmentRefs} from './feedback.js?v=0.5.27';
 import {DESCRIPTION_SIZE_KEY,readDescriptionSize,saveDescriptionSize} from './preferences.js?v=0.5.19';
 import {actorCastByFilm} from './actor-data.js?v=0.5.39';
-import {actors,actorCatalogMembers,actorById,actorSummary,isActorId,loadActor,parseActorRoute,actorRoute} from './actor-registry.js?v=0.5.52';
+import {actors,actorCatalogMembers,actorById,actorSummary,isActorId,loadActor,parseActorRoute,actorRoute} from './actor-registry.js?v=0.5.53';
 import {actorCreditDetails} from './actor-credit-details.js?v=0.5.48';
 import {actorCreditCasts} from './actor-credit-casts.js?v=0.5.50';
-import {actorRoleLabels,actorCreditInCatalog,sortActorCredits,actorWishText,pendingActorWish} from './actor-filmography.js?v=0.5.52';
-import {GUEST_FAVORITES_KEY,readGuestFavorites,writeGuestFavorites,setFavoriteId,normalizeFavoriteIds,favoriteActorsForCredit,favoriteActorsForFilm,favoriteActorForCastName,isAnthologyCredit,exactFilmKey,exactCreditKey} from './actor-favorites.js?v=0.5.52';
-import {releasesThrough,formatReleaseAttribution} from './release-history.js?v=0.5.52';
+import {actorRoleLabels,actorCreditInCatalog,sortActorCredits,actorWishText,pendingActorWish} from './actor-filmography.js?v=0.5.53';
+import {GUEST_FAVORITES_KEY,readGuestFavorites,writeGuestFavorites,setFavoriteId,normalizeFavoriteIds,favoriteActorsForCredit,favoriteActorsForFilm,favoriteActorForCastName,isAnthologyCredit,exactFilmKey,exactCreditKey} from './actor-favorites.js?v=0.5.53';
+import {releasesThrough,formatReleaseAttribution} from './release-history.js?v=0.5.53';
 // Separate Watch Together OAuth project. Do not copy QuietDay configuration.
 // Public OAuth client ID, website/API-restricted Picker key and separate project number.
 const drive=new DriveSyncClient({clientId:"96837150940-efq1sgmas57brb1fdft4lbhnobone88q.apps.googleusercontent.com",apiKey:"AIzaSyAikxTXRLpNAC7-Z5Ni0ujOyTEzk41Y72k",appId:"96837150940",filmIds:catalog.map(f=>f.id)});
@@ -662,7 +662,7 @@ function verifiedCreditCast(c){
  let sources=Array.isArray(entry?.sources)?entry.sources.filter(x=>x?.url&&x?.label):[];
  if(!sources.length&&entry?.source)sources=[{url:entry.source,label:c.provider==='tvmaze'?'TVmaze: актёрский состав':'KOFIC: актёрский состав'}];
  sources=sources.filter(x=>!sameCreditSource(x.url,c.url));
- let note=!entry?.cast?.length?'Другой состав пока не подтверждён.':entry.complete===false||Number(entry.castTotal)>entry.cast.length?'Показан подтверждённый состав; список может быть неполным.':'';
+ let note=!entry?.cast?.length?'Другой состав пока не подтверждён.':entry.complete===false&&(entry.cast.length<=1||/источник недоступен|только подтверждён/i.test(entry.scope||''))?'Остальной состав пока не подтверждён.':entry.complete===false||Number(entry.castTotal)>entry.cast.length?'Показан подтверждённый состав; список может быть неполным.':'';
  if(typeof entry?.scope==='string'&&/разные сезоны|два сезона|несколько сезонов|разные эпизоды|озвучивание/.test(entry.scope))note=entry.scope;
  if(isAnthologyCredit(c))note='В одной антологии, не обязательно в одном эпизоде.';
  return {members,sources,note,linked:false,episodeCasts:Array.isArray(entry?.episodeCasts)?entry.episodeCasts:[]};
@@ -685,7 +685,7 @@ function favoriteCreditMarkup(c,verifiedCast=null){
   });
   return '<div class="actor-credit-episode-cast"><strong>'+esc(ep.title||'Выпуск')+(ep.airdate?' · '+esc(ep.airdate):'')+'</strong>'+castList(members)+'</div>';
  }).join('')+'</details>':'';
- const visibleNote=!members.length||isAnthologyCredit(c)||/разные сезоны|два сезона|несколько сезонов|разные эпизоды|озвучивание|список может быть неполным/.test(note||'')?note:'';
+ const visibleNote=!members.length||isAnthologyCredit(c)||/разные сезоны|два сезона|несколько сезонов|разные эпизоды|озвучивание|Остальной состав пока не подтверждён/.test(note||'')?note:'';
  return heading+names+(visibleNote?'<small class="credit-favorites-note">'+esc(visibleNote)+'</small>':'')+episodeNames+(ids===null?'<small class="credit-favorites-unavailable">Избранное доступно после входа</small>':'');
 }
 function refreshActorFavorites(){
@@ -1144,7 +1144,7 @@ function acceptDrive(){
   let nameRequested=false;
   drive.connect({requestName:()=>{nameRequested=true;return requestDriveName()},chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.52 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.53 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{
     if($('#drive-error')&&!(nameRequested&&error.code==='CANCELED'&&!modal.open)){
       $('#drive-connect-options').hidden=false;$('#drive-join-step').innerHTML='';$('#drive-error').textContent=error.code==='CANCELED'?'Выбор таблицы отменён. Попробуйте ещё раз.':error.message;
@@ -1163,7 +1163,7 @@ function leaveDrive(){
   clearReleaseHistory();clearFeedbackDrafts();wishReplyDrafts.clear();wishFollowupDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.52';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.53';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -1505,10 +1505,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.52 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.53 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.52 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.53 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

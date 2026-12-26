@@ -45,3 +45,11 @@ test('same canonical film can be shared by favorites from two distinct actor pro
  assert.deepEqual(new Set(normalizeFavoriteIds(['81987','84309','84309','invalid'])),new Set(['81987','84309']));
  assert.equal(iu.credits.filter(x=>['kofic:20192664','tvmaze:41759'].includes(x.key)).length,1);
 });
+
+test('expanded profiles share one reconciled cast record for a work',async()=>{
+ const by=new Map();
+ for(const entry of actorDirectory){const a=await loadActor(entry.id);for(const [k,v] of Object.entries(a.creditCasts)){if(by.has(k))assert.deepEqual(v,by.get(k));else by.set(k,v)}}
+ const kim=await loadActor('86018'),kwak=await loadActor('100652');
+ assert.ok(kim.credits.some(c=>c.key==='tvmaze:3633'&&c.roleKind==='lead'));
+ assert.equal(kwak.credits.find(c=>c.key==='tvmaze:52656').roleKind,'support');
+});
