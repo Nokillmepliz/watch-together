@@ -218,3 +218,20 @@ test('three new profiles preserve exact work identity, film and television adapt
  assert.deepEqual(new Set(favoriteActorsForCredit(lee.credits.find(c=>c.key==='kofic:20136060'),actors,[lee.id,kim.id]).map(x=>x.id)),new Set([lee.id,kim.id]));
  for(const [p,ids] of [[lee,['31843','38468','80363','36183']],[park,['44335','65502','69341','67633']],[kim,['16150','56626','80054']]])for(const id of ids)assert.ok(actorCatalogMembers[id].some(o=>o.actorId===p.id&&o.rolePhoto));
 });
+
+test('Chinese actor keeps canonical identity, Chinese wish country and separate animated work',async()=>{
+ const a=await loadActor('250325');
+ assert.equal(a.country,'Китай');assert.equal(a.credits.length,19);
+ assert.equal(a.verifiedProviderIdentity.id,'235028605');
+ assert.ok(a.credits.every(c=>c.country==='Китай'&&actorWishText(c,a.name).includes('— Китай, сериал.')));
+ assert.equal(a.creditDetails['tvmaze:52806'].roleName,'Хэй Яньцзин (Чёрные очки)');
+ assert.equal(a.creditDetails['tvmaze:63367'].roleNameLabel,'Озвучивание');
+ assert.ok(!a.credits.some(c=>c.id==='63443'||c.id==='86226'));
+ for(const id of ['71608','71818','75761']){
+  assert.ok(actorCatalogMembers[id].some(c=>c.actorId===a.id&&c.rolePhoto));
+  assert.equal(actorCreditInCatalog(a.credits.find(c=>c.id===id),catalog).id,id);
+ }
+ assert.equal(new Set(['71608','71818','75761'].map(id=>actorCatalogMembers[id].find(x=>x.actorId===a.id).rolePhoto)).size,3);
+ const c=a.credits.find(c=>c.id==='85552');
+ assert.equal(actorCreditInCatalog(c,[{id:'99999',title:c.title,year:c.year,country:'Южная Корея',type:'Сериал',source:'https://example.test/work'}]),null);
+});

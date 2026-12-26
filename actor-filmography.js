@@ -1,5 +1,5 @@
 // Canonical actor credits and one-click wish helpers, independent of UI/account state.
-import {actorWorkAliases} from './actor-index.js?v=0.5.63';
+import {actorWorkAliases} from './actor-index.js?v=0.5.64';
 export const actorRoleLabels=Object.freeze({
  lead:'Главная роль',main:'В основном составе',support:'Второстепенная роль',unknown:'Роль не уточнена',guest:'Эпизодическая роль'
 });
@@ -16,7 +16,7 @@ export function actorCreditInCatalog(c,films){
  if(official.length===1)return official[0];
  if(official.length>1)return null;
  if(!yearOf(c))return null;
- const matches=films.filter(f=>kindMatches(f)&&yearOf(f)===yearOf(c)&&f.country==='Южная Корея'&&[f.title,f.original].some(n=>normal(n)===normal(c.title)));
+ const matches=films.filter(f=>kindMatches(f)&&yearOf(f)===yearOf(c)&&f.country===(c.country||'Южная Корея')&&[f.title,f.original].some(n=>normal(n)===normal(c.title)));
  return matches.length===1?matches[0]:null;
 }
 export function sortActorCredits(credits,sort='significance'){
