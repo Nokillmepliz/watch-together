@@ -98,7 +98,7 @@ try:
         expect(credit(page,"tvmaze:28689")).to_contain_text("не обязательно в одном эпизоде")
         assert len(posts)==0
         page.goto(url+"#film/61812")
-        expect(page.locator(".favorite-cast-badge strong")).to_have_text("2 любимых актёра")
+        expect(page.locator(".favorite-cast-count > span:last-child")).to_have_text("2 любимых актёра")
         expect(page.locator('[data-actor="81987"] .actor-favorite-mark')).to_have_count(1)
         expect(page.locator('[data-actor="113858"] .actor-favorite-mark')).to_have_count(1)
         expect(page.locator('[data-actor="107469"] .actor-favorite-mark')).to_have_count(0)
@@ -133,7 +133,7 @@ try:
         expect(credit(other,"tvmaze:61812")).not_to_contain_text("Пак Пён Ын")
         assert other.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
         other.goto(url+"#film/61812")
-        expect(other.locator(".favorite-cast-badge strong")).to_have_text("1 любимый актёр")
+        expect(other.locator(".favorite-cast-count > span:last-child")).to_have_text("1 любимый актёр")
         expect(other.locator('[data-actor="84623"] .actor-favorite-mark')).to_have_count(1)
         expect(other.locator('[data-actor="81987"] .actor-favorite-mark')).to_have_count(0)
         # Another browser for the owner gets the owner's list from the Sheet.

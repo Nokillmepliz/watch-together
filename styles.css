@@ -648,3 +648,8 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 @media(max-width:760px){#release-history-button{width:35px;height:35px;min-height:35px;padding:7px;border-color:#ffffff17}.release-history-label{display:none}#release-history-button svg{width:18px;height:18px}.release-log-header{padding:23px 20px 17px}.release-log-header h2{font-size:27px}.release-log-close{top:18px;right:18px}.release-log-body{padding:16px 20px 23px}.release-entry{grid-template-columns:1fr;gap:5px;padding:15px 0}.release-entry-date{display:flex;gap:6px;align-items:center;font-size:11px}.release-entry-date strong{font-size:11px;color:var(--muted);margin:0}.release-entry-meta{margin:1px 0 5px}.release-entry h3{font-size:16px;margin-bottom:6px}.release-entry li{font-size:13px}.release-log-footer{padding:11px 20px}#release-history-dialog{height:calc(100dvh - 34px);max-height:calc(100dvh - 34px);border-radius:14px}}
 
 .release-attribution{margin:8px 0 0;font-size:12px;line-height:1.45;color:#efc184;font-weight:600;overflow-wrap:anywhere}
+
+/* Eve-only pilot: the count joins the existing cast heading. */
+.actor-cast-heading{display:flex;align-items:center;flex-wrap:wrap;gap:3px 7px;line-height:1.55}
+.favorite-cast-count{display:inline-flex;align-items:center;gap:5px;font-weight:600;white-space:nowrap;color:var(--text)}
+.favorite-cast-count .actor-favorite-mark{margin-left:0;color:#f35a70}

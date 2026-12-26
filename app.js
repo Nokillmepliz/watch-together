@@ -15,7 +15,7 @@ import {pilotActors,actorCastByFilm} from './actor-data.js?v=0.5.39';
 import {actorCreditDetails} from './actor-credit-details.js?v=0.5.39';
 import {actorRoleLabels,actorCreditInCatalog,sortActorCredits,actorWishText,pendingActorWish} from './actor-filmography.js?v=0.5.39';
 import {GUEST_FAVORITES_KEY,readGuestFavorites,writeGuestFavorites,setFavoriteId,normalizeFavoriteIds,favoriteActorsForCredit,favoriteActorsForFilm,favoriteActorForCastName,isAnthologyCredit} from './actor-favorites.js?v=0.5.39';
-import {releasesThrough,formatReleaseAttribution} from './release-history.js?v=0.5.45';
+import {releasesThrough,formatReleaseAttribution} from './release-history.js?v=0.5.46';
 // Separate Watch Together OAuth project. Do not copy QuietDay configuration.
 // Public OAuth client ID, website/API-restricted Picker key and separate project number.
 const drive=new DriveSyncClient({clientId:"96837150940-efq1sgmas57brb1fdft4lbhnobone88q.apps.googleusercontent.com",apiKey:"AIzaSyAikxTXRLpNAC7-Z5Ni0ujOyTEzk41Y72k",appId:"96837150940",filmIds:catalog.map(f=>f.id)});
@@ -484,16 +484,21 @@ function favoriteCastBadge(f){
  const count=favorites.length,label=count===1?'1 любимый актёр':count+' любимых актёра';
  return '<div class="favorite-cast-badge" aria-label="Любимые актёры: '+count+'">'+favoriteMark+'<strong>'+esc(label)+'</strong><span class="favorite-cast-names">'+favorites.map(a=>'<span>'+esc(a.name)+favoriteMark+'</span>').join(', ')+'</span></div>';
 }
+function eveFavoriteHeading(count){
+ if(!count)return '<strong>В ролях:</strong>';
+ const label=count===1?'1 любимый актёр':count+' любимых актёра';
+ return '<strong class="actor-cast-heading">В ролях <span class="favorite-cast-count"><span aria-hidden="true">·</span><span class="actor-favorite-mark" aria-hidden="true">'+favoriteHeart+'</span><span>'+esc(label)+'</span></span></strong>';
+}
 function actorLine(f){
  if(f.type==='Шоу'&&f.participantGroups?.length){
   const count=f.participantGroups.reduce((total,g)=>total+g.names.length,0);
   return '<div class="actor-line"><strong>Участники:</strong> '+esc(count)+(count!==f.cast.length?' записей по сезонам':'')+' <button type="button" class="actor-link participant-link" data-show-participants>Список участников <span aria-hidden="true">↓</span></button></div>';
  }
  const ids=actorCastByFilm[f.id],favIds=currentActorFavorites(),favorites=favIds?favoriteActorsForFilm(f,pilotActors,favIds):[];
- if(ids){return '<div class="actor-line actor-line-pilot"><strong>В ролях:</strong><div class="actor-cast-links">'+ids.map(actorById).filter(Boolean).map(a=>'<button type="button" class="actor-link" data-actor="'+esc(a.id)+'" aria-label="Фильмография '+esc(a.name)+'">'+esc(a.name)+(favorites.some(x=>x.id===a.id)?favoriteMark:'')+' <span aria-hidden="true">↗</span></button>').join('')+'</div></div>'}
+ if(ids){const actors=ids.map(actorById).filter(Boolean);const header=f.id==='61812'?eveFavoriteHeading(actors.filter(a=>favorites.some(x=>x.id===a.id)).length):'<strong>В ролях:</strong>';return '<div class="actor-line actor-line-pilot">'+header+'<div class="actor-cast-links">'+actors.map(a=>'<button type="button" class="actor-link" data-actor="'+esc(a.id)+'" aria-label="Фильмография '+esc(a.name)+'">'+esc(a.name)+(favorites.some(x=>x.id===a.id)?favoriteMark:'')+' <span aria-hidden="true">↗</span></button>').join('')+'</div></div>'}
  return f.cast.length?'<div class="actor-line"><strong>'+(f.type==='Шоу'?'Участники:':'В ролях:')+'</strong> '+f.cast.map(name=>esc(name)+(favoriteActorForCastName(name,favorites)?favoriteMark:'')).join(', ')+'</div>':f.type==='Шоу'?'':'<div class="actor-line"><strong>В ролях:</strong> Уточняется</div>';
 }
-function favoriteActorLine(f){return favoriteCastBadge(f)+actorLine(f)}
+function favoriteActorLine(f){return (f.id==='61812'?'':favoriteCastBadge(f))+actorLine(f)}
 function actorFavoriteButton(a){
  const ids=currentActorFavorites(),unavailable=ids===null,pressed=!!ids?.includes(a.id);
  const title=unavailable?'Подключите Google Диск снова':pressed?'Убрать из избранного':'Добавить в избранное';
@@ -899,7 +904,7 @@ function acceptDrive(){
   let nameRequested=false;
   drive.connect({requestName:()=>{nameRequested=true;return requestDriveName()},chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.45 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.46 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{
     if($('#drive-error')&&!(nameRequested&&error.code==='CANCELED'&&!modal.open)){
       $('#drive-connect-options').hidden=false;$('#drive-join-step').innerHTML='';$('#drive-error').textContent=error.code==='CANCELED'?'Выбор таблицы отменён. Попробуйте ещё раз.':error.message;
@@ -918,7 +923,7 @@ function leaveDrive(){
   clearReleaseHistory();clearFeedbackDrafts();wishReplyDrafts.clear();wishFollowupDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.45';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.46';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -1239,10 +1244,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.45 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.46 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.45 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.46 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

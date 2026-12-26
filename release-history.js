@@ -1,6 +1,14 @@
 // Neutral, public release notes only. Names, member IDs and provenance never belong in this file.
 export const releaseHistory=Object.freeze([
   {
+    "version": "0.5.46",
+    "date": "2026-12-26",
+    "title": "Любимые актёры без дублирования",
+    "changes": [
+      "В пилотной карточке «Скандал Евы» количество любимых актёров отображается рядом с «В ролях», а сердечки остаются у имён в составе. Отдельная длинная плашка убрана."
+    ]
+  },
+  {
     "version": "0.5.45",
     "date": "2026-12-26",
     "title": "Имена на русском и подробнее о сюжете",
