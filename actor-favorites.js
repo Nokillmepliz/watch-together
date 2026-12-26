@@ -1,6 +1,6 @@
 // The verified actor directory. Guest preferences are intentionally
 // outside the shared state and are never uploaded/imported on Google sign-in.
-import {actorDirectory,actorWorkAliases} from './actor-index.js?v=0.5.88';
+import {actorDirectory,actorWorkAliases} from './actor-index.js?v=0.5.89';
 export const PILOT_FAVORITE_IDS=Object.freeze(['81987','107469','113858','84623']);
 const allIds=Object.freeze([...new Set([...PILOT_FAVORITE_IDS,...actorDirectory.map(a=>a.id)])]);
 const allowedIds=new Set(allIds);
@@ -37,6 +37,7 @@ export function favoriteWorkKey(source,kind){
    u.pathname==='/kobis/business/mast/mvie/searchMovieDtl.do'&&/^\d{1,20}$/.test(u.searchParams.get('code')||''))return 'kofic:'+u.searchParams.get('code');
   // Filmmakers retains the exact KOBIS work record; explicitly verified alias only.
   if(kind==='movie'&&u.hostname==='www.filmmakers.co.kr'&&u.pathname==='/movie/20208004'&&!u.search&&!u.hash)return 'kofic:20208004';
+  if(kind==='movie'&&u.hostname==='www.filmmakers.co.kr'&&u.pathname==='/movies/en/20214686'&&!u.search&&!u.hash)return 'kofic:20214686';
  }catch{}
  return null;
 }

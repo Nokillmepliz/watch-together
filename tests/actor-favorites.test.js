@@ -65,7 +65,8 @@ import {actorWishText,actorWishKey} from '../actor-filmography.js';
 test('KOBIS canonical and single independently verified filmmaker alias retain exact wish and favorite identity',()=>{
  const a={key:'kofic:20254121',provider:'kofic',id:'20254121',kind:'movie',title:'Salmokji',url:'https://www.kobis.or.kr/kobis/business/mast/mvie/searchMovieDtl.do?code=20254121'};
  const b={key:'kofic:20208004',provider:'kofic',id:'20208004',kind:'movie',title:'Heart Attack',url:'https://www.filmmakers.co.kr/movie/20208004'};
- for(const c of [a,b]){assert.equal(exactCreditKey(c),c.key);assert.equal(actorWishKey(actorWishText(c)),c.key)}
+ const c3={key:'kofic:20214686',provider:'kofic',id:'20214686',kind:'movie',title:'Parallel Novel',url:'https://www.filmmakers.co.kr/movies/en/20214686'};
+ for(const c of [a,b,c3]){assert.equal(exactCreditKey(c),c.key);assert.equal(actorWishKey(actorWishText(c)),c.key)}
  assert.equal(exactCreditKey({...a,url:a.url.replace('www.kobis.or.kr','www.kobis.or.kr.bad.test')}),null);
  assert.equal(exactCreditKey({...b,url:b.url.replace('20208004','20208005')}),null);
  assert.equal(actorWishKey(actorWishText({...a,id:'99999',key:'kofic:99999'})),null);
