@@ -1,7 +1,7 @@
 import {showParticipants} from './participant-data.js?v=0.5.31';
 import {newCatalog} from './catalog-added.js?v=0.5.28';
 import {russianCastName} from './cast-names.js?v=0.5.45';
-import {extraStills} from './gallery-frames.js?v=0.5.47';
+import {extraStills} from './gallery-frames.js?v=0.5.62';
 import {cardDetails} from './catalog-details.js?v=0.5.45';
 // Демонстрационные данные TVmaze (CC BY-SA), русские описания адаптированы.
 export const catalog = [
@@ -2706,6 +2706,202 @@ export const catalog = [
       }
     ]
   },
+  {
+    "id": "91309",
+    "title": "Доктор Икс: Эпоха белой мафии",
+    "original": "Doctor X: Mafia in White · Doctor X: Age of the White Mafia · Доктор Икс · 닥터X: 하얀 마피아의 시대",
+    "year": 2026,
+    "country": "Южная Корея",
+    "type": "Дорама",
+    "genres": [
+      "Драма",
+      "Медицина",
+      "Триллер",
+      "Детектив"
+    ],
+    "episodes": 12,
+    "runtime": 64,
+    "poster": "https://image.tmdb.org/t/p/w500/a5kWnqgoTOWrv2xZoruQgTSbGgA.jpg",
+    "posterFallback": "https://img.sbs.co.kr/newsnet/etv/upload/2026/09/18/30001088884_1280.jpg",
+    "backdrop": "https://image.tmdb.org/t/p/w1280/rCFZ9cQQVSa9sAvco2Czcct6aKB.jpg",
+    "backdropUhd": "https://image.tmdb.org/t/p/original/rCFZ9cQQVSa9sAvco2Czcct6aKB.jpg",
+    "description": "Талантливый хирург Ке Су Джон приходит в университетскую больницу по контракту от агентства Чан Хи Сук. Здесь жизненно важные решения нередко зависят от должностей, денег и связей. Су Джон не желает подчиняться негласным правилам: она выбирает самых сложных пациентов и нередко бросает вызов руководству. Её бескомпромиссный подход меняет жизнь молодого интерна Пак Тэ Гёна и обостряет противостояние с директором больницы Пу Сын Квоном. Корейская адаптация японского сериала «Доктор Икс».",
+    "cast": [
+      "Ким Джи Вон",
+      "Ли Джон Ын",
+      "Сон Хён Джу",
+      "Ким У Сок",
+      "Ли Джин Хи",
+      "Ким Ён Мин",
+      "Ли Сон Ук",
+      "Квон Сын У",
+      "Хо Джун Сок",
+      "Чхве Док Мун",
+      "Ким Джон Ён",
+      "Ким Ён А",
+      "Ким Джон Гу",
+      "Чхве Кван Иль",
+      "Чон Сок Ён",
+      "Чан Сын Джо",
+      "Ким Гён Мин"
+    ],
+    "castRoles": [
+      {
+        "actor": "Ким Джи Вон",
+        "character": "Ке Су Джон"
+      },
+      {
+        "actor": "Ли Джон Ын",
+        "character": "Чан Хи Сук"
+      },
+      {
+        "actor": "Сон Хён Джу",
+        "character": "Пу Сын Квон"
+      },
+      {
+        "actor": "Ким У Сок",
+        "character": "Пак Тэ Гён"
+      },
+      {
+        "actor": "Ли Джин Хи",
+        "character": "Чо Вон Джин"
+      },
+      {
+        "actor": "Ким Ён Мин",
+        "character": "До Юн Сик"
+      },
+      {
+        "actor": "Ли Сон Ук",
+        "character": "Пэ Хын Гон"
+      },
+      {
+        "actor": "Квон Сын У",
+        "character": "Ма Сон Гю"
+      },
+      {
+        "actor": "Хо Джун Сок",
+        "character": "Ким Сон Джин"
+      },
+      {
+        "actor": "Чхве Док Мун",
+        "character": "Ян Ын Гу"
+      },
+      {
+        "actor": "Ким Джон Ён",
+        "character": "Ю Ми Гён"
+      },
+      {
+        "actor": "Ким Ён А",
+        "character": "Ли Сон Э"
+      },
+      {
+        "actor": "Ким Джон Гу",
+        "character": "Ким Мён Соп"
+      },
+      {
+        "actor": "Чхве Кван Иль",
+        "character": "Ку Бон Пён"
+      },
+      {
+        "actor": "Чон Сок Ён",
+        "character": "Ким Чан Су"
+      },
+      {
+        "actor": "Чан Сын Джо",
+        "character": "На Дэ Иль"
+      },
+      {
+        "actor": "Ким Гён Мин",
+        "character": "Им Хо Сок"
+      }
+    ],
+    "castSource": "https://asianwiki.com/Doctor_X%3A_Mafia_in_White",
+    "stills": [
+      {
+        "url": "https://image.tmdb.org/t/p/w300/rjzbt01IVAJVp9WBdRl4mT3Yl2w.jpg",
+        "full": "https://image.tmdb.org/t/p/original/rjzbt01IVAJVp9WBdRl4mT3Yl2w.jpg",
+        "large": "https://image.tmdb.org/t/p/original/rjzbt01IVAJVp9WBdRl4mT3Yl2w.jpg",
+        "nativeWidth": 2874,
+        "nativeHeight": 1616,
+        "caption": "Промокадр из сериала",
+        "sourceLabel": "TMDB",
+        "sourceUrl": "https://www.scenerove.com/en/tv/293610-doctor-x-mafia-in-white/"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/f0JkNBCO5WuCI63F0iM0Xs32k9C.jpg",
+        "full": "https://image.tmdb.org/t/p/original/f0JkNBCO5WuCI63F0iM0Xs32k9C.jpg",
+        "large": "https://image.tmdb.org/t/p/original/f0JkNBCO5WuCI63F0iM0Xs32k9C.jpg",
+        "nativeWidth": 3235,
+        "nativeHeight": 1820,
+        "caption": "Промокадр из сериала",
+        "sourceLabel": "TMDB",
+        "sourceUrl": "https://www.scenerove.com/en/tv/293610-doctor-x-mafia-in-white/"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/xnDB7h89ECKgaTrWlfST8TNwvBJ.jpg",
+        "full": "https://image.tmdb.org/t/p/original/xnDB7h89ECKgaTrWlfST8TNwvBJ.jpg",
+        "large": "https://image.tmdb.org/t/p/original/xnDB7h89ECKgaTrWlfST8TNwvBJ.jpg",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "caption": "Промокадр из сериала",
+        "sourceLabel": "TMDB",
+        "sourceUrl": "https://www.scenerove.com/en/tv/293610-doctor-x-mafia-in-white/"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/voGgrofTipYgX24vO9N5iwuR6m5.jpg",
+        "full": "https://image.tmdb.org/t/p/original/voGgrofTipYgX24vO9N5iwuR6m5.jpg",
+        "large": "https://image.tmdb.org/t/p/original/voGgrofTipYgX24vO9N5iwuR6m5.jpg",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "caption": "Промокадр из сериала",
+        "sourceLabel": "TMDB",
+        "sourceUrl": "https://www.scenerove.com/en/tv/293610-doctor-x-mafia-in-white/"
+      },
+      {
+        "url": "https://image.tmdb.org/t/p/w300/3SBnUDLb5Uwds7iWUcGurVdRbwb.jpg",
+        "full": "https://image.tmdb.org/t/p/original/3SBnUDLb5Uwds7iWUcGurVdRbwb.jpg",
+        "large": "https://image.tmdb.org/t/p/original/3SBnUDLb5Uwds7iWUcGurVdRbwb.jpg",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080,
+        "caption": "Кадр из серии 1",
+        "sourceLabel": "TMDB · Plex",
+        "sourceUrl": "https://watch.plex.tv/show/doctor-x-mafia-in-white/season/1/episode/1",
+        "fallbacks": [
+          {
+            "url": "https://images.plex.tv/photo?size=large-1920&scale=1&url=https%3A%2F%2Fimage.tmdb.org%2Ft%2Fp%2Foriginal%2F3SBnUDLb5Uwds7iWUcGurVdRbwb.jpg",
+            "full": "https://images.plex.tv/photo?size=large-1920&scale=1&url=https%3A%2F%2Fimage.tmdb.org%2Ft%2Fp%2Foriginal%2F3SBnUDLb5Uwds7iWUcGurVdRbwb.jpg",
+            "caption": "Кадр из серии 1",
+            "sourceLabel": "Plex",
+            "sourceUrl": "https://watch.plex.tv/show/doctor-x-mafia-in-white/season/1",
+            "nativeWidth": 1920,
+            "nativeHeight": 1080
+          }
+        ]
+      }
+    ],
+    "source": "https://www.tvmaze.com/shows/91309/doctor-x-mafia-in-white",
+    "sourceLabel": "Карточка: TVmaze · официальные данные: SBS и Netflix · постер: SBS / TMDB",
+    "gallerySource": "https://www.scenerove.com/en/tv/293610-doctor-x-mafia-in-white/",
+    "stillsSource": "TMDB · Plex",
+    "imageProvider": "SBS · TMDB · Plex",
+    "imageSources": {
+      "poster": "https://image.tmdb.org/t/p/original/a5kWnqgoTOWrv2xZoruQgTSbGgA.jpg",
+      "posterOriginalWidth": 2000,
+      "posterOriginalHeight": 3000,
+      "posterReference": "https://news.sbs.co.kr/news/endPage.do?news_id=N1008760693",
+      "backdrop": "https://image.tmdb.org/t/p/original/rCFZ9cQQVSa9sAvco2Czcct6aKB.jpg",
+      "backdropOriginalWidth": 3840,
+      "backdropOriginalHeight": 2160,
+      "stills": [
+        "https://image.tmdb.org/t/p/original/rjzbt01IVAJVp9WBdRl4mT3Yl2w.jpg",
+        "https://image.tmdb.org/t/p/original/f0JkNBCO5WuCI63F0iM0Xs32k9C.jpg",
+        "https://image.tmdb.org/t/p/original/xnDB7h89ECKgaTrWlfST8TNwvBJ.jpg",
+        "https://image.tmdb.org/t/p/original/voGgrofTipYgX24vO9N5iwuR6m5.jpg",
+        "https://image.tmdb.org/t/p/original/3SBnUDLb5Uwds7iWUcGurVdRbwb.jpg"
+      ]
+    },
+    "watch": null
+  },
   ...newCatalog.map(f=>({...f}))
 ];
 
@@ -2731,7 +2927,7 @@ for(const f of catalog){
 
 // Verified publication order, newest first. Prepend only IDs of newly published
 // cards here; an old card edited in place keeps its original position.
-export const latestAddedIds=Object.freeze(['64231','18630','46570','86342','91455','71197','9615173','206764','89784','89480','75589','1138111']);
+export const latestAddedIds=Object.freeze(['91309','64231','18630','46570','86342','91455','71197','9615173','206764','89784','89480','75589','1138111']);
 const latestAddedRank=new Map(latestAddedIds.map((id,index)=>[id,index]));
 export const catalogByNewestAddition=[...catalog].sort((a,b)=>
   (latestAddedRank.get(a.id)??latestAddedIds.length)-(latestAddedRank.get(b.id)??latestAddedIds.length));

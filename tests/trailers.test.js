@@ -23,7 +23,7 @@ test('public watch links contain only official services and no duplicates',()=>{
   assert.equal(new Set(links.map(x=>x.url)).size,links.length);
   for(const x of links){const u=new URL(x.url);assert.equal(x.playable,true);assert.equal(u.protocol,'https:');assert.ok(providers.get(x.label)?.includes(u.hostname));total++}
  }
- assert.equal(total,155);assert.equal(withLinks,81);
+ assert.equal(total,157);assert.equal(withLinks,82);
  assert.deepEqual(confirmedWatchLinks("86298").map(x=>x.label),["Кинопоиск","Wink"]);
  assert.deepEqual(confirmedWatchLinks("75589").map(x=>x.label),["WeTV"]);
  assert.deepEqual(confirmedWatchLinks("62357"),[]);
@@ -57,8 +57,8 @@ test('localized Seobok trailer is a separate optional choice',()=>{
 });
 
 import {externalTrailerOptions} from '../trailers.js';
-test('all 149 titles have verified YouTube or external trailer options, with separate Russian alternative',()=>{
- assert.equal(catalog.length,149);assert.equal(catalog.filter(f=>trailerOptions(f.id).length).length,145);
+test('all 150 titles have verified YouTube or external trailer options, with separate Russian alternative',()=>{
+ assert.equal(catalog.length,150);assert.equal(catalog.filter(f=>trailerOptions(f.id).length).length,146);
  for(const film of catalog){const original=trailerOptions(film.id).filter(t=>t.language==='original').concat(externalTrailerOptions(film).filter(t=>t.language==='original'));assert.equal(original.length,1,film.title);for(const t of externalTrailerOptions(film))assert.equal(new URL(t.url).protocol,'https:')}
  assert.deepEqual(externalTrailerOptions(catalog.find(f=>f.id==='18853')).map(t=>[t.language,t.provider]),[['original','Viki'],['ru','Иви']]);
  assert.equal(externalTrailerOptions(catalog.find(f=>f.id==='1138111'))[0].provider,'Cine21');

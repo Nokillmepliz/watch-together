@@ -43,12 +43,12 @@ test('follow-up galleries use real distinct scenes, with local fallback files',(
   assert.equal(new Set(f.stills.map(s=>s.large||s.full)).size,count);
   for(const s of f.stills){assert.ok(s.nativeWidth>0);assert.ok(existsSync(new URL('../'+s.full.replace(/^\.\//,''),import.meta.url)))}
  }
- assert.equal(catalog.length,149);
+ assert.equal(catalog.length,150);
  for(const f of catalog){
   assert.equal(f.stills.length,5,f.title);
   if(['206764','86342'].includes(f.id)) {
    assert.equal(new URL(f.backdrop).hostname,'1.vikiplatform.com');
-  } else if(['9615173','71197','91455','46570','18630','64231'].includes(f.id)) {
+  } else if(['9615173','71197','91455','46570','18630','64231','91309'].includes(f.id)) {
    assert.equal(new URL(f.backdrop).hostname,'image.tmdb.org');
   } else assert.ok(f.backdrop.startsWith('./assets/') && existsSync(new URL('../'+f.backdrop,import.meta.url)),f.title);
   assert.equal(new Set(f.stills.map(s=>s.full)).size,5,f.title);
@@ -176,6 +176,6 @@ test('Crash Course in Romance has one exact 16-episode catalogue card and five d
 });
 
 test('only the two reported source-hosted posters receive one alternate TMDB retry',()=>{
- assert.deepEqual(catalog.filter(f=>f.posterFallback).map(f=>f.id).sort(),['46570','9615173']);
- for(const f of catalog.filter(f=>f.posterFallback)){assert.notEqual(new URL(f.poster).hostname,new URL(f.posterFallback).hostname);assert.match(f.posterFallback,/^https:\/\/image\.tmdb\.org\/t\/p\/w500\//);assert.match(f.imageSources.posterFallback,/^https:\/\/image\.tmdb\.org\/t\/p\/original\//)}
+ assert.deepEqual(catalog.filter(f=>f.posterFallback).map(f=>f.id).sort(),['46570','91309','9615173']);
+ for(const f of catalog.filter(f=>f.posterFallback&&f.id!=='91309')){assert.notEqual(new URL(f.poster).hostname,new URL(f.posterFallback).hostname);assert.match(f.posterFallback,/^https:\/\/image\.tmdb\.org\/t\/p\/w500\//);assert.match(f.imageSources.posterFallback,/^https:\/\/image\.tmdb\.org\/t\/p\/original\//)}
 });

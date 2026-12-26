@@ -1,6 +1,8 @@
 from playwright.sync_api import sync_playwright,expect
 from pathlib import Path
-import functools,os,threading
+import re,functools,os,threading,io
+from PIL import Image
+buf=io.BytesIO();Image.new("RGB",(16,9),"#88aa66").save(buf,"PNG");png=buf.getvalue()
 from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
 root=Path(__file__).resolve().parents[1]
 server=ThreadingHTTPServer(('127.0.0.1',0),functools.partial(SimpleHTTPRequestHandler,directory=str(root)))
@@ -10,7 +12,7 @@ with sync_playwright() as p:
     browser=p.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
     for width in [390,1440,2560]:
         context=browser.new_context(viewport={'width':width,'height':900},service_workers='block')
-        context.route('https://**',lambda route:route.abort())
+        context.route(re.compile(r'^https://'),lambda route:route.fulfill(status=200,headers={'Access-Control-Allow-Origin':'*','Content-Type':'image/png'},body=png) if any(h in route.request.url for h in ['image.tmdb.org','static.tvmaze.com','poc-cf-image.cjenm.com']) else route.abort())
         page=context.new_page();page.goto(url)
         expect(page.locator('#grid .card-title[data-film="64231"]')).to_have_text('Скандал одного дня')
         expect(page.locator('#grid .card-title[data-film="64231"]')).to_have_attribute('data-film','64231')
@@ -37,5 +39,5 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         context.close()
     browser.close()
-    print('Crash Course in Romance: newest card, aliases, metadata, 5 distinct native stills and lightbox, trailers and legal viewing links, widths 390/1440/2560: PASS')
+    print('Crash Course in Romance: newest card, aliases, metadata, 15 distinct stills and lightbox, trailers and legal viewing links, widths 390/1440/2560: PASS')
 server.shutdown()
