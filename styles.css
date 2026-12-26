@@ -577,11 +577,12 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 /* Personal favourites: an outlined heart by the actor title; red is selected. */
 .actor-title-row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
 .actor-title-row h1{min-width:0;overflow-wrap:anywhere}
-.actor-favorite-button{flex:0 0 44px;width:44px;height:44px;display:inline-grid;place-items:center;background:transparent;border:1px solid var(--line);border-radius:50%;color:#e8c2c9;padding:8px;cursor:pointer}
+.actor-favorite-button{flex:0 0 44px;width:44px;height:44px;display:inline-grid;place-items:center;background:transparent;border:0;border-radius:50%;color:#e8c2c9;padding:8px;cursor:pointer}
 .actor-favorite-button svg,.actor-favorite-mark svg{width:100%;height:100%;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
-.actor-favorite-button[aria-pressed="true"]{color:#f35a70;border-color:#f35a7055;background:#f35a7015}
+.actor-favorite-button[aria-pressed="true"]{color:#f35a70}
 .actor-favorite-button[aria-pressed="true"] svg,.actor-favorite-mark svg{fill:currentColor}
-.actor-favorite-button:hover:not(:disabled),.actor-favorite-button:focus-visible{border-color:#f35a70}
+@media(hover:hover){.actor-favorite-button:hover:not(:disabled){color:#f35a70}.actor-favorite-button:hover:not(:disabled) svg{filter:drop-shadow(0 0 4px #f35a7070)}}
+.actor-favorite-button:focus-visible{outline:2px solid #f35a70;outline-offset:2px}
 .actor-favorite-button:disabled{opacity:.5;cursor:default}
 .actor-favorite-mark{display:inline-block;width:15px;height:15px;color:#f35a70;vertical-align:-2px;flex:0 0 15px;margin-left:4px;line-height:1}
 .credit-favorites{display:flex;flex-direction:column;gap:3px;min-width:0;font-size:12px;color:var(--muted);overflow-wrap:anywhere}
@@ -602,3 +603,36 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .media-stills-sources{display:contents}
 .media-backdrop-source[hidden],.media-stills-sources[hidden],[data-media-primary-source][hidden]{display:none}
 #lightbox .gallery-stage:has(#large-image.image-error)::after{content:"Кадр недоступен";position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);color:var(--muted);pointer-events:none}
+
+/* Compact authenticated-participant release history. */
+#release-history-button{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:8px 11px;background:transparent;border:1px solid #ffffff15;border-radius:10px;color:var(--muted);font-size:13px;font-weight:600;white-space:nowrap;line-height:1}
+#release-history-button:hover,#release-history-button[aria-expanded=true]{color:var(--accent);border-color:#efb76d55;background:#efb76d09}
+#release-history-button svg{width:17px;height:17px;color:var(--accent);flex:none}
+#release-history-dialog{padding:0;border:1px solid #ffffff24;border-radius:17px;background:#1a1d25;color:var(--text);width:min(680px,calc(100vw - 28px));height:min(790px,calc(100dvh - 52px));max-width:calc(100vw - 28px);max-height:calc(100dvh - 52px);box-shadow:0 24px 80px #000b;overflow:hidden}
+#release-history-dialog[open]{display:flex;flex-direction:column}
+#release-history-dialog::backdrop{background:#090b12ae;backdrop-filter:blur(3px)}
+.release-log-header{padding:27px 30px 19px;border-bottom:1px solid var(--line);position:relative;background:radial-gradient(ellipse at 2% 5%,#efb76d13,transparent 58%)}
+.release-log-eyebrow{display:flex;align-items:center;gap:7px;text-transform:uppercase;letter-spacing:1.75px;font-size:10px;color:var(--accent);font-weight:750;margin:0 0 7px}
+.release-log-eyebrow svg{width:15px;height:15px}
+.release-log-header h2{font-size:31px;letter-spacing:-.7px;line-height:1.15;margin:0 0 5px}
+.release-log-header p{margin:0;color:var(--muted);font-size:13px;line-height:1.5}
+.release-log-close{position:absolute;top:21px;right:24px;width:36px;height:36px;display:grid;place-items:center;background:transparent;border:1px solid var(--line);border-radius:11px;color:var(--muted);font-size:25px;line-height:1}
+.release-log-close:hover{color:var(--text);border-color:var(--accent)}
+.release-log-body{overflow-y:auto;scrollbar-color:#514b43 #1a1d25;scrollbar-width:thin;padding:21px 30px 25px;flex:1;min-height:0}
+.release-entry{display:grid;grid-template-columns:78px minmax(0,1fr);gap:15px;padding:18px 0;border-bottom:1px solid var(--line)}
+.release-entry:first-child{padding-top:0}
+.release-entry:last-child{border-bottom:0}
+.release-entry-date{font-size:11px;color:var(--muted);line-height:1.35;font-weight:550;margin-top:3px}
+.release-entry-date strong{font-size:14px;color:var(--text);display:block;margin-bottom:3px;font-weight:700}
+.release-entry-meta{display:flex;align-items:center;gap:7px;margin-bottom:6px;flex-wrap:wrap}
+.release-version{color:var(--accent);background:#efb76d12;border:1px solid #efb76d30;padding:3px 8px;border-radius:7px;font-size:11px;font-weight:750;line-height:1.2}
+.release-latest{font-size:10px;color:#99cfac;background:#82c3a012;border:1px solid #82c3a03a;border-radius:7px;padding:3px 7px;font-weight:650;line-height:1.2}
+.release-entry h3{margin:0 0 8px;font-size:17px;line-height:1.25;color:var(--text);font-weight:680;letter-spacing:-.2px}
+.release-entry ul{margin:0;padding:0;list-style:none;display:grid;gap:6px}
+.release-entry li{position:relative;padding-left:13px;font-size:13px;line-height:1.5;color:#d0ced5}
+.release-entry li:before{content:"";position:absolute;left:1px;top:.65em;width:5px;height:5px;background:var(--accent);border-radius:50%;opacity:.8}
+.release-log-footer{border-top:1px solid var(--line);padding:12px 30px;color:var(--muted);font-size:12px;display:flex;align-items:center;justify-content:space-between;gap:9px}
+.release-log-footer button{font-size:13px;font-weight:650;background:#ffffff08;border:1px solid var(--line);color:var(--text);border-radius:8px;padding:8px 13px}
+@media(max-width:760px){#release-history-button{width:35px;height:35px;min-height:35px;padding:7px;border-color:#ffffff17}.release-history-label{display:none}#release-history-button svg{width:18px;height:18px}.release-log-header{padding:23px 20px 17px}.release-log-header h2{font-size:27px}.release-log-close{top:18px;right:18px}.release-log-body{padding:16px 20px 23px}.release-entry{grid-template-columns:1fr;gap:5px;padding:15px 0}.release-entry-date{display:flex;gap:6px;align-items:center;font-size:11px}.release-entry-date strong{font-size:11px;color:var(--muted);margin:0}.release-entry-meta{margin:1px 0 5px}.release-entry h3{font-size:16px;margin-bottom:6px}.release-entry li{font-size:13px}.release-log-footer{padding:11px 20px}#release-history-dialog{height:calc(100dvh - 34px);max-height:calc(100dvh - 34px);border-radius:14px}}
+
+.release-attribution{margin:8px 0 0;font-size:12px;line-height:1.45;color:#efc184;font-weight:600;overflow-wrap:anywhere}

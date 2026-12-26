@@ -1,5 +1,5 @@
 import {seriesParts,seriesPartsLabel,partEpisodeLabel} from './series-parts.js?v=0.5.31';
-import {catalog,catalogByNewestAddition} from './catalog.js?v=0.5.41';
+import {catalog,catalogByNewestAddition} from './catalog.js?v=0.5.42';
 import {trailerOptions,externalTrailerOptions,trailerUrl,trailerEmbed} from './trailers.js?v=0.5.38';
 import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?v=0.5.38';
 import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.5.28';
@@ -8,13 +8,14 @@ const confirmedWatchLinks=id=>{const prior=priorWatchLinks(id);const publicLinks
 import {profiles,labels,readState,saveState,setStatus,getStatus,getRating,setRating,isRating,averageRating,ratingLabel,formatAverageRating,addComment,addWish,removeOwn,filterCatalog,featuredCatalog,shuffleCatalog,pendingText,wishCategoryOf, safeUrl,key,formatCommentTime,avatarCropRect,moveAvatarCrop,unreadNotifications,activeWishQuestion} from './model.js?v=0.5.31';
 
 import {fetchSession as serverSession,request as serverRequest} from './shared.js';
-import {DriveSyncClient,createDrivePoller,validAvatar,validPrivateIcon} from './drive-sync.js?v=0.5.39';
+import {DriveSyncClient,createDrivePoller,validAvatar,validPrivateIcon} from './drive-sync.js?v=0.5.42';
 import {MAX_ATTACHMENT_BYTES,MAX_ATTACHMENTS,attachmentName,imageSignature,feedbackAttachmentRefs} from './feedback.js?v=0.5.27';
 import {DESCRIPTION_SIZE_KEY,readDescriptionSize,saveDescriptionSize} from './preferences.js?v=0.5.19';
 import {pilotActors,actorCastByFilm} from './actor-data.js?v=0.5.39';
 import {actorCreditDetails} from './actor-credit-details.js?v=0.5.39';
 import {actorRoleLabels,actorCreditInCatalog,sortActorCredits,actorWishText,pendingActorWish} from './actor-filmography.js?v=0.5.39';
 import {GUEST_FAVORITES_KEY,readGuestFavorites,writeGuestFavorites,setFavoriteId,normalizeFavoriteIds,favoriteActorsForCredit,favoriteActorsForFilm,favoriteActorForCastName,isAnthologyCredit} from './actor-favorites.js?v=0.5.39';
+import {releasesThrough,formatReleaseAttribution} from './release-history.js?v=0.5.42';
 // Separate Watch Together OAuth project. Do not copy QuietDay configuration.
 // Public OAuth client ID, website/API-restricted Picker key and separate project number.
 const drive=new DriveSyncClient({clientId:"96837150940-efq1sgmas57brb1fdft4lbhnobone88q.apps.googleusercontent.com",apiKey:"AIzaSyAikxTXRLpNAC7-Z5Ni0ujOyTEzk41Y72k",appId:"96837150940",filmIds:catalog.map(f=>f.id)});
@@ -229,9 +230,82 @@ function updateMobileProfile(){
  $('#mobile-drive-label').classList.toggle('connected',connected);
  $('#mobile-edit-profile').hidden=!member;$('#mobile-logout').hidden=!member;
 }
+// Release history is an authenticated Drive-participant feature, not a guest
+// setting. Private labels are only ever inserted into the open dialog as text.
+const releaseDialog=$('#release-history-dialog'),releaseButton=$('#release-history-button'),releaseBody=$('#release-log-body');
+let releaseSession=null,releaseContentKey=null,releaseExpiryTimer=null;
+function canViewReleaseHistory(){
+ return !!(shared&&driveMode&&!driveNeedsAuth&&!drive.connecting&&drive.connected&&me&&state.profile===me.id&&drive.connection?.actor===me.id&&Object.hasOwn(profiles,me.id));
+}
+function clearReleaseHistory(){
+ if(releaseExpiryTimer!==null){clearTimeout(releaseExpiryTimer);releaseExpiryTimer=null}
+ releaseSession=null;releaseContentKey=null;releaseBody.replaceChildren();
+ if(state&&Object.hasOwn(state,'releaseAttributions'))delete state.releaseAttributions;
+ releaseButton.hidden=true;releaseButton.setAttribute('aria-expanded','false');
+ if(releaseDialog.open)releaseDialog.close();
+}
+function renderReleaseHistory(){
+ if(!canViewReleaseHistory()){clearReleaseHistory();return false}
+ const current=/\b(\d+\.\d+\.\d+)\b/.exec($('#footer-version').textContent)?.[1];
+ const releases=releasesThrough(current);
+ const attribution=state.releaseAttributions||{};
+ const key=JSON.stringify([current,attribution]);
+ if(key===releaseContentKey)return true;
+ const previousScroll=releaseBody.scrollTop;
+ const fragment=document.createDocumentFragment();
+ const element=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e};
+ const dateFormat=new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'long',timeZone:'UTC'});
+ releases.forEach((entry,index)=>{
+  const row=element('article','release-entry');
+  const date=element('div','release-entry-date');const dateValue=new Date(entry.date+'T12:00:00Z');
+  date.append(element('strong','',dateFormat.format(dateValue)),element('span','',entry.date.slice(0,4)));
+  const content=element('div','release-entry-content'),meta=element('div','release-entry-meta');
+  meta.append(element('span','release-version','v'+entry.version));
+  if(index===0)meta.append(element('span','release-latest','Последняя версия'));
+  const list=element('ul','');for(const change of entry.changes)list.append(element('li','',change));
+  content.append(meta,element('h3','',entry.title),list);
+  const label=formatReleaseAttribution(Object.hasOwn(attribution,entry.version)?attribution[entry.version]:null);
+  if(label)content.append(element('p','release-attribution',label));
+  row.append(date,content);fragment.append(row);
+ });
+ releaseBody.replaceChildren(fragment);releaseBody.scrollTop=previousScroll;releaseContentKey=key;return true;
+}
+function refreshReleaseHistory(){
+ if(!canViewReleaseHistory()){clearReleaseHistory();return}
+ const current=me.id+'|'+drive.connection.fileId;
+ if(releaseSession!==current){
+  if(releaseDialog.open)releaseDialog.close();
+  releaseBody.replaceChildren();releaseContentKey=null;releaseSession=current;releaseButton.setAttribute('aria-expanded','false');
+ }
+ releaseButton.hidden=false;
+ if(releaseDialog.open)renderReleaseHistory();
+ // An open history must not survive expiry even when the tab-session option
+ // was disabled or the browser is temporarily offline.
+ if(releaseExpiryTimer!==null)clearTimeout(releaseExpiryTimer);
+ releaseExpiryTimer=setTimeout(refreshReleaseHistory,Math.max(0,drive.connection.expiresAt-Date.now()-1000));
+}
+releaseButton.addEventListener('click',()=>{
+ if(!canViewReleaseHistory()){clearReleaseHistory();return}
+ closeMobileProfile();closeNotifications();
+ if(!renderReleaseHistory())return;
+ releaseBody.scrollTop=0;releaseDialog.showModal();releaseButton.setAttribute('aria-expanded','true');
+ releaseDialog.querySelector('[data-release-close]').focus();
+});
+releaseDialog.querySelectorAll('[data-release-close]').forEach(button=>button.addEventListener('click',()=>releaseDialog.close()));
+releaseDialog.addEventListener('click',event=>{
+ if(event.target!==releaseDialog)return;
+ const rect=releaseDialog.getBoundingClientRect();
+ if(event.clientX<rect.left||event.clientX>rect.right||event.clientY<rect.top||event.clientY>rect.bottom)releaseDialog.close();
+});
+releaseDialog.addEventListener('close',()=>{
+ if(releaseDialog.open)return;
+ releaseBody.replaceChildren();releaseContentKey=null;releaseButton.setAttribute('aria-expanded','false');
+ if(canViewReleaseHistory()&&!releaseButton.hidden)releaseButton.focus();
+});
 function updateHeader(){
   updateMobileProfile();
   updateNotifications();
+  refreshReleaseHistory();
   $('#wish-count').textContent=state.wishes.filter(w=>w.state==='pending').length;
 }
 function route(){const hash=location.hash.slice(1);return hash.startsWith('film/')?{view:'detail',id:hash.slice(5)}:hash.startsWith('actor/')?{view:'actor',id:hash.slice(6)}:hash==='wishlist'?{view:'wishlist'}:{view:'catalog'}}
@@ -262,7 +336,7 @@ function updateRotationButton(){
 }
 function scheduleCarousel(){
   clearTimeout(carouselTimer);carouselTimer=null;
-  if(carouselPaused||carouselHover||!carouselVisible||document.hidden||route().view!=='catalog'||modal.open||lightbox.open||!$('[data-carousel]')||featuredFilms().length<2)return;
+  if(carouselPaused||carouselHover||!carouselVisible||document.hidden||route().view!=='catalog'||modal.open||lightbox.open||releaseDialog.open||!$('[data-carousel]')||featuredFilms().length<2)return;
   carouselTimer=setTimeout(()=>moveSlide(1,false),rotationInterval);
 }
 function pauseCarousel(){carouselPaused=true;updateRotationButton();scheduleCarousel()}
@@ -815,7 +889,7 @@ function requestDriveName(){
 function acceptDrive(){
   if(!driveReady||driveLoading||busy)return;
   const chooseAccount=$('#drive-choose').checked,forcePicker=$('#drive-pick').checked,rememberTab=$('#drive-remember-tab').checked;
-  const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();
+  const submit=$('[data-drive-connect]');submit.disabled=true;busy=true;revision++;drivePoller.stop();clearReleaseHistory();
   // Native modal dialogs occupy the browser top layer. Google Picker is an
   // independently inserted iframe, so no CSS z-index can put it above ours.
   // Leave our dialog (and preserve its contents) before OAuth/Picker; reopen
@@ -825,7 +899,7 @@ function acceptDrive(){
   let nameRequested=false;
   drive.connect({requestName:()=>{nameRequested=true;return requestDriveName()},chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.41 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.42 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{
     if($('#drive-error')&&!(nameRequested&&error.code==='CANCELED'&&!modal.open)){
       $('#drive-connect-options').hidden=false;$('#drive-join-step').innerHTML='';$('#drive-error').textContent=error.code==='CANCELED'?'Выбор таблицы отменён. Попробуйте ещё раз.':error.message;
@@ -841,10 +915,10 @@ function driveAuthExpired(error){
   if(driveMode&&['AUTH_REQUIRED','PERMISSION','NOT_FOUND'].includes(error?.code)){drive.forgetTabSession();driveNeedsAuth=true;drive.privateLinks=Object.create(null);drive.privateIcons=Object.create(null);drivePoller.stop();clearFeedbackDrafts();updateHeader();if(route().view==='wishlist'&&wishCategory==='feedback')renderWishlist();refreshViewingLinks();refreshActorFavorites();toast(error.message)}
 }
 function leaveDrive(){
-  clearFeedbackDrafts();wishReplyDrafts.clear();wishFollowupDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
+  clearReleaseHistory();clearFeedbackDrafts();wishReplyDrafts.clear();wishFollowupDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.41';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.42';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -923,13 +997,13 @@ modal.addEventListener('submit',async e=>{
  if(!ok&&form.isConnected){button.disabled=false;const err=$('#rename-error');if(err)err.textContent='Не удалось сохранить профиль. Проверьте подключение и повторите.'}
 });
 function isAdmin(){return shared?!!me?.admin:state.profile==='alex'}
-function applyShared(data){shared=true;if(me?.id!==data.user?.id){clearFeedbackDrafts();closeNotifications();notificationTarget=null;slideId=null;wishReplyDrafts.clear();wishFollowupDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';}me=data.user;if(!me)return;for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,data.profiles);state=data.state}
+function applyShared(data){shared=true;if(me?.id!==data.user?.id){clearReleaseHistory();clearFeedbackDrafts();closeNotifications();notificationTarget=null;slideId=null;wishReplyDrafts.clear();wishFollowupDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';}me=data.user;if(!me)return;for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,data.profiles);state=data.state}
 async function remoteAction(action,done){
  if(busy)return false;busy=true;revision++;
  try{const data=await request('action',action);applyShared(data);updateHeader();done?.();return true}catch(e){driveAuthExpired(e);toast(e.message);return false}finally{busy=false}
 }
 function renderLogin(){
- closeNotifications();notificationTarget=null;wishReplyDrafts.clear();wishFollowupDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';stopCarousel();
+ clearReleaseHistory();closeNotifications();notificationTarget=null;wishReplyDrafts.clear();wishFollowupDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';stopCarousel();
  document.querySelectorAll('nav,.profile').forEach(el=>el.hidden=true);
  main.innerHTML='<section class="panel login-panel"><div class="eyebrow">ЗАКРЫТЫЙ КРУГ</div><h1>Смотрим вместе</h1><p class="hint">Войдите в свой аккаунт. Участников добавляет владелец фильмотеки.</p><form id="login-form" class="comment-form"><label for="username">Логин</label><input class="login-input" id="username" autocomplete="username" required><label for="password">Пароль</label><input class="login-input" id="password" type="password" autocomplete="current-password" required><button class="primary" type="submit">Войти</button><div id="login-error" role="alert" class="hint"></div></form></section>';
 }
@@ -1052,7 +1126,7 @@ main.addEventListener('submit',e=>{
   if(e.target.id==='comment-form'){const input=$('#comment-text'), spoiler=$('#comment-spoiler');if(addComment(state,e.target.dataset.id,input.value,spoiler.checked)){persist();input.value='';spoiler.checked=false;renderComments(e.target.dataset.id);toast('Комментарий добавлен')}else toast('Напишите комментарий')}
   if(e.target.id==='wish-form'){if(addWish(state,$('#wish-text').value,undefined,undefined,wishCategory)){categoryDrafts[wishCategory]='';persist();wishFilter='pending';renderWishlist();$('#wish-text').focus();toast('Пожелание в очереди')}else toast('Введите название или ссылку')}
 });
-window.addEventListener('hashchange',()=>{closeMobileProfile();if(trailerDialog.open)trailerDialog.close();if(lightbox.open)lightbox.close();render();if(route().view==='catalog'&&savedCatalogView?.filters===JSON.stringify(filters)){while(gridRendered<savedCatalogView.count&&gridRendered<gridResults.length)appendGrid();window.scrollTo(0,savedCatalogView.scrollY);savedCatalogView=null}else window.scrollTo(0,0);finishNotificationNavigation()});
+window.addEventListener('hashchange',()=>{if(releaseDialog.open)releaseDialog.close();closeMobileProfile();if(trailerDialog.open)trailerDialog.close();if(lightbox.open)lightbox.close();render();if(route().view==='catalog'&&savedCatalogView?.filters===JSON.stringify(filters)){while(gridRendered<savedCatalogView.count&&gridRendered<gridResults.length)appendGrid();window.scrollTo(0,savedCatalogView.scrollY);savedCatalogView=null}else window.scrollTo(0,0);finishNotificationNavigation()});
 window.addEventListener('keydown',e=>{if(e.key!=='Escape')return;if(!$('#mobile-profile-popup').hidden)closeMobileProfile(true);if(!$('#notification-popup').hidden){closeNotifications();$('#notification-bell').focus()}});
 matchMedia('(max-width:760px)').addEventListener('change',()=>{closeMobileProfile();closeNotifications()});
 window.addEventListener('storage',e=>{if(e.key===DESCRIPTION_SIZE_KEY||e.key===null){descriptionSize=readDescriptionSize(localStorage);applyDescriptionSize()}if(!shared&&(e.key===GUEST_FAVORITES_KEY||e.key===null))refreshActorFavorites();if(!shared&&e.key===key){const selected=state.profile;state=readState(localStorage);state.profile=selected;render();toast('Данные обновлены из другой вкладки')}});
@@ -1165,14 +1239,14 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.41 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.42 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.41 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.42 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }
-document.addEventListener('visibilitychange',()=>{if(!driveMode)refreshShared()});
+document.addEventListener('visibilitychange',()=>{refreshReleaseHistory();if(!driveMode)refreshShared()});
 setInterval(()=>{if(!driveMode&&!document.activeElement?.matches('input,textarea,select')&&!modal.open&&!lightbox.open&&!trailerDialog.open)refreshShared()},20000);
 // Register independently of startup. Do not intercept or cache OAuth, API, HTML or JS.
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./poster-cache.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});

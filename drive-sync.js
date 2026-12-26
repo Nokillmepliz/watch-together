@@ -1,5 +1,6 @@
 import {actorWishKey,pendingActorWish} from './actor-filmography.js?v=0.5.39';
 import {cleanFavoriteAction,normalizeFavoriteIds} from './actor-favorites.js?v=0.5.39';
+import {cleanReleaseAttribution} from './release-history.js?v=0.5.42';
 import {FEEDBACK_ATTACHMENT_TAB,MAX_ATTACHMENT_BYTES,attachmentName,cleanFeedbackAction,cleanAttachments,attachmentRows,appendedAttachmentStart,decodeAttachment,feedbackAttachmentRefs} from './feedback.js?v=0.5.27';
 // Browser-only private shared mode. Google Drive ACLs restrict the spreadsheet
 // to trusted participants; the event log is not a security boundary between editors.
@@ -54,6 +55,7 @@ const cleanAction=(body,filmIds)=>{
   if(['join','rename'].includes(body?.type)){const name=textField(body.name,40);return name?{type:body.type,name}:null}
   if(body?.type==='status'&&film&&STATUSES.has(body.status))return {type:'status',film,status:body.status};
   if(body?.type==='actor-favorite')return cleanFavoriteAction(body);
+  if(body?.type==='release-attribution')return cleanReleaseAttribution(body);
   if(body?.type==='rating'&&film&&Number.isInteger(body.rating)&&body.rating>=0&&body.rating<=10)return {type:'rating',film,rating:body.rating};
   if(body?.type==='comment'&&film){const text=textField(body.text,1500);return text?{type:'comment',film,text,spoiler:body.spoiler===true}:null}
   if(body?.type==='wish'){const text=textField(body.text,2000);return text?{type:body.type,text}:null}
@@ -95,7 +97,7 @@ const activeQuestion=wish=>{const q=wish.clarifications?.at(-1);return q&&q.id!=
  */
 export function replayDriveRows(rows,actor,filmIds=null){
   if(!matchingHeader(rows))throw problem('WRONG_SHEET','Это не таблица «Смотрим вместе»: проверьте вкладку WatchTogether и первую строку.');
-  const profiles={},status={},ratings={},comments=[],wishes=[],favoriteActors=new Set(),notificationReads=new Set(),seen=new Set(),applied=new Set();
+  const profiles={},status={},ratings={},comments=[],wishes=[],favoriteActors=new Set(),releaseAttributions=Object.create(null),notificationReads=new Set(),seen=new Set(),applied=new Set();
   let order=0;
   for(const row of rows.slice(1)){
     order++;const op=parseRow(row,filmIds);if(!op||seen.has(op.id))continue;
@@ -120,6 +122,12 @@ export function replayDriveRows(rows,actor,filmIds=null){
       // Do not return another member's preferences in the replayed UI state.
       // The spreadsheet remains readable by trusted editors under its Drive ACL.
       if(who===actor){if(a.favorite)favoriteActors.add(a.actorId);else favoriteActors.delete(a.actorId)}
+    }else if(a.type==='release-attribution'){
+      // Owner-only private connector events. Only already-joined members may be
+      // credited; order is append order and an empty array revokes attribution.
+      if(!profiles[who].admin||a.initiators.some(x=>!Object.hasOwn(profiles,x.actorId)))continue;
+      if(a.initiators.length)releaseAttributions[a.version]=a.initiators.map(x=>x.label);
+      else delete releaseAttributions[a.version];
     }else if(a.type==='rating'){
       if(a.rating===0)delete ratings[who][a.film];else ratings[who][a.film]=a.rating;
     }else if(a.type==='comment'){
@@ -171,12 +179,13 @@ export function replayDriveRows(rows,actor,filmIds=null){
     applied.add(id);
   }
   const member=Object.hasOwn(profiles,actor)?profiles[actor]:null;
-  return {data:{mode:'shared',user:member?{id:actor,name:member.name,admin:member.admin}:null,profiles,state:{version:1,profile:actor,status,ratings,comments,wishes,favoriteActorIds:member?normalizeFavoriteIds([...favoriteActors]):[],notificationReads:[...notificationReads].filter(id=>comments.some(c=>c.id===id)||wishes.some(w=>w.messages?.some(m=>m.id===id&&m.author==='assistant')||w.completion?.id===id))}},seen,applied};
+  return {data:{mode:'shared',user:member?{id:actor,name:member.name,admin:member.admin}:null,profiles,state:{version:1,profile:actor,status,ratings,comments,wishes,favoriteActorIds:member?normalizeFavoriteIds([...favoriteActors]):[],releaseAttributions:member?releaseAttributions:{},notificationReads:[...notificationReads].filter(id=>comments.some(c=>c.id===id)||wishes.some(w=>w.messages?.some(m=>m.id===id&&m.author==='assistant')||w.completion?.id===id))}},seen,applied};
 }
 function allowed(action,data){
   if(!data.user||!action||action.type==='join')return false;
   const {state,user}=data;
   if(action.type==='notification-read')return state.comments.some(c=>c.id===action.id&&c.user!==user.id)||state.wishes.some(w=>w.user===user.id&&(w.category==='feedback'?w.messages?.some(m=>m.id===action.id&&m.author==='assistant'):w.state==='done'&&w.result&&w.completion?.id===action.id));
+  if(action.type==='release-attribution')return false; // only the owner-approved private connector may append
   if(action.type==='feedback-answer')return false; // only the configured assistant writes these through the private connector
   if(action.type==='feedback-reply')return state.wishes.some(w=>w.id===action.id&&w.category==='feedback'&&w.user===user.id);
   if(action.type==='delete-comment')return state.comments.some(c=>c.id===action.id&&c.user===user.id);
