@@ -1,6 +1,6 @@
 // The verified actor directory. Guest preferences are intentionally
 // outside the shared state and are never uploaded/imported on Google sign-in.
-import {actorDirectory,actorWorkAliases} from './actor-index.js?v=0.5.95';
+import {actorDirectory,actorWorkAliases} from './actor-index.js?v=0.5.96';
 export const PILOT_FAVORITE_IDS=Object.freeze(['81987','107469','113858','84623']);
 const allIds=Object.freeze([...new Set([...PILOT_FAVORITE_IDS,...actorDirectory.map(a=>a.id)])]);
 const allowedIds=new Set(allIds);
@@ -45,6 +45,8 @@ export function favoriteWorkKey(source,kind){
   if(kind==='movie'&&u.hostname==='www.filmmakers.co.kr'&&u.pathname==='/movie/20256161'&&!u.search&&!u.hash)return 'kofic:20256161';
   if(kind==='movie'&&u.hostname==='www.filmmakers.co.kr'&&u.pathname==='/movies/dispKobisView'&&!u.hash&&['?movieCd=20020191','?movieCd=20162869'].includes(u.search))return 'kofic:'+u.searchParams.get('movieCd');
   if(kind==='movie'&&u.hostname==='www.filmmakers.co.kr'&&['/movie/20010040','/movie/20081003'].includes(u.pathname)&&!u.search&&!u.hash)return 'kofic:'+u.pathname.split('/').pop();
+  if(kind==='movie'&&u.hostname==='www.filmmakers.co.kr'&&u.pathname==='/movie/20110193'&&!u.search&&!u.hash)return 'kofic:20110193';
+  if(kind==='movie'&&u.hostname==='www.cineq.co.kr'&&u.pathname==='/Movie/Info'&&u.search==='?MovieCode=20227410'&&!u.hash)return 'kofic:20227410';
  }catch{}
  return null;
 }
