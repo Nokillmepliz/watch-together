@@ -1,6 +1,6 @@
 // The verified actor directory. Guest preferences are intentionally
 // outside the shared state and are never uploaded/imported on Google sign-in.
-import {actorDirectory,actorWorkAliases} from './actor-index.js?v=0.5.77';
+import {actorDirectory,actorWorkAliases} from './actor-index.js?v=0.5.78';
 export const PILOT_FAVORITE_IDS=Object.freeze(['81987','107469','113858','84623']);
 const allIds=Object.freeze([...new Set([...PILOT_FAVORITE_IDS,...actorDirectory.map(a=>a.id)])]);
 const allowedIds=new Set(allIds);
