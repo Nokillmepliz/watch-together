@@ -1,12 +1,13 @@
 // Canonical actor credits and one-click wish helpers, independent of UI/account state.
-import {actorWorkAliases} from './actor-index.js?v=0.5.87';
+import {actorWorkAliases} from './actor-index.js?v=0.5.88';
+import {favoriteWorkKey} from './actor-favorites.js?v=0.5.88';
 export const actorRoleLabels=Object.freeze({
  lead:'Главная роль',main:'В основном составе',support:'Второстепенная роль',unknown:'Роль не уточнена',guest:'Эпизодическая роль'
 });
 const rank={lead:0,main:1,support:2,unknown:3,guest:4};
 const normal=s=>String(s||'').normalize('NFKC').toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N}]+/gu,'');
 const yearOf=f=>Number(f.year)||null;
-function koficSourceId(source){try{const u=new URL(source);return ['www.koreanfilm.or.kr','koreanfilm.or.kr'].includes(u.hostname)&&u.pathname==='/eng/films/index/filmsView.jsp'?u.searchParams.get('movieCd'):null}catch{return null}}
+function koficSourceId(source){return favoriteWorkKey(source,'movie')?.slice(6)||null}
 export function actorCreditInCatalog(c,films){
  if(!c||!Array.isArray(films)||!/^\d+$/.test(c.id))return null;
  const kindMatches=f=>c.kind==='movie'?f.type==='Фильм':f.type!=='Фильм'&&f.type!=='Шоу';
@@ -30,13 +31,8 @@ export function sortActorCredits(credits,sort='significance'){
 export function actorWishKey(text){
  if(typeof text!=='string'||!text.startsWith('Из фильмографии: '))return null;
  const lines=text.split('\n'),line=lines.find(s=>s.startsWith('Источник: '));if(!line)return null;
- try{
-  const u=new URL(line.slice(10).trim());
-  if(u.protocol!=='https:'||u.username||u.password)return null;
-  let m;if(['www.tvmaze.com','tvmaze.com'].includes(u.hostname)&&(m=/^\/shows\/(\d+)(?:\/[^/]+)?\/?$/.exec(u.pathname)))return 'tvmaze:'+m[1];
-  if(['www.koreanfilm.or.kr','koreanfilm.or.kr'].includes(u.hostname)&&u.pathname==='/eng/films/index/filmsView.jsp'&&(m=/^\d+$/.exec(u.searchParams.get('movieCd')||'')))return 'kofic:'+m[0];
- }catch{}
- return null;
+ const source=line.slice(10).trim();
+ return favoriteWorkKey(source,'series')||favoriteWorkKey(source,'movie');
 }
 export function actorWishText(credit,actorName=''){
  const kind=credit.kind==='movie'?'фильм':'сериал';

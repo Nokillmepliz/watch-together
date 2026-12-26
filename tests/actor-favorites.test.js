@@ -60,3 +60,13 @@ test('Drive replay isolates favourite actor lists, checks membership and exact a
  assert.ok(!JSON.stringify(one.data).includes('84623'));assert.ok(!JSON.stringify(two.data).includes('113858'));
  assert.deepEqual(replayDriveRows(seed(),'g_101',ids).data.state.favoriteActorIds,[]);
 });
+
+import {actorWishText,actorWishKey} from '../actor-filmography.js';
+test('KOBIS canonical and single independently verified filmmaker alias retain exact wish and favorite identity',()=>{
+ const a={key:'kofic:20254121',provider:'kofic',id:'20254121',kind:'movie',title:'Salmokji',url:'https://www.kobis.or.kr/kobis/business/mast/mvie/searchMovieDtl.do?code=20254121'};
+ const b={key:'kofic:20208004',provider:'kofic',id:'20208004',kind:'movie',title:'Heart Attack',url:'https://www.filmmakers.co.kr/movie/20208004'};
+ for(const c of [a,b]){assert.equal(exactCreditKey(c),c.key);assert.equal(actorWishKey(actorWishText(c)),c.key)}
+ assert.equal(exactCreditKey({...a,url:a.url.replace('www.kobis.or.kr','www.kobis.or.kr.bad.test')}),null);
+ assert.equal(exactCreditKey({...b,url:b.url.replace('20208004','20208005')}),null);
+ assert.equal(actorWishKey(actorWishText({...a,id:'99999',key:'kofic:99999'})),null);
+});
