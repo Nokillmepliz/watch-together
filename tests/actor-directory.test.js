@@ -110,7 +110,7 @@ test('new cinema and TV supplemental memberships use exact identities and source
 
 test('expanded four profiles have exact identities, cast scope, and corrected broadcaster role',async()=>{
  const s=await loadActor('81862'),h=await loadActor('82141'),d=await loadActor('82146'),g=await loadActor('83498');
- assert.deepEqual([s.credits.length,h.credits.length,d.credits.length,g.credits.length],[20,20,18,22]);
+ assert.deepEqual([s.credits.length,h.credits.length,d.credits.length,g.credits.length],[21,20,18,22]);
  assert.deepEqual([s.koficPersonId,h.koficPersonId,d.koficPersonId,g.koficPersonId],['10037291','10090300','20111028','20172812']);
  assert.equal(s.creditDetails['tvmaze:2768'].roleName,'О Ён');
  assert.ok(s.creditCasts['tvmaze:2768'].cast.some(x=>x.tvmazeId==='81862'&&x.role==='О Ён'&&!x.characterId));
@@ -234,4 +234,21 @@ test('Chinese actor keeps canonical identity, Chinese wish country and separate 
  assert.equal(new Set(['71608','71818','75761'].map(id=>actorCatalogMembers[id].find(x=>x.actorId===a.id).rolePhoto)).size,3);
  const c=a.credits.find(c=>c.id==='85552');
  assert.equal(actorCreditInCatalog(c,[{id:'99999',title:c.title,year:c.year,country:'Южная Корея',type:'Сериал',source:'https://example.test/work'}]),null);
+});
+
+test('Song Joong Ki and Lee Jin Wook exact filmography, season scopes and new Tantara credit',async()=>{
+ const s=await loadActor('85254'),l=await loadActor('65529'),h=await loadActor('81862');
+ assert.deepEqual([s.credits.length,l.credits.length,h.credits.length],[31,36,21]);
+ assert.deepEqual([s.koficPersonId,l.koficPersonId],['10037229','10057628']);
+ assert.equal(s.credits.find(c=>c.id==='86193').country,'Япония');
+ assert.equal(s.creditDetails['tvmaze:67633'].roleKind,'guest');
+ assert.equal(l.creditDetails['tvmaze:46570'].roleName,'Пён Сан Ук');
+ assert.ok(l.creditCasts['tvmaze:22632'].scope.includes('втором и третьем'));
+ assert.ok(s.creditCasts['tvmaze:41812'].scope.includes('только в первом'));
+ assert.ok(h.creditCasts['tvmaze:89632'].scope.includes('22 эпизода'));
+ assert.equal(h.credits.find(c=>c.id==='89632').roleKind,'lead');
+ for(const [a,ids] of [[s,['3525','9426','52656','67633','25723']],[l,['46570','78878']]])for(const id of ids){
+  const c=a.credits.find(c=>c.id===id);assert.ok(c);assert.equal(actorCreditInCatalog(c,catalog)?.id,id);
+  assert.ok(actorCatalogMembers[id].some(m=>m.actorId===a.id&&m.rolePhoto),id);
+ }
 });
