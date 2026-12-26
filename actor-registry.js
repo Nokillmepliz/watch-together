@@ -1,5 +1,5 @@
 import {pilotActors} from './actor-data.js?v=0.5.39';
-import {actorDirectory,actorCatalogMembers} from './actor-index.js?v=0.5.75';
+import {actorDirectory,actorCatalogMembers} from './actor-index.js?v=0.5.76';
 export const actors=[...pilotActors,...actorDirectory.filter(a=>!pilotActors.some(p=>p.id===a.id))];
 const byId=new Map(actors.map(a=>[a.id,a]));
 const loaded=new Map(pilotActors.map(a=>[a.id,a]));
