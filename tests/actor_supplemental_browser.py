@@ -34,7 +34,10 @@ cases=[
  ('52959','184074','Син Сан',True),
  ('56626','184074','Контрол Z',True),
  ('62248','376615','Разносчик спиртного',True),
- ('64232','376615','Кан Мин Ги / Чхон Ун',True)]
+ ('64232','376615','Кан Мин Ги / Чхон Ун',True),
+ ('86721','107803','Чхве Ён Хо',True),
+ ('89678','242910','Прокурор',True),
+ ('70384','274055','Продюсер',True)]
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
  for width in [390,1440]:

@@ -305,3 +305,20 @@ test('four additional identities, exact movie releases, scoped seasons and conte
  assert.equal(d.credits.find(x=>x.id==='20250875').year,2026);
  for(const [x,ids] of [[a,['18853','65508','89784']],[b,['71229','89480']],[c,['38716','42529','52959','56626','78050','83378']],[d,['62248','64231','64232','85359']]])for(const id of ids)assert.ok(actorCatalogMembers[id].some(m=>m.actorId===x.id&&m.rolePhoto),id);
 });
+
+test('Yoon Jong Hoon, Lee Hyun Wook and Ryeoun, exact season and movie identities',async()=>{
+ const [a,b,c]=await Promise.all(['107803','242910','274055'].map(loadActor));
+ assert.deepEqual([a.credits.length,b.credits.length,c.credits.length],[29,29,18]);
+ assert.deepEqual([a.koficPersonId,b.koficPersonId,c.koficPersonId],['10054507','20179151','20403650']);
+ assert.ok(a.creditCasts['tvmaze:50469'].scope.includes('трёх сезонов'));
+ assert.ok(a.creditCasts['tvmaze:64226'].scope.includes('обоих сезонах'));
+ assert.ok(!a.credits.some(x=>['20149143','20179561'].includes(x.id)));
+ assert.equal(b.credits.find(x=>x.id==='84279').year,2025);
+ assert.equal(b.credits.find(x=>x.id==='20218169').year,2021);
+ assert.ok(b.credits.some(x=>x.id==='82343')&&b.credits.some(x=>x.id==='81196'));
+ assert.ok(b.creditCasts['tvmaze:63870'].scope.includes('втором сезоне'));
+ assert.ok(c.creditCasts['tvmaze:64033'].scope.includes('втором сезоне'));
+ assert.equal(c.credits.find(x=>x.id==='20255484').year,2026);
+ assert.ok(b.credits.some(x=>x.id==='20141204'&&!x.poster));
+ for(const [x,ids] of [[a,['50469','60970','86721']],[b,['62455','84279','89678']],[c,['64033','70384','89709']]])for(const id of ids)assert.ok(actorCatalogMembers[id].some(m=>m.actorId===x.id&&m.rolePhoto),id);
+});
