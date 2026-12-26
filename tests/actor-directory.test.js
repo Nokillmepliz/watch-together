@@ -339,3 +339,21 @@ test('Han Hyo Joo, Sung Hoon, Jo Yoon Soo, and Kang Tae Oh: exact foreign and Ko
  assert.ok(d.credits.some(x=>x.id==='20155445'&&x.year===2015&&x.poster));
  for(const [x,ids] of [[a,['64111','58028']],[b,['70384','71659','8634']],[c,['77943','84807']],[d,['62357','54146']]])for(const id of ids)assert.ok(actorCatalogMembers[id].some(m=>m.actorId===x.id&&m.rolePhoto),id);
 });
+
+
+test('Kwak Si Yang, Bae Soo Bin, Lim Ju Hwan and Cho Bo Ah: exact roles, exclusions and seasons',async()=>{
+ const [a,b,c,d]=await Promise.all(['84905','82140','112158','84888'].map(loadActor));
+ assert.deepEqual([a.credits.length,b.credits.length,c.credits.length,d.credits.length],[32,40,26,19]);
+ assert.deepEqual([a.koficPersonId,b.koficPersonId,c.koficPersonId,d.koficPersonId],['20187987','10030161','10058796','20180677']);
+ assert.ok(!a.credits.some(x=>['36718','20161409','20263668'].includes(x.id)));
+ assert.ok(a.creditCasts['tvmaze:73181'].scope.includes('второго сезона'));
+ assert.ok(a.creditCasts['tvmaze:78050'].scope.includes('12–13'));
+ assert.ok(b.credits.some(x=>x.id==='20203')&&b.credits.some(x=>x.id==='2826'));
+ assert.equal(b.creditDetails['kofic:20192689'].roleNameLabel,'Озвучивание');
+ assert.ok(b.credits.some(x=>x.id==='20233995'&&!x.poster));
+ assert.ok(!c.credits.some(x=>x.id==='20159405'));
+ assert.ok(d.creditCasts['tvmaze:49996'].scope.includes('финале второго'));
+ assert.ok(d.creditCasts['tvmaze:8533'].scope.includes('только во втором'));
+ assert.ok(!d.credits.some(x=>x.id==='81646'));
+ for(const [x,ids] of [[a,['7139','49255','78050','81891','87661']],[b,['2826','45922','86342']],[c,['7139','45541']],[d,['49996','69504']]])for(const id of ids)assert.ok(actorCatalogMembers[id].some(m=>m.actorId===x.id&&m.rolePhoto),id);
+});
