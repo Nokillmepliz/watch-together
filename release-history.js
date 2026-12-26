@@ -1,5 +1,6 @@
 // Neutral, public release notes only. Names, member IDs and provenance never belong in this file.
 export const releaseHistory=Object.freeze([
+  {version:"0.5.51",date:"2026-12-26",title:"Добровольный статус онлайн",changes:["Участники общей фильмотеки могут включить статус онлайн в меню профиля. Рядом с собственной аватаркой появится аватарка второго участника с индикатором.","По умолчанию статус выключен; его можно отключить в любой момент. Гости не получают информацию о присутствии."]},
   {
     "version": "0.5.50",
     "date": "2026-12-26",

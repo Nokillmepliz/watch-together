@@ -785,3 +785,19 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
    linear-gradient(112deg,rgba(var(--actor-edge),.52) 0%,rgba(var(--actor-mid),.32) 34%,rgba(34,30,40,.12) 65%,transparent 82%),
    var(--surface);
 }
+
+/* Current private partner presence. Same avatar treatment as the approved mock. */
+.partner-presence{position:relative;display:grid;place-items:center;flex:none;width:34px;height:34px;padding:0;border:0;border-radius:50%;margin:0 2px;background:none;color:var(--text)}
+.partner-presence[hidden],.presence-setting[hidden]{display:none}
+.profile .partner-presence .avatar{width:31px;height:31px;font-size:14px;border:1px solid #ffffff28}
+.partner-presence .presence-dot{position:absolute;right:0;bottom:0;width:11px;height:11px;border:2px solid #171920;border-radius:50%;background:#9299a7}
+.partner-presence[data-status=online] .presence-dot{background:#79d49e}
+.partner-presence[data-status=unknown] .presence-dot{background:#5e6572;border-style:dashed}
+.partner-presence:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.presence-tooltip{position:absolute;top:calc(100% + 10px);right:0;display:block;padding:8px 11px;background:#242833;border:1px solid #ffffff18;border-radius:8px;box-shadow:0 6px 20px #0008;color:var(--text);font-size:13px;font-weight:550;white-space:nowrap;opacity:0;visibility:hidden;pointer-events:none;z-index:25}
+.partner-presence:hover .presence-tooltip,.partner-presence:focus .presence-tooltip{opacity:1;visibility:visible}
+.presence-setting{display:grid;gap:6px;border-top:1px solid var(--line);padding:11px 4px;color:var(--text);font-size:13px}
+.presence-setting small{color:var(--muted);font-size:11px;line-height:1.35}
+.presence-setting .smallbtn{justify-self:start}
+@media(max-width:760px){.partner-presence{width:30px;height:30px;margin:0}.profile .partner-presence .avatar{width:28px;height:28px;font-size:13px}.partner-presence .presence-dot{width:10px;height:10px}}
+@media(max-width:340px){.partner-presence{width:26px;height:26px}.profile .partner-presence .avatar{width:24px;height:24px}.top-inner .profile:has(.partner-presence:not([hidden])){gap:4px}}

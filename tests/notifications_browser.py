@@ -95,11 +95,11 @@ with tempfile.TemporaryDirectory() as tmp:
             expect(f.locator('#notification-count')).to_be_hidden()
             f.set_viewport_size({'width':3840,'height':2160})
             f.get_by_role('button',name='Фильмы и сериалы',exact=True).click()
-            footer=f.locator('footer').bounding_box()
+            footer=f.locator('body > footer').bounding_box()
             assert abs(footer['y']+footer['height']-2160)<=2,footer
             f.get_by_role('button',name='Фильмотека',exact=True).click()
             f.locator('#search').fill('несуществующийфильм123')
-            footer=f.locator('footer').bounding_box()
+            footer=f.locator('body > footer').bounding_box()
             assert abs(footer['y']+footer['height']-2160)<=2,footer
             assert not errors,errors
             b.close()

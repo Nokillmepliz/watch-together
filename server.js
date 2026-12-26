@@ -17,7 +17,7 @@ const statuses=new Set(['none','want','watching','watched']);
 const hash=t=>createHash('sha256').update(t).digest('hex');
 const filmIds=new Set(catalog.map(x=>x.id));
 const sessionAge=7*24*60*60*1000;
-const staticFiles=new Set(['index.html','app.js','styles.css','catalog.js','catalog-added.js','catalog-details.js','gallery-frames.js','cast-names.js','model.js','icon.svg','tmdb-logo.svg','shared.js','drive-sync.js','feedback.js','actor-data.js','actor-filmography.js','actor-credit-details.js','actor-credit-casts.js','actor-favorites.js','release-history.js','participant-data.js','series-parts.js','trailers.js','watch-links.js','watch-links-expanded.js','poster-cache.js','still-cache.js','still-cache-manifest.js','media-source-memory.js','preferences.js']);
+const staticFiles=new Set(['index.html','app.js','styles.css','catalog.js','catalog-added.js','catalog-details.js','gallery-frames.js','cast-names.js','model.js','icon.svg','tmdb-logo.svg','shared.js','drive-sync.js','feedback.js','actor-data.js','actor-filmography.js','actor-credit-details.js','actor-credit-casts.js','actor-favorites.js','release-history.js','participant-data.js','series-parts.js','trailers.js','watch-links.js','watch-links-expanded.js','poster-cache.js','still-cache.js','still-cache-manifest.js','media-source-memory.js','preferences.js','presence.js']);
 const MIME={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp'};
 export function openDB(path){
  if(path!==':memory:')mkdirSync(dirname(resolve(path)),{recursive:true,mode:0o700});

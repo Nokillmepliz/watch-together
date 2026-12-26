@@ -64,7 +64,7 @@ test('private shared server: auth, isolated statuses, shared comments and wishes
   assert.equal((await act(a,{type:'status',film:'unknown',status:'watched'})).code,403);
   assert.equal((await fetch(base+'/private/watch.sqlite')).status,404);
   assert.equal((await fetch(base+'/server.js')).status,404);
-  for(const file of ['cast-names.js','catalog-details.js','actor-credit-details.js','actor-credit-casts.js','actor-favorites.js','release-history.js']){
+  for(const file of ['cast-names.js','catalog-details.js','actor-credit-details.js','actor-credit-casts.js','actor-favorites.js','release-history.js','presence.js']){
    assert.equal((await fetch(base+'/'+file)).status,200,file);
   }
   const page=await fetch(base+'/');assert.match(page.headers.get('content-security-policy'),/frame-src https:\/\/www\.youtube\.com/);assert.equal(page.headers.get('referrer-policy'),'strict-origin-when-cross-origin');
