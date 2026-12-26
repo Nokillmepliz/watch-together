@@ -277,3 +277,17 @@ test('Song Joong Ki and Lee Jin Wook exact filmography, season scopes and new Ta
  assert.ok(b.creditCasts['tvmaze:46260'].scope.includes('обоих сезонах'));
  for(const [x,ids] of [[a,['3704','25723']],[b,['46260','64231','42756','79124']]])for(const id of ids)assert.ok(actorCatalogMembers[id].some(m=>m.actorId===x.id&&m.rolePhoto),id);
  });
+
+ test('Jin Goo and Kim Ji Won identities, full Descendants cast, exact Doctor X and Witch contexts',async()=>{
+ const a=await loadActor('86258'),b=await loadActor('88492');
+ assert.deepEqual([a.credits.length,b.credits.length],[45,20]);
+ assert.deepEqual([a.koficPersonId,b.koficPersonId],['10070417','20112261']);
+ assert.ok(a.credits.some(c=>c.id==='20225539')&&!a.credits.some(c=>c.id==='20226712'));
+ assert.ok(b.credits.some(c=>c.id==='14705')&&!b.credits.some(c=>c.id==='20152224'));
+ assert.equal(a.creditDetails['tvmaze:9426'].roleName,'Со Дэ Ён');
+ assert.equal(b.creditDetails['tvmaze:9426'].roleName,'Юн Мён Джу');
+ const d=actorCatalogMembers['9426'];assert.equal(d.length,6);assert.ok(d.every(m=>m.actorId));
+ assert.equal(actorCatalogMembers['91309'].length,17);
+ assert.equal(actorCreditInCatalog(a.credits.find(c=>c.id==='20224882'),catalog)?.id,'9615173');
+ for(const [x,ids] of [[a,['9426','9615173']],[b,['9426','67633','91309']]])for(const id of ids)assert.ok(actorCatalogMembers[id].some(m=>m.actorId===x.id&&m.rolePhoto),id);
+ });
