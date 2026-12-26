@@ -53,3 +53,14 @@ test('expanded profiles share one reconciled cast record for a work',async()=>{
  assert.ok(kim.credits.some(c=>c.key==='tvmaze:3633'&&c.roleKind==='lead'));
  assert.equal(kwak.credits.find(c=>c.key==='tvmaze:52656').roleKind,'support');
 });
+
+test('new shared movie credits count both actors and preserve explicit source limits',async()=>{
+ const jung=await loadActor('157250'),kim=await loadActor('124612'),hae=await loadActor('118542');
+ const key='kofic:20227684',c=jung.credits.find(x=>x.key===key);
+ assert.ok(c&&kim.credits.some(x=>x.key===key));
+ assert.deepEqual(jung.creditCasts[key],kim.creditCasts[key]);
+ assert.equal(jung.creditCasts[key].complete,false);
+ assert.deepEqual(new Set(favoriteActorsForCredit(c,actors,['157250','124612']).map(x=>x.id)),new Set(['157250','124612']));
+ assert.equal(kim.creditDetails['kofic:20227523'].roleKind,'lead');
+ assert.equal(hae.creditDetails['kofic:20224597'].roleNameLabel,'Озвучивание');
+});
