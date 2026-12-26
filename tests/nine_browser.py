@@ -22,7 +22,7 @@ with sync_playwright() as p:
         expect(page.locator('.fact-row')).to_contain_text('12 серий')
         expect(page.locator('.fact-row')).to_contain_text('61 мин')
         expect(page.locator('.detail-poster')).to_have_attribute('src','https://img.sbs.co.kr/newsnet/etv/upload/2026/11/03/30001097316.jpg')
-        expect(page.locator('.shot')).to_have_count(5)
+        expect(page.locator('.shot')).to_have_count(15)
         expect(page.locator('a[href="https://www.youtube.com/watch?v=659jQXJUZnc"]')).to_have_count(1)
         expect(page.locator('.watch-options a[href="https://www.primevideo.com/detail/0JRZLO4QTYXGBBQWGCQ0LF4W5H"]')).to_have_count(1)
         expect(page.locator('.watch-options a[href="https://www.netflix.com/kr/title/83373836"]')).to_have_count(0)

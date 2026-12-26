@@ -16,7 +16,7 @@ try:
   for width in [390,1440,2560]:
    context=browser.new_context(viewport={'width':width,'height':900})
    def mock(route):
-    if 'static.tvmaze.com' in route.request.url:route.fulfill(status=200,content_type='image/png',body=png)
+    if route.request.url.startswith(('https://static.tvmaze.com/', 'https://images.plex.tv/')):route.fulfill(status=200,content_type='image/png',body=png)
     else:route.abort()
    context.route(re.compile(r'^https://'),mock)
    page=context.new_page();errors=[];page.on('pageerror',lambda e: errors.append(str(e)))

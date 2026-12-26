@@ -23,7 +23,7 @@ with sync_playwright() as p:
         expect(page.locator('.fact-row')).to_contain_text('38 серий')
         expect(page.locator('.fact-row')).to_contain_text('45 мин')
         expect(page.locator('.detail-poster')).to_have_attribute('src','https://1.vikiplatform.com/c/40351c/23e5695a6b.jpg?x=b&s=480x720&e=t&q=g')
-        expect(page.locator('.shot')).to_have_count(5)
+        expect(page.locator('.shot')).to_have_count(15)
         expect(page.locator('[data-video-id="-K1_LdBISgE"]')).to_have_count(1)
         expect(page.get_by_role('link',name='Русский трейлер · Кинопоиск')).to_have_attribute('href','https://www.kinopoisk.ru/film/5699552/video/198332/')
         for link in ['https://okko.tv/serial/mei-gui-gu-shi','https://wetv.vip/en/play/6e50vxglt6hfegq','https://www.viki.com/tv/40351c-the-tale-of-rose']:
@@ -31,5 +31,5 @@ with sync_playwright() as p:
         assert page.evaluate('document.documentElement.scrollWidth <= window.innerWidth')
         context.close()
     browser.close()
-    print('Rose: newest cohort, original/alternative titles, metadata, native image links, 5 stills, trailers and legal viewing links, widths 390/1440/2560: PASS')
+    print('Rose: newest cohort, original/alternative titles, metadata, native image links, 15 stills, trailers and legal viewing links, widths 390/1440/2560: PASS')
 server.shutdown()

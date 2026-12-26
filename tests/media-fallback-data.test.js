@@ -7,10 +7,12 @@ test('verified alternate images do not change film identity or primary TMDB orig
  assert.deepEqual(catalogByNewestAddition.slice(0,7).map(f=>f.id),['64231','18630','46570','86342','91455','71197','9615173']);
  for(const [id,count] of expected){
   const film=catalog.find(f=>f.id===id);
-  assert.equal(film.stills.filter(s=>s.fallbacks?.length).length,count);
+  // The original five retain their verified TVmaze alternatives.
+  const primary=film.stills.slice(0,5);
+  assert.equal(primary.filter(s=>s.fallbacks?.length).length,count);
   assert.equal(film.backdropFallbacks?.length||0,id==='9615173'?0:1);
   assert.match(film.backdrop,/image\.tmdb\.org/);
-  const candidates=[...(film.backdropFallbacks||[]),...film.stills.flatMap(s=>s.fallbacks||[])];
+  const candidates=[...(film.backdropFallbacks||[]),...primary.flatMap(s=>s.fallbacks||[])];
   assert.equal(new Set(candidates.map(a=>a.full||a.url)).size,candidates.length);
   for(const candidate of candidates){
    assert.match(candidate.url,/^https:\/\/static\.tvmaze\.com\//);

@@ -1,5 +1,5 @@
 import {seriesParts,seriesPartsLabel,partEpisodeLabel} from './series-parts.js?v=0.5.31';
-import {catalog,catalogByNewestAddition} from './catalog.js?v=0.5.45';
+import {catalog,catalogByNewestAddition} from './catalog.js?v=0.5.47';
 import {trailerOptions,externalTrailerOptions,trailerUrl,trailerEmbed} from './trailers.js?v=0.5.43';
 import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?v=0.5.38';
 import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.5.28';
@@ -15,7 +15,7 @@ import {pilotActors,actorCastByFilm} from './actor-data.js?v=0.5.39';
 import {actorCreditDetails} from './actor-credit-details.js?v=0.5.39';
 import {actorRoleLabels,actorCreditInCatalog,sortActorCredits,actorWishText,pendingActorWish} from './actor-filmography.js?v=0.5.39';
 import {GUEST_FAVORITES_KEY,readGuestFavorites,writeGuestFavorites,setFavoriteId,normalizeFavoriteIds,favoriteActorsForCredit,favoriteActorsForFilm,favoriteActorForCastName,isAnthologyCredit} from './actor-favorites.js?v=0.5.39';
-import {releasesThrough,formatReleaseAttribution} from './release-history.js?v=0.5.46';
+import {releasesThrough,formatReleaseAttribution} from './release-history.js?v=0.5.47';
 // Separate Watch Together OAuth project. Do not copy QuietDay configuration.
 // Public OAuth client ID, website/API-restricted Picker key and separate project number.
 const drive=new DriveSyncClient({clientId:"96837150940-efq1sgmas57brb1fdft4lbhnobone88q.apps.googleusercontent.com",apiKey:"AIzaSyAikxTXRLpNAC7-Z5Ni0ujOyTEzk41Y72k",appId:"96837150940",filmIds:catalog.map(f=>f.id)});
@@ -904,7 +904,7 @@ function acceptDrive(){
   let nameRequested=false;
   drive.connect({requestName:()=>{nameRequested=true;return requestDriveName()},chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.46 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.47 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{
     if($('#drive-error')&&!(nameRequested&&error.code==='CANCELED'&&!modal.open)){
       $('#drive-connect-options').hidden=false;$('#drive-join-step').innerHTML='';$('#drive-error').textContent=error.code==='CANCELED'?'Выбор таблицы отменён. Попробуйте ещё раз.':error.message;
@@ -923,7 +923,7 @@ function leaveDrive(){
   clearReleaseHistory();clearFeedbackDrafts();wishReplyDrafts.clear();wishFollowupDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.46';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.47';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -1145,7 +1145,10 @@ function updateGallery(){
   mediaAttempts.delete(image);delete image.dataset.mediaKind;delete image.dataset.mediaAlternatives;
   const alternatives=mediaAlternatives(im.fallbacks,'gallery');
   image.classList.remove('image-error');
-  image.alt=im.caption;$('#image-caption').textContent=im.caption+' · '+(im.sourceLabel||'TVmaze');$('#image-count').textContent=(galleryIndex+1)+' / '+stills.length;
+  image.alt=im.caption;
+  if(safeUrl(im.sourceUrl))appendMediaSource($('#image-caption'),im,im.caption+' · ');
+  else $('#image-caption').textContent=im.caption+' · '+(im.sourceLabel||'TVmaze');
+  $('#image-count').textContent=(galleryIndex+1)+' / '+stills.length;
   if(alternatives.length){
    // A selected alternate thumbnail represents a different scene. Open that same
    // alternate in full size rather than a different original frame.
@@ -1244,10 +1247,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.46 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.47 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.46 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.47 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

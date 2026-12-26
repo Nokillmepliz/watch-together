@@ -23,7 +23,7 @@ with sync_playwright() as p:
         expect(page.locator('.fact-row')).to_contain_text('20 серий')
         expect(page.locator('.fact-row')).to_contain_text('60 мин')
         expect(page.locator('.detail-poster')).to_have_attribute('src','https://1.vikiplatform.com/c/40923c/67b1f3cab8.jpg?x=b&s=480x720&e=t&q=g')
-        expect(page.locator('.shot')).to_have_count(5)
+        expect(page.locator('.shot')).to_have_count(15)
         expect(page.locator('[data-video-id="FDmU_lRxmH8"]')).to_have_count(1)
         for link in ['https://www.viki.com/tv/40923c-moon-lovers-scarlet-heart-ryeo','https://programs.sbs.co.kr/drama/scarletheart/vods/52264']:
             expect(page.locator('.watch-options a[href="'+link+'"]')).to_have_count(1)

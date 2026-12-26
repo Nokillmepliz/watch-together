@@ -1,9 +1,12 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {existsSync} from 'node:fs';
-import {catalog} from '../catalog.js';
+import {catalog as publishedCatalog} from '../catalog.js';
 import {trailers} from '../trailers.js';
 import {confirmedWatchLinks} from '../watch-links-expanded.js';
+// These regressions check the exact files and dimensions of the original five.
+// The complete gallery is covered by gallery-frames.test.js.
+const catalog=publishedCatalog.map(f=>({...f,stills:f.stills.slice(0,5)}));
 test('identified import titles are complete without duplicate IDs',()=>{
  for(const [id,year,video] of [['52863',2021,'zQCOdcBAWtU'],['2826',2013,'bq757vTgsJA']]){
   const matching=catalog.filter(f=>f.id===id);

@@ -15,7 +15,7 @@ with sync_playwright() as p:
   page.route('https://www.youtube.com/embed/**',lambda route:route.fulfill(status=200,content_type='text/html',body='Official video mock'))
   page.goto(URL+'#film/86298')
   expect(page.get_by_role('heading',name='Наше золотое время')).to_be_visible()
-  expect(page.locator('.shot')).to_have_count(5)
+  expect(page.locator('.shot')).to_have_count(15)
   expect(page.locator('.status-wrap a')).to_have_count(2)
   assert [a.get_attribute('href') for a in page.locator('.status-wrap a').all()]==[
    'https://www.kinopoisk.ru/series/8431509/',

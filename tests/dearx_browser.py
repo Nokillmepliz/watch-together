@@ -23,7 +23,7 @@ with sync_playwright() as p:
         expect(page.locator('.fact-row')).to_contain_text('12 серий')
         expect(page.locator('.fact-row')).to_contain_text('64 мин')
         expect(page.locator('.detail-poster')).to_have_attribute('src','https://1.vikiplatform.com/c/41238c/4e4130d591.jpg?x=b&s=480x720&e=t&q=g')
-        expect(page.locator('.shot')).to_have_count(5)
+        expect(page.locator('.shot')).to_have_count(15)
         expect(page.locator('[data-video-id="62WcqUVFxS8"]')).to_have_count(1)
         expect(page.get_by_role('link',name='Русский тизер-трейлер · Кинопоиск')).to_have_attribute('href','https://www.kinopoisk.ru/film/6099833/video/208323/')
         for link in ['https://movix.ru/series/dorogoj-iks-2025-11367762?page=1','https://www.viki.com/tv/41238c-dear-x']:

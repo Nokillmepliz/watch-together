@@ -25,7 +25,7 @@ with sync_playwright() as p:
         expect(page.locator('.fact-row')).to_contain_text('58 мин')
         expect(page.locator('.description')).to_contain_text('сезон 1 — 10 серий (2020), сезон 2 — 8 серий (2023), сезон 3 — 8 серий (2024). Всего 26 серий.')
         expect(page.locator('.detail-poster')).to_have_attribute('src','https://static.tvmaze.com/uploads/images/original_untouched/482/1205462.jpg')
-        expect(page.locator('.shot')).to_have_count(5)
+        expect(page.locator('.shot')).to_have_count(15)
         expect(page.locator('[data-video-id="7rI56NmD33Y"]')).to_have_count(1)
         expect(page.get_by_role('link',name='Трейлер · сезон 1 · русские субтитры')).to_have_attribute('href','https://www.kinopoisk.ru/film/1331277/video/171144/')
         for link in ['https://www.netflix.com/title/81061734']:

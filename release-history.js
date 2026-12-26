@@ -1,6 +1,15 @@
 // Neutral, public release notes only. Names, member IDs and provenance never belong in this file.
 export const releaseHistory=Object.freeze([
   {
+    "version": "0.5.47",
+    "date": "2026-12-26",
+    "title": "Больше кадров в каждой карточке",
+    "changes": [
+      "Добавлено 1 480 кадров. В 146 карточках теперь по 15 снимков, ещё в трёх — от 8 до 14. Первые пять кадров остались на своих местах.",
+      "В полноэкранном просмотре у новых снимков есть ссылка на источник."
+    ]
+  },
+  {
     "version": "0.5.46",
     "date": "2026-12-26",
     "title": "Любимые актёры без дублирования",

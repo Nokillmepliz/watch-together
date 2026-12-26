@@ -1,6 +1,7 @@
 import {showParticipants} from './participant-data.js?v=0.5.31';
 import {newCatalog} from './catalog-added.js?v=0.5.28';
 import {russianCastName} from './cast-names.js?v=0.5.45';
+import {extraStills} from './gallery-frames.js?v=0.5.47';
 import {cardDetails} from './catalog-details.js?v=0.5.45';
 // Демонстрационные данные TVmaze (CC BY-SA), русские описания адаптированы.
 export const catalog = [
@@ -2711,6 +2712,8 @@ export const catalog = [
 // Deduplicate credits by source name, never by transliteration. Returning
 // contestants still appear in each season. Keep old spellings for search.
 for(const f of catalog){
+  const frames=extraStills[f.id];
+  if(frames)f.stills=[...f.stills,...frames];
   const details=cardDetails[f.id];
   if(details?.description)f.description=details.description;
   if(details?.runtime)f.runtime=details.runtime;

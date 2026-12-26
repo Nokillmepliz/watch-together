@@ -23,7 +23,7 @@ with sync_playwright() as p:
         expect(page.locator('.fact-row')).to_contain_text('16 серий')
         expect(page.locator('.fact-row')).to_contain_text('73 мин')
         expect(page.locator('.detail-poster')).to_have_attribute('src','https://poc-cf-image.cjenm.com/public/pcms/photogroup/B120227516/kr/B120227516_photogroup_1675240467038.jpg')
-        expect(page.locator('.shot')).to_have_count(5)
+        expect(page.locator('.shot')).to_have_count(15)
         expect(page.locator('[data-video-id="M0roNIisQ5w"]')).to_have_count(1)
         for link in ['https://www.netflix.com/title/81649877']:
             expect(page.locator('.watch-options a[href="'+link+'"]')).to_have_count(1)
