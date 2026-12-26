@@ -44,7 +44,6 @@ test('localized Seobok trailer is a separate optional choice',()=>{
   {language:'ru',label:'Русский трейлер',id:'t-aLb-zN660'}
  ]);
  assert.equal(new URL(trailerEmbed(trailerForFilm('9586047','ru'))).pathname,'/embed/t-aLb-zN660');
- assert.equal(trailerOptions('62357').length,1);
  assert.deepEqual(trailerOptions('89480'),[
   {language:'original',label:'Тизер',id:'vzKMSVmNn_Y'},
   {language:'ru',label:'Русский анонс',id:'bNq6AL_aQnI'},
@@ -59,7 +58,7 @@ test('localized Seobok trailer is a separate optional choice',()=>{
 
 import {externalTrailerOptions} from '../trailers.js';
 test('all 149 titles have verified YouTube or external trailer options, with separate Russian alternative',()=>{
- assert.equal(catalog.length,149);assert.equal(catalog.filter(f=>trailerOptions(f.id).length).length,144);
+ assert.equal(catalog.length,149);assert.equal(catalog.filter(f=>trailerOptions(f.id).length).length,145);
  for(const film of catalog){const original=trailerOptions(film.id).filter(t=>t.language==='original').concat(externalTrailerOptions(film).filter(t=>t.language==='original'));assert.equal(original.length,1,film.title);for(const t of externalTrailerOptions(film))assert.equal(new URL(t.url).protocol,'https:')}
  assert.deepEqual(externalTrailerOptions(catalog.find(f=>f.id==='18853')).map(t=>[t.language,t.provider]),[['original','Viki'],['ru','Иви']]);
  assert.equal(externalTrailerOptions(catalog.find(f=>f.id==='1138111'))[0].provider,'Cine21');
@@ -68,7 +67,7 @@ test('all 149 titles have verified YouTube or external trailer options, with sep
 
 test('Russian videos keep one original, use distinct links and label teasers and seasons',()=>{
  const localized=catalog.flatMap(f=>[...trailerOptions(f.id),...externalTrailerOptions(f)].filter(t=>t.language==='ru').map(t=>({...t,film:f.id})));
- assert.equal(new Set(localized.map(t=>t.film)).size,76);
+ assert.equal(new Set(localized.map(t=>t.film)).size,82);
  assert.equal(new Set(localized.map(t=>t.id||t.url)).size,localized.length);
  for(const t of localized){
   if(t.id){
@@ -76,6 +75,7 @@ test('Russian videos keep one original, use distinct links and label teasers and
    assert.notEqual(t.id,trailers[t.film]);
   }else if(t.provider==='Иви')assert.match(t.url,/^https:\/\/www\.ivi\.tv\/watch\/[\w-]+\/trailers\/\d+(?:\?serieId=\d+)?$/);
   else if(t.provider==='Кинопоиск')assert.match(t.url,/^https:\/\/(?:www\.kinopoisk\.ru\/film\/\d+\/video\/\d+\/|hd\.kinopoisk\.ru\/film\/[a-f0-9]{32})$/);
+  else if(t.provider==='Telegram')assert.equal(t.url,'https://t.me/dorama_chinese/73');
   else assert.fail('Unexpected Russian video provider '+t.provider);
  }
  assert.equal(externalTrailerOptions('9426')[0].label,'Русский трейлер · Кинопоиск');
@@ -93,8 +93,25 @@ test('Russian videos keep one original, use distinct links and label teasers and
  assert.equal(externalTrailerOptions('49996').find(t=>t.language==='unverified').provider,'Кинопоиск');
  });
 
-test('Nine to Six uses the verified SBS Catch external promo without claiming embed or Russian dubbing',()=>{assert.equal(trailerOptions('91455').length,0);assert.deepEqual(externalTrailerOptions('91455'),[{language:'original',provider:'YouTube · SBS Catch',url:'https://www.youtube.com/watch?v=659jQXJUZnc',label:'Оригинальный тизер'}]);});
-
-test('Scarlet Heart uses the SBS Korean teaser and does not invent Russian localization',()=>{assert.deepEqual(trailerOptions('18630'),[{language:'original',label:'Тизер',id:'FDmU_lRxmH8'}]);assert.deepEqual(externalTrailerOptions('18630'),[]);assert.ok(watchLinks['18630'].some(x=>x.label==='Wink'&&x.playable===false));});
+test('recent titles keep the original and identify the kind of Russian translation',()=>{
+ const expected=[
+  ['18630','FDmU_lRxmH8','kS68nmdtei8','Фан-трейлер с русскими титрами'],
+  ['206764','BafpvTJJOIk','jquD7Oby9OE','Трейлер · русский автодубляж'],
+  ['62357','MxeXECe2t-c','1ataEyI_FsA','Трейлер с русскими субтитрами'],
+  ['42756','eXMjTXL2Vks','9lxrO5J1bEM','Русский тизер']
+ ];
+ for(const [film,original,id,label] of expected){
+  assert.deepEqual(trailerOptions(film),[
+   {language:'original',label:film==='18630'?'Тизер':'Трейлер',id:original},
+   {language:'ru',label,id}
+  ]);
+ }
+ assert.deepEqual(externalTrailerOptions('18630'),[]);
+ assert.ok(watchLinks['18630'].some(x=>x.label==='Wink'&&x.playable===false));
+ assert.deepEqual(trailerOptions('91455'),[{language:'ru',label:'Русский трейлер',id:'ZUb9m3PfqQg'}]);
+ assert.deepEqual(externalTrailerOptions('91455'),[{language:'original',provider:'YouTube · SBS Catch',url:'https://www.youtube.com/watch?v=659jQXJUZnc',label:'Оригинальный тизер'}]);
+ assert.equal(trailerForFilm('75589'),'gTE5QRkjcss');
+ assert.deepEqual(externalTrailerOptions('75589'),[{language:'ru',provider:'Telegram',url:'https://t.me/dorama_chinese/73',label:'Трейлер с русскими субтитрами'}]);
+});
 
 test('Crash Course uses the Netflix official original trailer and does not invent Russian localization',()=>{assert.equal(trailers['64231'],'M0roNIisQ5w');assert.deepEqual(externalTrailerOptions('64231'),[]);});

@@ -38,6 +38,11 @@ export const trailers = Object.freeze({
 });
 // Optional localized trailers are additional choices, not replacements.
 export const russianTrailers = Object.freeze({
+  '18630': 'kS68nmdtei8', // Алые сердца: Корё — фанатский монтаж с русскими титрами
+  '91455': 'ZUb9m3PfqQg', // С девяти до шести — Pantsu Voice
+  '206764': 'jquD7Oby9OE', // Хороший партнёр 2 — Peterz Drama, русская аудиодорожка YouTube
+  '62357': '1ataEyI_FsA', // Необычный адвокат У Ён У — русские субтитры в кадре
+  '42756': '9lxrO5J1bEM', // Аварийная посадка любви — второй тизер, озвучка STEPonee
   '89784': 'POIVlTpwIGE', // Film Kyrgyzstan Distributor INS
   '89480': 'bNq6AL_aQnI', // Дорамная вечеринка, короткий анонс
   '62248': 'i6lLHZckm0k', // Алхимия душ
@@ -53,6 +58,10 @@ export const russianTrailers = Object.freeze({
 });
 export const trailerForFilm = (filmId, language='original') => (language==='ru'?russianTrailers:trailers)[filmId] || '';
 const localizedLabels = {
+  '18630':'Фан-трейлер с русскими титрами',
+  '206764':'Трейлер · русский автодубляж',
+  '62357':'Трейлер с русскими субтитрами',
+  '42756':'Русский тизер',
   '49996':'Русский тизер',
   '89784':'Трейлер с русскими титрами',
   '89480':'Русский анонс'
@@ -73,6 +82,7 @@ const iviTrailer=(path,season)=>({
   label:season?'Русский трейлер · сезон '+season:'Русский трейлер'
 });
 export const externalTrailers=Object.freeze({
+  '75589': [{language:'ru',provider:'Telegram',url:'https://t.me/dorama_chinese/73',label:'Трейлер с русскими субтитрами'}], // Фильтр (2025), второй ролик в подборке — FSG Last Snow
  '46570': [{language:'ru',provider:'Кинопоиск',url:'https://www.kinopoisk.ru/film/1331277/video/171144/',label:'Трейлер · сезон 1 · русские субтитры'}], // exact Kinopoisk listing
   '86342': [{language:'ru',provider:'Кинопоиск',url:'https://www.kinopoisk.ru/film/6099833/video/208323/',label:'Русский тизер-трейлер · Кинопоиск'}], // Russian 1:05 teaser uploaded by Kinopoisk, dated 11.11.2025
   '91455': [{language:'original',provider:'YouTube · SBS Catch',url:'https://www.youtube.com/watch?v=659jQXJUZnc',label:'Оригинальный тизер'}], // Official SBS Catch; search metadata verified, playback/embed unavailable in test region
