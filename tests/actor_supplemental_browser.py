@@ -21,7 +21,10 @@ cases=[
  ('9586047','84215','Со Бок',True),
  ('64232','86017','Пан Джи Ым',True),
  ('78878','86017','Чу Ын Хо',True),
- ('89805','86017','Сара Ким',True)]
+ ('89805','86017','Сара Ким',True),
+ ('36183','123441','Отец Ми Со в молодости',True),
+ ('65502','140687','Чон Джэ Джун',True),
+ ('80054','149057','Мо Ын',True)]
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
  for width in [390,1440]:
@@ -42,4 +45,4 @@ with sync_playwright() as pw:
    p.close()
  b.close()
 server.shutdown()
-print('Twelve supplemental exact roles × two widths; missing images remain absent, source context and back verified PASS')
+print('Fifteen supplemental exact roles × two widths; missing images remain absent, source context and back verified PASS')

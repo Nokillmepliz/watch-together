@@ -196,3 +196,25 @@ test('three new profiles preserve exact shared cinema and corrected role identit
  const kim=await loadActor('124612');assert.equal(kim.creditCasts['kofic:20050232'].posterUrl,l.creditCasts['kofic:20050232'].posterUrl);
  assert.ok(kim.creditCasts['kofic:20050232'].posterQualityNote.includes('620×884'));
 });
+
+test('three new profiles preserve exact work identity, film and television adaptations, and contextual role',async()=>{
+ const lee=await loadActor('123441'),park=await loadActor('140687'),kim=await loadActor('149057'),se=await loadActor('115255');
+ assert.deepEqual([lee.credits.length,park.credits.length,kim.credits.length],[33,31,25]);
+ assert.deepEqual([lee.koficPersonId,park.koficPersonId,kim.koficPersonId],['10055447','20301589','20125838']);
+ assert.ok(!park.credits.some(c=>c.key==='kofic:20217905'));
+ assert.ok(lee.credits.some(c=>c.key==='kofic:20217905'));
+ assert.equal(park.credits.filter(c=>['kofic:20180804','kofic:20194044'].includes(c.key)).length,1);
+ assert.ok(park.creditCasts['kofic:20180804'].scope.includes('ScreenX'));
+ assert.equal(kim.creditDetails['tvmaze:80054'].roleName,'Мо Ын');
+ assert.equal(lee.creditDetails['tvmaze:85535'].roleName,'Чо Хён У');
+ assert.ok(park.creditCasts['tvmaze:43687'].scope.includes('втором и третьем'));
+ assert.equal(lee.credits.find(c=>c.key==='tvmaze:89542').roleKind,'guest');
+ assert.equal(lee.credits.find(c=>c.key==='tvmaze:36183').guestEpisodes,1);
+ assert.ok(kim.creditCasts['kofic:20232949'].posterUrl.includes('image.cine21.com'));
+ assert.ok(kim.creditCasts['kofic:20126575'].posterQualityNote.includes('2000×1125'));
+ assert.equal(kim.creditCasts['kofic:20126522'].posterUrl,undefined);
+ assert.deepEqual(lee.creditCasts['kofic:20136060'],kim.creditCasts['kofic:20136060']);
+ assert.deepEqual(lee.creditCasts['kofic:20266189'],se.creditCasts['kofic:20266189']);
+ assert.deepEqual(new Set(favoriteActorsForCredit(lee.credits.find(c=>c.key==='kofic:20136060'),actors,[lee.id,kim.id]).map(x=>x.id)),new Set([lee.id,kim.id]));
+ for(const [p,ids] of [[lee,['31843','38468','80363','36183']],[park,['44335','65502','69341','67633']],[kim,['16150','56626','80054']]])for(const id of ids)assert.ok(actorCatalogMembers[id].some(o=>o.actorId===p.id&&o.rolePhoto));
+});
