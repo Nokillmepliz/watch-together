@@ -322,3 +322,20 @@ test('Yoon Jong Hoon, Lee Hyun Wook and Ryeoun, exact season and movie identitie
  assert.ok(b.credits.some(x=>x.id==='20141204'&&!x.poster));
  for(const [x,ids] of [[a,['50469','60970','86721']],[b,['62455','84279','89678']],[c,['64033','70384','89709']]])for(const id of ids)assert.ok(actorCatalogMembers[id].some(m=>m.actorId===x.id&&m.rolePhoto),id);
 });
+
+
+test('Han Hyo Joo, Sung Hoon, Jo Yoon Soo, and Kang Tae Oh: exact foreign and Korean works and IDs',async()=>{
+ const [a,b,c,d]=await Promise.all(['92250','91416','427719','84694'].map(loadActor));
+ assert.deepEqual([a.credits.length,b.credits.length,c.credits.length,d.credits.length],[29,22,8,22]);
+ assert.deepEqual([a.koficPersonId,b.koficPersonId,c.koficPersonId,d.koficPersonId],['10087820','10035906',null,'20281650']);
+ assert.equal(a.credits.find(x=>x.id==='35987').country,'США');
+ assert.equal(a.credits.find(x=>x.id==='86193').country,'Япония');
+ assert.ok(a.credits.some(x=>x.id==='95719'&&x.year===2026));
+ assert.ok(!a.credits.some(x=>['20210963','20153031'].includes(x.id)));
+ assert.ok(b.creditCasts['tvmaze:52797'].scope.includes('первых двух сезонах'));
+ assert.ok(c.credits.every(x=>x.kind==='series'));
+ assert.ok(d.creditCasts['tvmaze:38667'].scope.includes('Оба сезона'));
+ assert.equal(d.creditDetails['tvmaze:20979'].roleName,'Кан Тхэ Пун');
+ assert.ok(d.credits.some(x=>x.id==='20155445'&&x.year===2015&&x.poster));
+ for(const [x,ids] of [[a,['64111','58028']],[b,['70384','71659','8634']],[c,['77943','84807']],[d,['62357','54146']]])for(const id of ids)assert.ok(actorCatalogMembers[id].some(m=>m.actorId===x.id&&m.rolePhoto),id);
+});
