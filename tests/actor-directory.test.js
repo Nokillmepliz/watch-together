@@ -88,3 +88,22 @@ test('Oh Jung Se shared exact credits, voice and supporting roles, and corrected
  assert.ok(lee.creditCasts['kofic:20110748'].posterUrl.startsWith('https://kobis.or.kr/'));
  assert.equal(lee.creditCasts['kofic:20110748'].cast.length,1);
 });
+
+test('new cinema and TV supplemental memberships use exact identities and source-specific role images',async()=>{
+ const b=await loadActor('84215'),s=await loadActor('86017'),m=await loadActor('84382'),l=await loadActor('84910'),j=await loadActor('170053'),o=await loadActor('115254');
+ assert.deepEqual([b.credits.length,s.credits.length,m.credits.length,l.credits.length,j.credits.length],[21,28,22,23,15]);
+ for(const [a,id,key] of [[b,'9586047','kofic:20183003'],[l,'9615173','kofic:20224882'],[o,'9435366','kofic:20150964'],[s,'18628','tvmaze:18628'],[m,'91455','tvmaze:91455'],[m,'86242','tvmaze:86242'],[j,'33840','tvmaze:33840'],[b,'45540','tvmaze:45540'],[s,'7139','tvmaze:7139']]){
+  assert.ok(a.credits.some(c=>c.key===key));
+  assert.equal(actorCreditInCatalog(a.credits.find(c=>c.key===key),catalog).id,id);
+  assert.ok(actorCatalogMembers[id].some(r=>r.actorId===a.id));
+ }
+ assert.equal(m.koficPersonId,'20154601');
+ assert.equal(m.credits.filter(x=>x.provider==='kofic').length,1);
+ assert.equal(m.creditDetails['kofic:20110296'].roleName,'Со Ён');
+ assert.equal(b.credits.find(c=>c.key==='tvmaze:45540').roleKind,'guest');
+ assert.equal(j.credits.find(c=>c.key==='tvmaze:33840').roleKind,'support');
+ assert.equal(m.creditCasts['tvmaze:15196'].episodeCasts[0].episodeId,'690646');
+ assert.equal(actorCatalogMembers['9615173'].find(r=>r.actorId==='84910').rolePhotoSourceLabel,'NEW / JoyNews24');
+ assert.equal(actorCatalogMembers['9586047'].find(r=>r.actorId==='84215').rolePhotoSourceLabel,'CJ ENM / JoyNews24');
+ const shared='kofic:20124045';assert.ok(l.creditCasts[shared]);assert.equal(l.creditCasts[shared].cast.filter(x=>x.koficPersonId==='20127912').length,1);
+});

@@ -46,7 +46,7 @@ for(const [id,work] of Object.entries(crosswalk.works)){
   if(confirmed&&seen.has(a.id))continue;
   const actorId=confirmed?a.id:null;
   if(actorId)seen.add(actorId);
-  rows.push(actorId?{name:a.name,actorId,role:raw.role||'',rolePhoto:raw.rolePhoto||'',source:raw.characterUrl||work.source}:{name:raw.name,actorId:null});
+  rows.push(actorId?{name:a.name,actorId,role:raw.role||'',rolePhoto:raw.rolePhoto||'',...(raw.rolePhotoSourceLabel?{rolePhotoSourceLabel:raw.rolePhotoSourceLabel}:{}),source:raw.characterUrl||work.source}:{name:raw.name,actorId:null});
  }
  // Preserve every original display name if crosswalk omits it, never silently
  // replace a previously verified cast with only the newly resolved subset.

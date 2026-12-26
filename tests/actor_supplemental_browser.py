@@ -1,0 +1,44 @@
+"""Verify context across newly confirmed TV/KOFIC work identities."""
+import os,threading
+from pathlib import Path
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from playwright.sync_api import sync_playwright,expect
+ROOT=Path(__file__).resolve().parents[1]
+class H(SimpleHTTPRequestHandler):
+ def __init__(self,*args,**kw):super().__init__(*args,directory=str(ROOT),**kw)
+ def log_message(self,*args):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=server.serve_forever,daemon=True).start()
+url='http://127.0.0.1:'+str(server.server_port)+'/'
+cases=[
+ ('9435366','115254','Мин Чхон Сан',False),
+ ('45540','84215','Новый повар',False),
+ ('33840','170053','Ли Гван Иль',False),
+ ('7139','86017','Кан Ын Хи',True),
+ ('91455','84382','Кан И Джи',True),
+ ('86242','84382','Юн И Ран',True),
+ ('9615173','84910','Чан',True),
+ ('9586047','84215','Со Бок',True),
+ ('64232','86017','Пан Джи Ым',True),
+ ('78878','86017','Чу Ын Хо',True),
+ ('89805','86017','Сара Ким',True)]
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
+ for width in [390,1440]:
+  for film,actor,role,photo in cases:
+   p=b.new_page(viewport={'width':width,'height':900})
+   p.route('https://**/*',lambda r:r.abort())
+   p.goto(url+'#film/'+film)
+   link=p.locator('[data-actor="'+actor+'"]')
+   expect(link).to_have_count(1)
+   link.click()
+   expect(p.locator('[data-actor-favorite]')).to_have_attribute('data-actor-favorite',actor)
+   expect(p.locator('.actor-summary .fact-row')).to_contain_text(role)
+   expect(p.locator('.actor-character-photo')).to_have_count(1 if photo else 0)
+   expect(p.locator('.actor-portrait')).to_have_count(1)
+   assert p.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+   expect(p.locator('.detail-top .back')).to_have_attribute('data-film',film)
+   p.locator('.detail-top .back').click();assert '#film/'+film in p.url
+   p.close()
+ b.close()
+server.shutdown()
+print('Eleven supplemental exact roles × two widths; missing images remain absent, source context and back verified PASS')
