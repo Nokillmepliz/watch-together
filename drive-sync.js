@@ -1,5 +1,5 @@
-import {actorWishKey,pendingActorWish} from './actor-filmography.js?v=0.5.60';
-import {cleanFavoriteAction,normalizeFavoriteIds} from './actor-favorites.js?v=0.5.60';
+import {actorWishKey,pendingActorWish} from './actor-filmography.js?v=0.5.61';
+import {cleanFavoriteAction,normalizeFavoriteIds} from './actor-favorites.js?v=0.5.61';
 import {cleanReleaseAttribution} from './release-history.js?v=0.5.42';
 import {FEEDBACK_ATTACHMENT_TAB,MAX_ATTACHMENT_BYTES,attachmentName,cleanFeedbackAction,cleanAttachments,attachmentRows,appendedAttachmentStart,decodeAttachment,feedbackAttachmentRefs} from './feedback.js?v=0.5.27';
 // Browser-only private shared mode. Google Drive ACLs restrict the spreadsheet

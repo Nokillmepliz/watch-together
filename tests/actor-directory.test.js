@@ -76,7 +76,7 @@ test('shared movie and screen recording preserve identity and voice role',async(
 
 test('Oh Jung Se shared exact credits, voice and supporting roles, and corrected rare film illustration',async()=>{
  const oh=await loadActor('115254'),lee=await loadActor('131041'),key='kofic:20090927';
- assert.equal(oh.credits.length,94);
+ assert.equal(oh.credits.length,95);
  assert.deepEqual(oh.creditCasts[key],lee.creditCasts[key]);
  assert.deepEqual(new Set(favoriteActorsForCredit(oh.credits.find(c=>c.key===key),actors,['115254','131041']).map(a=>a.id)),new Set(['115254','131041']));
  assert.equal(oh.creditDetails['kofic:20111031'].roleNameLabel,'Озвучивание');
@@ -178,4 +178,21 @@ test('Ji Chang Wook and Lee Yi Kyung preserve exact film and television membersh
  for(const [a,ids] of [[ji,['3350','26157','84807','9435366']],[lee,['32213','34433','72935','80363','9426','42529','3704','86242']]])for(const id of ids){assert.ok(actorCatalogMembers[id].some(m=>m.actorId===a.id&&m.rolePhoto));}
  for(const [key,a,id] of [['kofic:20100326',ji,'82141'],['kofic:20217826',lee,'100652']]){const other=await loadActor(id);assert.ok(other.creditCasts[key]);assert.deepEqual(a.creditCasts[key],other.creditCasts[key]);assert.equal(a.credits.find(c=>c.key===key).poster,other.credits.find(c=>c.key===key).poster);}
  assert.equal(actorCatalogMembers['84807'].find(x=>x.actorId===ji.id).rolePhotoSourceLabel,'Disney+ / Soompi: постер персонажа');
+});
+
+test('three new profiles preserve exact shared cinema and corrected role identity',async()=>{
+ const l=await loadActor('115255'),m=await loadActor('117443'),a=await loadActor('119518'),oh=await loadActor('115254'),kyu=await loadActor('162669');
+ assert.deepEqual([l.credits.length,m.credits.length,a.credits.length,oh.credits.length,kyu.credits.length],[32,23,21,95,28]);
+ assert.deepEqual([l.koficPersonId,m.koficPersonId,a.koficPersonId],['10056083','20156418','20232067']);
+ assert.ok(!l.credits.some(x=>x.key==='tvmaze:23934'||['19910056','19910030','19908451'].includes(x.id)));
+ assert.equal(l.creditDetails['tvmaze:71833'].roleName,'Пак Ён У');
+ assert.equal(m.creditDetails['tvmaze:63551'].roleName,'Кан Ми Джин');
+ const seoul='kofic:20228414';assert.deepEqual(l.creditCasts[seoul],oh.creditCasts[seoul]);assert.deepEqual(l.creditCasts[seoul],kyu.creditCasts[seoul]);
+ assert.deepEqual(new Set(favoriteActorsForCredit(l.credits.find(x=>x.key===seoul),actors,[l.id,oh.id,kyu.id]).map(x=>x.id)),new Set([l.id,oh.id,kyu.id]));
+ assert.deepEqual(l.creditCasts['tvmaze:47911'],a.creditCasts['tvmaze:47911']);
+ assert.ok(a.creditCasts['tvmaze:56626'].scope.includes('третьего сезона'));
+ assert.ok(!m.creditCasts['kofic:20239655'].posterUrl&&!m.creditCasts['kofic:20217951'].posterUrl);
+ for(const [p,ids] of [[l,['42120','46325','90035']],[m,['36184','66734','81891']],[a,['9426','45540','56626','57415','64232']]])for(const id of ids)assert.ok(actorCatalogMembers[id].some(o=>o.actorId===p.id&&o.rolePhoto));
+ const kim=await loadActor('124612');assert.equal(kim.creditCasts['kofic:20050232'].posterUrl,l.creditCasts['kofic:20050232'].posterUrl);
+ assert.ok(kim.creditCasts['kofic:20050232'].posterQualityNote.includes('620×884'));
 });
