@@ -1,6 +1,15 @@
 // Neutral, public release notes only. Names, member IDs and provenance never belong in this file.
 export const releaseHistory=Object.freeze([
   {
+    "version": "0.5.44",
+    "date": "2026-12-26",
+    "title": "Крупнее постеры в фильмографии",
+    "changes": [
+      "У четырёх пилотных актёрских профилей увеличены постеры, на широком экране две карточки в ряд.",
+      "Постеры сохраняют пропорции, сюжет не обрезается и учитывает выбранный размер текста."
+    ]
+  },
+  {
     "version": "0.5.43",
     "date": "2026-12-26",
     "title": "Новые трейлеры и тизер на русском",

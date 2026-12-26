@@ -531,17 +531,19 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
  .actor-credit-actions .actor-open-card,.actor-credit-actions .actor-request-button,.actor-credit-actions .actor-request-queued{width:100%;min-height:30px}
 }
 
-/* The work entry has three reading zones: poster, role and actions,
-   then the film's plot. A single wider card is preferable to cramped text. */
-.actor-credit-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,660px),1fr));gap:16px}
-.actor-credit{grid-template-columns:clamp(120px,11vw,168px) minmax(155px,.82fr) minmax(0,1.18fr);align-items:start}
-.actor-credit:not(:has(.actor-credit-story)){grid-template-columns:clamp(120px,11vw,168px) minmax(0,1fr)}
-.actor-credit-poster{width:100%;height:auto;aspect-ratio:2/3;align-self:start}
-.actor-credit-content{padding:14px 12px;justify-content:start;gap:7px;min-width:0}
+/* Filmography: prioritise readable poster and synopsis over a packed gallery.
+   One horizontal card on narrower desktops, two balanced cards on wide desktops. */
+.actor-credit-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,1040px),1fr));gap:18px;align-items:start}
+.actor-credit{grid-template-columns:clamp(196px,15vw,250px) clamp(220px,21vw,320px) minmax(0,1fr);align-items:start}
+.actor-credit:not(:has(.actor-credit-story)){grid-template-columns:clamp(196px,15vw,250px) minmax(0,1fr)}
+.actor-credit-poster{width:100%;height:auto;min-height:0;aspect-ratio:2/3;align-self:start;background:transparent}
+.actor-credit-poster:not(:has(img:not(.image-error))){background:linear-gradient(140deg,#5b4b55,#232934)}
+.actor-credit-poster img{object-fit:contain;object-position:center}
+.actor-credit-content{padding:18px 20px;align-self:center;justify-content:center;gap:8px;min-width:0}
 .actor-credit-actions{flex-direction:column;align-items:flex-start;justify-content:start;gap:7px;margin:6px 0 0;padding:0;max-width:none;flex-wrap:wrap}
 .actor-credit-actions>div{max-width:100%}
 .actor-credit-actions .actor-open-card,.actor-credit-actions .actor-request-button,.actor-credit-actions .actor-request-queued{width:auto;max-width:100%;white-space:normal;text-align:center;justify-content:center}
-.actor-credit-story{border-left:1px solid var(--line);min-width:0;padding:14px 14px 14px 13px;font-size:var(--description-size,16px);font-weight:400;line-height:1.55;color:#d4d1d6;overflow-wrap:anywhere;align-self:stretch}
+.actor-credit-story{display:flex;flex-direction:column;justify-content:center;border-left:1px solid var(--line);min-width:0;padding:18px 22px;font-size:var(--description-size,16px);font-weight:400;line-height:1.55;color:#d4d1d6;overflow-wrap:anywhere;align-self:stretch}
 .actor-credit-story h4{font-size:12px;line-height:1.3;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 8px}
 .actor-credit-story p{margin:0}
 .actor-credit-plot summary{cursor:pointer;list-style:none;border-radius:4px}
@@ -556,17 +558,27 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .actor-credit-character{font-weight:650}
 .actor-credit-detail-sources{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:8px;font-size:11px}
 .actor-credit-detail-sources a{font-size:inherit;color:var(--muted);text-decoration:underline;text-underline-offset:2px;max-width:100%;overflow-wrap:anywhere}
-@media(min-width:2400px){
- .actor-credit-grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,750px),1fr));gap:20px}
- .actor-credit{grid-template-columns:168px minmax(190px,.82fr) minmax(0,1.18fr)}
- .actor-credit-content{padding:16px 13px}
- .actor-credit-story{padding:16px 15px}
+@media(min-width:1900px){
+ .actor-credit-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:stretch}
+ .actor-credit{grid-template-columns:clamp(215px,9vw,230px) clamp(240px,10vw,250px) minmax(0,1fr)}
+ .actor-credit:not(:has(.actor-credit-story)){grid-template-columns:clamp(215px,9vw,230px) minmax(0,1fr)}
+ .actor-credit-poster{align-self:center}
+ .actor-credit-content{padding:14px 14px}
+ .actor-credit-story{padding:16px 18px}
+}
+@media(min-width:3200px){
+ .actor-credit-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+}
+@media(max-width:900px) and (min-width:761px){
+ .actor-credit{grid-template-columns:180px minmax(165px,.8fr) minmax(0,1.2fr)}
+ .actor-credit:not(:has(.actor-credit-story)){grid-template-columns:180px minmax(0,1fr)}
+ .actor-credit-content{padding:14px 12px}.actor-credit-story{padding:14px 12px}
 }
 @media(max-width:760px){
  .actor-credit-grid{grid-template-columns:1fr;gap:12px}
- .actor-credit,.actor-credit:not(:has(.actor-credit-story)){grid-template-columns:clamp(102px,29vw,150px) minmax(0,1fr);grid-template-rows:auto auto}
+ .actor-credit,.actor-credit:not(:has(.actor-credit-story)){grid-template-columns:clamp(112px,34vw,150px) minmax(0,1fr);grid-template-rows:auto auto}
  .actor-credit-poster{grid-row:1;align-self:start;height:auto;aspect-ratio:2/3;min-height:0}
- .actor-credit-content{grid-column:2;padding:10px 12px;gap:5px}
+ .actor-credit-content{grid-column:2;padding:10px 12px;align-self:center;justify-content:center;gap:5px}
  .actor-credit-actions{flex-direction:row;align-items:center;flex-wrap:wrap;gap:6px 10px;padding:0;max-width:none;margin:4px 0 0}
  .actor-credit-actions>div{flex:1 0 100%}
  .actor-credit-actions .actor-open-card,.actor-credit-actions .actor-request-button,.actor-credit-actions .actor-request-queued{width:auto;min-height:32px}

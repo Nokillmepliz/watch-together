@@ -64,7 +64,7 @@ try:
         out = Path(os.environ.get("SCREENSHOT_DIR", "/tmp/watch-actor-photos-screens"))
         out.mkdir(parents=True, exist_ok=True)
 
-        for width in [320, 390, 1440, 2560, 3840]:
+        for width in [320, 390, 1440, 1536, 2560, 3840]:
             page.set_viewport_size({"width": width, "height": 1000 if width < 1550 else 1440})
             for a in actors:
                 page.goto(url + "#film/61812")
@@ -155,13 +155,16 @@ try:
                     pbox = first.locator(".actor-credit-poster").bounding_box()
                     info = first.locator(".actor-credit-content").bounding_box()
                     actions = first.locator(".actor-credit-actions").bounding_box()
-                    assert pbox["width"] >= 100 and pbox["x"] < info["x"], (width,pbox,info)
+                    assert pbox["width"] >= 112 and pbox["x"] < info["x"], (width,pbox,info)
+                    assert abs(pbox["height"]/pbox["width"]-1.5)<.02,(width,pbox)
+                    img=first.locator(".actor-credit-poster img")
+                    if img.count():assert img.evaluate("e=>getComputedStyle(e).objectFit")=="contain"
                     assert not first.locator("button[data-actor-photo],button[data-detail-poster]").count()
                     if width >= 1440:
                         assert actions["x"] >= info["x"] and actions["x"]+actions["width"] <= info["x"]+info["width"]+1
                     if width >= 2560:
                         boxes = [credits.nth(i).bounding_box() for i in range(credits.count())]
-                        assert sum(abs(b["y"]-boxes[0]["y"])<1 for b in boxes) >= (4 if width>=3840 else 3)
+                        assert sum(abs(b["y"]-boxes[0]["y"])<1 for b in boxes) >= (3 if width>=3840 else 2)
                     page.locator(".actor-credit-grid").screenshot(path=str(out / f"filmography-{width}.png"))
             # Ordinary film gallery uses its unchanged mode and controls.
             page.goto(url + "#film/61812")
@@ -201,7 +204,7 @@ try:
         assert not errors, errors
         assert not popups, popups
         browser.close()
-        print("Actor photos: all 4 profiles × 320/390/1440/2560/3840, 149 detail posters, equal aligned cards, captions, external sources unchanged, local full-image gallery, arrows, Escape/backdrop/focus, normal film gallery unaffected, no popups or errors: PASS")
+        print("Actor photos: all 4 profiles × 320/390/1440/1536/2560/3840, 149 detail posters, equal aligned cards, captions, external sources unchanged, local full-image gallery, arrows, Escape/backdrop/focus, normal film gallery unaffected, no popups or errors: PASS")
 finally:
     proc.terminate()
     proc.wait(timeout=10)

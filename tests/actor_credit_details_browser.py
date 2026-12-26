@@ -27,7 +27,7 @@ try:
         context.route(re.compile(r"^https://"),lambda r:r.abort())
         context.route(re.compile(r"/actor-credit-details\.js\?"),lambda r:r.fulfill(status=200,content_type="text/javascript",body="export const actorCreditDetails="+json.dumps(fixture)+";"))
         page=context.new_page(); errors=[];page.on("pageerror",lambda e:errors.append(str(e)))
-        for width in [320,390,1440,2560,3840]:
+        for width in [320,390,1440,1536,2560,3840]:
             page.set_viewport_size({"width":width,"height":920 if width<1550 else 1440 if width<3000 else 2160})
             page.goto(url+"#film/61812")
             page.locator('[data-actor="81987"]').click()
@@ -87,9 +87,9 @@ try:
             longcard.screenshot(path=f"/tmp/watch-credit-details-{width}.png")
             if width>=2560:
                 boxes=[c.bounding_box() for c in page.locator(".actor-credit").all()]
-                assert sum(abs(b["y"]-boxes[0]["y"])<1 for b in boxes)>=(4 if width>=3840 else 3)
+                assert sum(abs(b["y"]-boxes[0]["y"])<1 for b in boxes)>=(3 if width>=3840 else 2)
         assert not errors,errors
         browser.close()
-        print("Actor work details: short/long plots, supported vs unknown roles, source links, keyboard disclosure, collection fallback, 320/390/1440/2560/3840, no overlap/overflow: PASS")
+        print("Actor work details: short/long plots, supported vs unknown roles, source links, keyboard disclosure, collection fallback, 320/390/1440/1536/2560/3840, no overlap/overflow: PASS")
 finally:
     proc.terminate();proc.wait(timeout=10)
