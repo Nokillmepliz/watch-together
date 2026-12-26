@@ -73,3 +73,18 @@ test('shared movie and screen recording preserve identity and voice role',async(
  assert.equal(b.credits.find(c=>c.key==='kofic:20126407').country,'США');
  assert.ok(b.creditDetails['kofic:20126407'].roleNameLabel.includes('корейский'));
 });
+
+test('Oh Jung Se shared exact credits, voice and supporting roles, and corrected rare film illustration',async()=>{
+ const oh=await loadActor('115254'),lee=await loadActor('131041'),key='kofic:20090927';
+ assert.equal(oh.credits.length,94);
+ assert.deepEqual(oh.creditCasts[key],lee.creditCasts[key]);
+ assert.deepEqual(new Set(favoriteActorsForCredit(oh.credits.find(c=>c.key===key),actors,['115254','131041']).map(a=>a.id)),new Set(['115254','131041']));
+ assert.equal(oh.creditDetails['kofic:20111031'].roleNameLabel,'Озвучивание');
+ assert.equal(oh.creditDetails['kofic:20131263'].roleNameLabel,'Озвучивание');
+ assert.equal(oh.credits.find(c=>c.key==='tvmaze:22987').roleKind,'support');
+ assert.equal(oh.credits.find(c=>c.key==='tvmaze:20768').roleKind,'support');
+ assert.equal(oh.creditCasts['kofic:20080359'].posterUrl,undefined);
+ assert.ok(oh.creditCasts['kofic:20090372'].posterUrl.startsWith('https://siff.kr/'));
+ assert.ok(lee.creditCasts['kofic:20110748'].posterUrl.startsWith('https://kobis.or.kr/'));
+ assert.equal(lee.creditCasts['kofic:20110748'].cast.length,1);
+});
