@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="ru" data-release-version="0.5.74">
+<html lang="ru" data-release-version="0.5.75">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -8,7 +8,7 @@
   <meta name="description" content="Смотрим вместе — небольшая фильмотека для друзей.">
   <title>Смотрим вместе · кино для своих</title>
   <link rel="icon" type="image/svg+xml" href="icon.svg">
-  <link rel="stylesheet" href="styles.css?v=0.5.74">
+  <link rel="stylesheet" href="styles.css?v=0.5.75">
 </head>
 <body>
   <header class="topbar">
@@ -19,15 +19,15 @@
     </div>
   </header>
   <main id="main" class="shell"></main>
-  <footer class="footer"><div><strong>Смотрим вместе.</strong> <span>Маленькая фильмотека для большого удовольствия.</span></div><div><span id="footer-version">Прототип 0.5.74</span> · <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener noreferrer">Источник данных: TVmaze · CC BY-SA</a> · <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" class="tmdb-credit"><img src="tmdb-logo.svg" alt="TMDB"> Кадры: TMDB</a> · <button type="button" class="text-btn" id="demo-info">О деморежиме</button></div><div class="tmdb-notice">This product uses TMDB data and images but is not endorsed or certified by TMDB.</div></footer>
+  <footer class="footer"><div><strong>Смотрим вместе.</strong> <span>Маленькая фильмотека для большого удовольствия.</span></div><div><span id="footer-version">Прототип 0.5.75</span> · <a href="https://www.tvmaze.com/api" target="_blank" rel="noopener noreferrer">Источник данных: TVmaze · CC BY-SA</a> · <a href="https://www.themoviedb.org" target="_blank" rel="noopener noreferrer" class="tmdb-credit"><img src="tmdb-logo.svg" alt="TMDB"> Кадры: TMDB</a> · <button type="button" class="text-btn" id="demo-info">О деморежиме</button></div><div class="tmdb-notice">This product uses TMDB data and images but is not endorsed or certified by TMDB.</div></footer>
   <dialog id="release-history-dialog" aria-labelledby="release-history-title"><header class="release-log-header"><div class="release-log-eyebrow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.6 9a8 8 0 1 1 .8 7.4M4.6 4.8V9h4.2M12 7.8V12l3.1 1.8"/></svg> История обновлений</div><h2 id="release-history-title">Что нового</h2><p>Все изменения фильмотеки в одном месте</p><button type="button" class="release-log-close" aria-label="Закрыть" data-release-close>×</button></header><div class="release-log-body" id="release-log-body" tabindex="0" aria-label="Список обновлений"></div><footer class="release-log-footer"><span>Обновления от новых к старым</span><button type="button" data-release-close>Закрыть</button></footer></dialog>
   <dialog id="modal" aria-labelledby="modal-title"><div class="dialog-inner"><button class="close" type="button" aria-label="Закрыть" data-close>×</button><div id="modal-body"></div></div></dialog>
   <dialog id="lightbox" aria-label="Просмотр кадров"><button type="button" class="close" aria-label="Закрыть кадр" data-close-image>×</button><div class="gallery-stage"><picture><source id="uhd-source" media="(min-width:2200px), (min-width:1200px) and (min-resolution:1.5dppx)"><source id="large-source" media="(min-width:1200px)"><img id="large-image" alt="" draggable="false"></picture><button type="button" class="gallery-arrow prev" data-gallery-prev aria-label="Предыдущий кадр">‹</button><button type="button" class="gallery-arrow next" data-gallery-next aria-label="Следующий кадр">›</button></div><div class="gallery-footer"><p id="image-caption" aria-live="polite"></p><span id="image-count"></span></div></dialog>
   <dialog id="trailer-dialog" aria-labelledby="trailer-title"><div class="trailer-head"><h2 id="trailer-title">Трейлер</h2><button type="button" class="close" aria-label="Закрыть трейлер" data-close-trailer>×</button></div><div class="trailer-stage" id="trailer-player"></div><div class="trailer-foot"><span>Официальный трейлер · YouTube</span><a id="trailer-original" target="_blank" rel="noopener noreferrer">Открыть на YouTube ↗</a></div></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <!-- Data releases preserve the stable, previously published application entry point. -->
-  <script type="importmap">{"imports":{"./drive-sync.js?v=0.5.59":"./drive-sync.js?v=0.5.74","./actor-registry.js?v=0.5.59":"./actor-registry.js?v=0.5.74","./actor-filmography.js?v=0.5.59":"./actor-filmography.js?v=0.5.74","./actor-favorites.js?v=0.5.59":"./actor-favorites.js?v=0.5.74","./release-history.js?v=0.5.59":"./release-history.js?v=0.5.74","./release-history.js?v=0.5.42":"./release-history.js?v=0.5.74","./catalog.js?v=0.5.47":"./catalog.js?v=0.5.62","./trailers.js?v=0.5.43":"./trailers.js?v=0.5.62","./watch-links-expanded.js?v=0.5.38":"./watch-links-expanded.js?v=0.5.62"}}</script>
-  <script src="release-display.js?v=0.5.74"></script>
+  <script type="importmap">{"imports":{"./drive-sync.js?v=0.5.59":"./drive-sync.js?v=0.5.75","./actor-registry.js?v=0.5.59":"./actor-registry.js?v=0.5.75","./actor-filmography.js?v=0.5.59":"./actor-filmography.js?v=0.5.75","./actor-favorites.js?v=0.5.59":"./actor-favorites.js?v=0.5.75","./release-history.js?v=0.5.59":"./release-history.js?v=0.5.75","./release-history.js?v=0.5.42":"./release-history.js?v=0.5.75","./catalog.js?v=0.5.47":"./catalog.js?v=0.5.62","./trailers.js?v=0.5.43":"./trailers.js?v=0.5.62","./watch-links-expanded.js?v=0.5.38":"./watch-links-expanded.js?v=0.5.62"}}</script>
+  <script src="release-display.js?v=0.5.75"></script>
   <script type="module" src="app.js?v=0.5.59"></script>
 </body>
 </html>
