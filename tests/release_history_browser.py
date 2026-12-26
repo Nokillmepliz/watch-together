@@ -101,6 +101,8 @@ try:
             expect(page.locator(".release-entry").filter(has_text="v0.5.37").locator(".release-attribution")).to_have_count(0)
             version=re.search(r"\d+\.\d+\.\d+",page.locator("#footer-version").inner_text()).group(0)
             expect(page.locator(".release-version").first).to_have_text("v"+version)
+            declared=page.locator("html").get_attribute("data-release-version")
+            if declared: assert version==declared, (version,declared)
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
             assert dialog(page).evaluate("e=>e.scrollWidth<=e.clientWidth+1")
         def logout(page):

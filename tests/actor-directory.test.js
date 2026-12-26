@@ -160,3 +160,22 @@ test('two new exact actor profiles share canonical work casts and release-specif
  assert.ok(c.creditCasts['kofic:20166602'].posterUrl.includes('image.cine21.com'));
  assert.ok(!c.creditCasts['kofic:20166602'].posterQualityNote);
 });
+
+test('Ji Chang Wook and Lee Yi Kyung preserve exact film and television memberships',async()=>{
+ const ji=await loadActor('84696'),lee=await loadActor('84874');
+ assert.deepEqual([ji.credits.length,lee.credits.length],[33,38]);
+ assert.deepEqual([ji.koficPersonId,lee.koficPersonId],['20187851','20124322']);
+ assert.equal(ji.credits.filter(x=>x.key==='tvmaze:20072').length,1);
+ assert.ok(ji.creditCasts['tvmaze:20072'].scope.includes('втором сезоне'));
+ assert.equal(ji.credits.find(x=>x.key==='tvmaze:23376').roleKind,'guest');
+ assert.ok(lee.creditCasts['tvmaze:34433'].scope.includes('два сезона'));
+ assert.equal(lee.credits.find(x=>x.key==='tvmaze:86242').guestEpisodes,2);
+ assert.equal(lee.credits.find(x=>x.key==='tvmaze:42529').guestEpisodes,1);
+ assert.ok(lee.credits.some(x=>x.key==='kofic:20151228'));
+ assert.ok(!lee.credits.some(x=>x.key==='kofic:20166345'));
+ assert.equal(lee.credits.find(x=>x.key==='kofic:20257630').year,2026);
+ assert.ok(lee.creditCasts['kofic:20257630'].posterQualityNote.includes('1920×965'));
+ for(const [a,ids] of [[ji,['3350','26157','84807','9435366']],[lee,['32213','34433','72935','80363','9426','42529','3704','86242']]])for(const id of ids){assert.ok(actorCatalogMembers[id].some(m=>m.actorId===a.id&&m.rolePhoto));}
+ for(const [key,a,id] of [['kofic:20100326',ji,'82141'],['kofic:20217826',lee,'100652']]){const other=await loadActor(id);assert.ok(other.creditCasts[key]);assert.deepEqual(a.creditCasts[key],other.creditCasts[key]);assert.equal(a.credits.find(c=>c.key===key).poster,other.credits.find(c=>c.key===key).poster);}
+ assert.equal(actorCatalogMembers['84807'].find(x=>x.actorId===ji.id).rolePhotoSourceLabel,'Disney+ / Soompi: постер персонажа');
+});
