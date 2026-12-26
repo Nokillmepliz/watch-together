@@ -1,5 +1,5 @@
 import {seriesParts,seriesPartsLabel,partEpisodeLabel} from './series-parts.js?v=0.5.31';
-import {catalog,catalogByNewestAddition} from './catalog.js?v=0.5.38';
+import {catalog,catalogByNewestAddition} from './catalog.js?v=0.5.40';
 import {trailerOptions,externalTrailerOptions,trailerUrl,trailerEmbed} from './trailers.js?v=0.5.38';
 import {confirmedWatchLinks as priorWatchLinks} from './watch-links-expanded.js?v=0.5.38';
 import {newWatchLinks as updatedOfficialLinks} from './catalog-added.js?v=0.5.28';
@@ -34,6 +34,11 @@ const imageUrl=url=>typeof url==='string'&&/^\.\/assets\/\d+-(poster(?:-large)?|
 const localImageUrl=url=>typeof url==='string'&&url.startsWith('./assets/')?imageUrl(url):null;
 const stillThumbnail=im=>localImageUrl(im.url)||localImageUrl(im.full)||im.url;
 const img=(url,alt,attrs='')=>imageUrl(url)?`<img src="${esc(imageUrl(url))}" alt="${esc(alt)}" ${attrs} draggable="false" referrerpolicy="no-referrer">`:'';
+// Only entries with an explicitly verified alternate poster receive a retry.
+function posterImg(f,alt,attrs=''){
+ const fallback=imageUrl(f.posterFallback);
+ return img(f.poster,alt,attrs+(fallback?' data-poster-fallback="'+esc(fallback)+'"':''));
+}
 const highDprMedia='(min-width:2200px), (min-width:1200px) and (min-resolution:1.5dppx)';
 function backdropImg(f,attrs=''){const u=imageUrl(f.backdropUhd||''),l=imageUrl(f.backdropLarge||'');return u||l?`<picture>${u?`<source media="${highDprMedia}" srcset="${esc(u)}">`:''}${l?`<source media="(min-width:1200px)" srcset="${esc(l)}">`:''}${img(f.backdrop,'',attrs)}</picture>`:img(f.backdrop,'',attrs)}
 const formatDate=t=>{try{return new Date(t).toLocaleDateString('ru-RU',{day:'numeric',month:'short'})}catch{return ''}};
@@ -215,7 +220,7 @@ function renderCatalog(){
 }
 function cardMarkup(f){
     const s=getStatus(state,f.id), cs=state.comments.filter(c=>c.film===f.id), people=Object.keys(profiles).filter(p=>getStatus(state,f.id,p)!=='none');
-    return `<article class="card"><button class="poster-link" data-film="${f.id}" aria-label="Открыть ${esc(f.title)}">${img(f.poster,f.title,'loading="lazy" decoding="async"')||'<span class="poster-placeholder">'+esc(f.title)+'</span>'}${s==='none'?'':`<span class="badge ${s}">${esc(labels[s])}</span>`}${averageBadge(f.id)}</button><div class="card-body"><button class="card-title" data-film="${f.id}">${esc(f.title)}</button><div class="meta">${esc(f.year||'Год уточняется')} · ${seriesPartsLabel(f)||(f.type==='Фильм'?'Фильм':f.episodes?f.episodes+' сер.':'Сериал')} · ${esc(f.genres[0]||'')}</div><div class="chatter"><span class="mini-avatars">${people.map(avatar).join('')}</span><span>${cs.length?'💬 '+cs.length:'Без обсуждения'}</span></div></div></article>`
+    return `<article class="card"><button class="poster-link" data-film="${f.id}" aria-label="Открыть ${esc(f.title)}">${posterImg(f,f.title,'loading="lazy" decoding="async"')||'<span class="poster-placeholder">'+esc(f.title)+'</span>'}${s==='none'?'':`<span class="badge ${s}">${esc(labels[s])}</span>`}${averageBadge(f.id)}</button><div class="card-body"><button class="card-title" data-film="${f.id}">${esc(f.title)}</button><div class="meta">${esc(f.year||'Год уточняется')} · ${seriesPartsLabel(f)||(f.type==='Фильм'?'Фильм':f.episodes?f.episodes+' сер.':'Сериал')} · ${esc(f.genres[0]||'')}</div><div class="chatter"><span class="mini-avatars">${people.map(avatar).join('')}</span><span>${cs.length?'💬 '+cs.length:'Без обсуждения'}</span></div></div></article>`
 }
 function appendGrid(){
   const grid=$('#grid'),more=$('#catalog-more');if(!grid||!more)return;
@@ -451,7 +456,7 @@ function seriesPartsMarkup(f){
   return '<section class="panel series-parts" aria-label="Части сериала"><h2>Части сериала</h2><ul class="series-parts-list">'+info.parts.map(p=>'<li><strong>Часть '+esc(p.number)+' — '+esc(partEpisodeLabel(p.episodes))+' ('+esc(p.year)+')</strong><time datetime="'+esc(p.released)+'">'+esc(p.released.split('-').reverse().join('.'))+'</time></li>').join('')+'</ul><div class="source-links">'+external(info.source,'Netflix: даты выхода')+external(info.episodesSource,'Netflix: количество серий')+'</div></section>';
 }
 function detailPosterMarkup(f){
- const image=img(f.poster,'','class="detail-poster"');
+ const image=posterImg(f,'','class="detail-poster"');
  return image?'<button type="button" class="detail-poster-trigger" data-detail-poster="'+esc(f.id)+'" aria-label="'+esc('Увеличить постер: '+f.title)+'" aria-haspopup="dialog">'+image+photoZoomMarkup+'</button>':'';
 }
 function detailPosterStill(f){
@@ -463,9 +468,9 @@ function detailPosterStill(f){
  let provider='Источник указан в карточке';
  try{
   const host=new URL(original).hostname;
-  provider=host==='static.tvmaze.com'?'TVmaze':host==='image.tmdb.org'?'TMDB':host;
+  provider=host==='static.tvmaze.com'?'TVmaze':host==='image.tmdb.org'?'TMDB':host==='img.its-new.co.kr'?'NEW':host;
  }catch{}
- return {url:preview||original,full:original,caption:'Постер · '+f.title,sourceLabel:provider};
+ return {url:preview||original,full:original,caption:'Постер · '+f.title,sourceLabel:provider,fallback:imageUrl(f.imageSources?.posterFallback),fallbackSourceLabel:'TMDB'};
 }
 function renderDetail(f){
   const s=getStatus(state,f.id);
@@ -710,7 +715,7 @@ function acceptDrive(){
   let nameRequested=false;
   drive.connect({requestName:()=>{nameRequested=true;return requestDriveName()},chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.39 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.40 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{
     if($('#drive-error')&&!(nameRequested&&error.code==='CANCELED'&&!modal.open)){
       $('#drive-connect-options').hidden=false;$('#drive-join-step').innerHTML='';$('#drive-error').textContent=error.code==='CANCELED'?'Выбор таблицы отменён. Попробуйте ещё раз.':error.message;
@@ -729,7 +734,7 @@ function leaveDrive(){
   clearFeedbackDrafts();wishReplyDrafts.clear();wishFollowupDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.39';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.40';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -947,7 +952,7 @@ function updateGallery(){
   const stills=galleryFilm?.stills||[],im=stills[galleryIndex];if(!im)return;
   const image=$('#large-image'),source=$('#large-source'),uhdSource=$('#uhd-source'),full=imageUrl(im.full||im.url),large=imageUrl(im.large||''),uhd=imageUrl(im.uhd||'');
   if(uhd)uhdSource.srcset=uhd;else uhdSource.removeAttribute('srcset');
-  image.classList.remove('image-error');image.dataset.fallback=localImageUrl(im.full)||localImageUrl(im.url)||'';delete image.dataset.retried;if(large)source.srcset=large;else source.removeAttribute('srcset');image.src=full||'';image.alt=im.caption;
+  image.classList.remove('image-error');image.dataset.fallback=localImageUrl(im.full)||localImageUrl(im.url)||imageUrl(im.fallback)||'';image.dataset.fallbackCaption=im.fallbackSourceLabel?im.caption+' · '+im.fallbackSourceLabel:'';delete image.dataset.retried;if(large)source.srcset=large;else source.removeAttribute('srcset');image.src=full||'';image.alt=im.caption;
   $('#image-caption').textContent=im.caption+' · '+(im.sourceLabel||'TVmaze');$('#image-count').textContent=(galleryIndex+1)+' / '+stills.length;
   lightbox.querySelectorAll('.gallery-arrow').forEach(b=>b.hidden=stills.length<2);
 }
@@ -963,7 +968,7 @@ function setImageGalleryMode(mode){
 }
 function openGallery(f,i,trigger,mode='frames'){galleryFilm=f;galleryIndex=i;lastFocus=trigger;setImageGalleryMode(mode);updateGallery();lightbox.showModal();lightbox.querySelector('[data-close-image]').focus()}
 function moveGallery(delta){if(!galleryFilm||!lightbox.open)return;const n=galleryFilm.stills.length;galleryIndex=(galleryIndex+delta+n)%n;updateGallery()}
-lightbox.addEventListener('close',()=>{galleryFilm=null;frameTouch=null;$('#large-source').removeAttribute('srcset');$('#uhd-source').removeAttribute('srcset');$('#large-image').removeAttribute('src');delete $('#large-image').dataset.fallback;delete $('#large-image').dataset.retried;setImageGalleryMode('frames');lastFocus?.focus?.()});
+lightbox.addEventListener('close',()=>{galleryFilm=null;frameTouch=null;$('#large-source').removeAttribute('srcset');$('#uhd-source').removeAttribute('srcset');$('#large-image').removeAttribute('src');delete $('#large-image').dataset.fallback;delete $('#large-image').dataset.fallbackCaption;delete $('#large-image').dataset.retried;setImageGalleryMode('frames');lastFocus?.focus?.()});
 lightbox.addEventListener('click',e=>{if(e.target===lightbox)lightbox.close()});
 lightbox.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();moveGallery(e.key==='ArrowLeft'?-1:1)}});
 const stage=$('.gallery-stage',lightbox);
@@ -979,8 +984,9 @@ document.addEventListener('error',e=>{
   return;
  }
  if(image.id==='large-image'&&lightbox.open&&image.dataset.fallback&&!image.dataset.retried){
-  image.dataset.retried='1';$('#large-source').removeAttribute('srcset');$('#uhd-source').removeAttribute('srcset');image.src=image.dataset.fallback;return;
+  image.dataset.retried='1';$('#large-source').removeAttribute('srcset');$('#uhd-source').removeAttribute('srcset');if(image.dataset.fallbackCaption)$('#image-caption').textContent=image.dataset.fallbackCaption;image.src=image.dataset.fallback;return;
  }
+ const posterFallback=imageUrl(image.dataset.posterFallback);if(posterFallback){delete image.dataset.posterFallback;image.src=posterFallback;return}
  image.classList.add('image-error');
 },true);
 let trailerTrigger=null;
@@ -1005,10 +1011,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.39 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.40 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.39 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.40 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

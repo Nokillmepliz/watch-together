@@ -99,7 +99,7 @@ test('The Witch sequel is separate from the 2018 film and uses verified remote i
  assert.equal(first.title,'Ведьма');assert.equal(first.year,2018);assert.equal(first.runtime,125);
  assert.equal(second.title,'Эксперимент «Ведьма»');assert.equal(second.year,2022);assert.equal(second.runtime,137);assert.equal(second.type,'Фильм');assert.equal(second.episodes,1);
  assert.equal(second.source,'https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20224882');
- assert.equal(second.imageSources.posterOriginalWidth,2000);assert.equal(second.imageSources.posterOriginalHeight,3000);
+ assert.equal(second.imageSources.posterOriginalWidth,2000);assert.equal(second.imageSources.posterOriginalHeight,2860);assert.equal(new URL(second.poster).hostname,'img.its-new.co.kr');assert.equal(second.poster,second.imageSources.poster);
  assert.equal(second.imageSources.backdropOriginalWidth,3840);assert.equal(second.imageSources.backdropOriginalHeight,2160);
  assert.deepEqual(second.stills.map(s=>[s.nativeWidth,s.nativeHeight]),[[3840,2160],[3840,2160],[2741,1542],[2000,1125],[2000,1125]]);
  for(const s of second.stills){assert.match(s.url,/^https:\/\/image\.tmdb\.org\/t\/p\/w300\//);assert.match(s.full,/^https:\/\/image\.tmdb\.org\/t\/p\/original\//)}
@@ -146,6 +146,7 @@ test('Sweet Home is one complete 26-episode series with actual scenes from all t
  assert.equal(f.title,'Милый дом');assert.equal(f.year,'2020–2024');assert.equal(f.episodes,26);assert.equal(f.runtime,58);
  for(const season of ['сезон 1 — 10 серий (2020)','сезон 2 — 8 серий (2023)','сезон 3 — 8 серий (2024)']) assert.ok(f.description.includes(season));
  assert.equal(f.imageSources.posterOriginalWidth,2000);assert.equal(f.imageSources.posterOriginalHeight,3000);
+ assert.equal(new URL(f.poster).hostname,'static.tvmaze.com');assert.equal(f.poster,f.imageSources.poster);
  assert.equal(f.imageSources.backdropOriginalWidth,2048);assert.equal(f.imageSources.backdropOriginalHeight,1152);
  assert.equal(f.stills.length,5);assert.equal(new Set(f.stills.map(s=>s.full)).size,5);
  for(const s of f.stills){assert.equal(s.nativeWidth,1920);assert.equal(s.nativeHeight,1080);assert.match(s.full,/^https:\/\/static\.tvmaze\.com\//);assert.ok(!s.uhd)}
@@ -169,4 +170,9 @@ test('Crash Course in Romance has one exact 16-episode catalogue card and five d
  assert.deepEqual(f.stills.map(s=>[s.nativeWidth,s.nativeHeight]),[[3840,2160],[3392,1908],[1920,1080],[1920,1080],[1920,1080]]);
  for(const s of f.stills){assert.match(s.full,/^https:\/\/image\.tmdb\.org\//)}
  assert.equal(trailers[f.id],'M0roNIisQ5w');assert.deepEqual(confirmedWatchLinks(f.id).map(x=>x.label),['Netflix']);
+});
+
+test('only the two reported source-hosted posters receive one alternate TMDB retry',()=>{
+ assert.deepEqual(catalog.filter(f=>f.posterFallback).map(f=>f.id).sort(),['46570','9615173']);
+ for(const f of catalog.filter(f=>f.posterFallback)){assert.notEqual(new URL(f.poster).hostname,new URL(f.posterFallback).hostname);assert.match(f.posterFallback,/^https:\/\/image\.tmdb\.org\/t\/p\/w500\//);assert.match(f.imageSources.posterFallback,/^https:\/\/image\.tmdb\.org\/t\/p\/original\//)}
 });
