@@ -1,6 +1,8 @@
 // Exact public catalog stills and four pilot actor images only; no private/auth/page URLs.
 import {catalog} from '../catalog.js';
 import {pilotActors} from '../actor-data.js';
+import {actorDirectory,actorCatalogMembers} from '../actor-index.js';
+const expandedActors=await Promise.all(actorDirectory.map(a=>import('../actor-profiles/'+a.id+'.js').then(m=>m.default)));
 import {actorCreditInCatalog} from '../actor-filmography.js';
 import {actorCreditCasts} from '../actor-credit-casts.js';
 import {exactCreditKey} from '../actor-favorites.js';
@@ -31,13 +33,14 @@ function addActorImage(value){
   if(tmdb||tvmaze)remote.add(u.href)
  }catch{}
 }
-for(const actor of pilotActors){
+for(const rows of Object.values(actorCatalogMembers))for(const person of rows)addActorImage(person.rolePhoto);
+for(const actor of [...pilotActors,...expandedActors]){
  addActorImage(actor.portrait);addActorImage(actor.rolePhoto);
  for(const credit of actor.credits){
-  const own=actorCreditInCatalog(credit,catalog),entry=actorCreditCasts[exactCreditKey(credit)];
+  const own=actorCreditInCatalog(credit,catalog),entry=actor.creditCasts?.[exactCreditKey(credit)]||actorCreditCasts[exactCreditKey(credit)];
   if(own){addActorImage(own.poster);addActorImage(own.posterFallback);continue}
   addActorImage(entry?.posterUrl||credit.poster);
-  addActorImage(credit.poster);
+  addActorImage(credit.poster);addActorImage(credit.posterOriginal);
   addActorImage(entry?.posterAudit?.original);
   for(const record of entry?.posterAlternatives||[])addActorImage(record?.url)
  }

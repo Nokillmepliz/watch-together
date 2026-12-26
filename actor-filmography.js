@@ -1,4 +1,5 @@
 // Canonical actor credits and one-click wish helpers, independent of UI/account state.
+import {actorWorkAliases} from './actor-index.js?v=0.5.52';
 export const actorRoleLabels=Object.freeze({
  lead:'Главная роль',main:'В основном составе',support:'Второстепенная роль',unknown:'Роль не уточнена',guest:'Эпизодическая роль'
 });
@@ -11,7 +12,7 @@ export function actorCreditInCatalog(c,films){
  const kindMatches=f=>c.kind==='movie'?f.type==='Фильм':f.type!=='Фильм'&&f.type!=='Шоу';
  // Verified provider identity is stronger than a title; never equate TVmaze
  // season IDs or an unrelated numeric film ID with a show ID.
- const official=films.filter(f=>kindMatches(f)&&((c.provider==='tvmaze'&&new RegExp('^https://(?:www\\.)?tvmaze\\.com/shows/'+c.id+'(?:/|$)').test(f.source||''))||(c.provider==='kofic'&&koficSourceId(f.source)===c.id)));
+ const official=films.filter(f=>kindMatches(f)&&((actorWorkAliases[f.id]?.source===f.source&&actorWorkAliases[f.id]?.kind===c.kind&&actorWorkAliases[f.id]?.key===c.key)||(c.provider==='tvmaze'&&new RegExp('^https://(?:www\\.)?tvmaze\\.com/shows/'+c.id+'(?:/|$)').test(f.source||''))||(c.provider==='kofic'&&koficSourceId(f.source)===c.id)));
  if(official.length===1)return official[0];
  if(official.length>1)return null;
  if(!yearOf(c))return null;
@@ -39,7 +40,8 @@ export function actorWishKey(text){
 }
 export function actorWishText(credit,actorName=''){
  const kind=credit.kind==='movie'?'фильм':'сериал';
- const t='Из фильмографии: '+credit.title+(credit.year?' ('+credit.year+')':'')+' — Южная Корея, '+kind+'.'+(actorName?' Актёр: '+actorName+'.':'')+'\nИсточник: '+credit.url;
+ const country=credit.country||'Южная Корея';
+ const t='Из фильмографии: '+credit.title+(credit.year?' ('+credit.year+')':'')+' — '+country+', '+kind+'.'+(actorName?' Актёр: '+actorName+'.':'')+'\nИсточник: '+credit.url;
  return actorWishKey(t)===credit.key?t:null;
 }
 export const pendingActorWish=(wishes,key)=>!!key&&(wishes||[]).some(w=>w.category!=='feedback'&&w.state==='pending'&&actorWishKey(w.text)===key);

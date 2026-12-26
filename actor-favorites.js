@@ -1,11 +1,13 @@
-// The four verified pilot profiles only. Guest preferences are intentionally
+// The verified actor directory. Guest preferences are intentionally
 // outside the shared state and are never uploaded/imported on Google sign-in.
+import {actorDirectory,actorWorkAliases} from './actor-index.js?v=0.5.52';
 export const PILOT_FAVORITE_IDS=Object.freeze(['81987','107469','113858','84623']);
-const allowedIds=new Set(PILOT_FAVORITE_IDS);
+const allIds=Object.freeze([...new Set([...PILOT_FAVORITE_IDS,...actorDirectory.map(a=>a.id)])]);
+const allowedIds=new Set(allIds);
 export const GUEST_FAVORITES_KEY='watch-together-guest-actor-favorites-v1';
 export const isPilotFavoriteId=id=>typeof id==='string'&&allowedIds.has(id);
 export function normalizeFavoriteIds(ids){
- return Array.isArray(ids)?PILOT_FAVORITE_IDS.filter(id=>ids.includes(id)):[];
+ return Array.isArray(ids)?allIds.filter(id=>ids.includes(id)):[];
 }
 export function readGuestFavorites(storage){
  try{return normalizeFavoriteIds(JSON.parse(storage?.getItem(GUEST_FAVORITES_KEY)))}catch{return []}
@@ -40,12 +42,15 @@ export function exactCreditKey(credit){
 }
 export function exactFilmKey(film){
  if(!film||!['Фильм','Дорама','Сериал'].includes(film.type))return null;
- return favoriteWorkKey(film.source,film.type==='Фильм'?'movie':'series');
+ const key=favoriteWorkKey(film.source,film.type==='Фильм'?'movie':'series');
+ if(key)return key;
+ const alias=actorWorkAliases[film.id];
+ return alias?.source===film.source&&alias?.kind===(film.type==='Фильм'?'movie':'series')&&/^(tvmaze|kofic):[0-9]{1,20}$/.test(alias.key)?alias.key:null;
 }
 function favoriteActorsForKey(key,actors,ids){
  if(!key)return [];
  const keys=new Set(normalizeFavoriteIds(ids));
- return (actors||[]).filter(a=>keys.has(a.id)&&Array.isArray(a.credits)&&a.credits.some(c=>exactCreditKey(c)===key));
+ return (actors||[]).filter(a=>keys.has(a.id)&&(Array.isArray(a.credits)&&a.credits.some(c=>exactCreditKey(c)===key)||Array.isArray(a.workKeys)&&a.workKeys.includes(key)));
 }
 // Exact work-level credit, not a claim that two anthology guest actors appeared together.
 export const isAnthologyCredit=credit=>['tvmaze:28689','tvmaze:28708'].includes(exactCreditKey(credit));

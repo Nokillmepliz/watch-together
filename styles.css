@@ -801,3 +801,8 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .presence-setting .smallbtn{justify-self:start}
 @media(max-width:760px){.partner-presence{width:30px;height:30px;margin:0}.profile .partner-presence .avatar{width:28px;height:28px;font-size:13px}.partner-presence .presence-dot{width:10px;height:10px}}
 @media(max-width:340px){.partner-presence{width:26px;height:26px}.profile .partner-presence .avatar{width:24px;height:24px}.top-inner .profile:has(.partner-presence:not([hidden])){gap:4px}}
+/* Authoritative actor links use the same visual language as the four pilot profiles. */
+.actor-cast-unlinked{display:inline-flex;align-items:center;padding:5px 8px;color:var(--text);font-size:inherit}
+.actor-hero:has(.actor-photo-card):not(:has([data-actor-photo]:is([data-id="81987"],[data-id="107469"],[data-id="113858"],[data-id="84623"]))){
+ background:radial-gradient(ellipse at 9% 12%,rgba(var(--actor-person-color,92,81,109),.28),transparent 65%),var(--surface);
+}

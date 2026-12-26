@@ -4,6 +4,8 @@ import {readFileSync} from 'node:fs';
 import {createHash,webcrypto} from 'node:crypto';
 import {catalog} from '../catalog.js';
 import {pilotActors} from '../actor-data.js';
+import {actorDirectory,actorCatalogMembers} from '../actor-index.js';
+const expandedActors=await Promise.all(actorDirectory.map(a=>import('../actor-profiles/'+a.id+'.js').then(m=>m.default)));
 import {actorCreditInCatalog} from '../actor-filmography.js';
 import {actorCreditCasts} from '../actor-credit-casts.js';
 import {exactCreditKey} from '../actor-favorites.js';
@@ -21,12 +23,13 @@ test('still cache allowlist contains exact public catalog variants only and loca
       (u.host==='static.tvmaze.com'&&/^\/uploads\/images\/(?:medium_portrait|original_untouched)\/\d+\/\d+\.(?:jpg|jpeg|png|webp)$/i.test(u.pathname))) actorImages.add(u.href);
   }catch{}
  };
- for(const a of pilotActors){
+ for(const rows of Object.values(actorCatalogMembers))for(const person of rows)consider(person.rolePhoto);
+ for(const a of [...pilotActors,...expandedActors]){
   consider(a.portrait);consider(a.rolePhoto);
   for(const c of a.credits){
-   const own=actorCreditInCatalog(c,catalog),entry=actorCreditCasts[exactCreditKey(c)];
+   const own=actorCreditInCatalog(c,catalog),entry=a.creditCasts?.[exactCreditKey(c)]||actorCreditCasts[exactCreditKey(c)];
    if(own){consider(own.poster);consider(own.posterFallback);continue}
-   consider(entry?.posterUrl||c.poster);consider(c.poster);consider(entry?.posterAudit?.original);
+   consider(entry?.posterUrl||c.poster);consider(c.poster);consider(c.posterOriginal);consider(entry?.posterAudit?.original);
    for(const r of entry?.posterAlternatives||[])consider(r?.url)
   }
  }

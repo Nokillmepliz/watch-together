@@ -1,0 +1,42 @@
+import os,subprocess,sys,threading,json
+from pathlib import Path
+from http.server import ThreadingHTTPServer,SimpleHTTPRequestHandler
+from playwright.sync_api import sync_playwright,expect
+ROOT=Path(__file__).resolve().parents[1]
+class H(SimpleHTTPRequestHandler):
+ def __init__(self,*args,**kw):super().__init__(*args,directory=str(ROOT),**kw)
+ def log_message(self,*args):pass
+server=ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=server.serve_forever,daemon=True).start()
+url='http://127.0.0.1:'+str(server.server_port)+'/'
+cases={'81266':('42529','18630'),'84309':('3199','45540'),'162892':('42756','51568')}
+with sync_playwright() as pw:
+ b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
+ for width in [390,1440,2048]:
+  for actor,(f1,f2) in cases.items():
+   page=b.new_page(viewport={'width':width,'height':900})
+   errors=[];requests=[];page.on('pageerror',lambda e:errors.append(str(e)));page.on('request',lambda r:requests.append(r.url))
+   page.route('https://**/*',lambda r:r.abort())
+   page.goto(url+'#film/'+f1)
+   assert not any('/actor-profiles/' in u for u in requests)
+   page.locator('[data-actor="'+actor+'"]').click()
+   expect(page.locator('[data-actor-favorite]')).to_have_attribute('data-actor-favorite',actor)
+   assert '?from='+f1 in page.url
+   assert page.locator('.actor-credit').count()>=10
+   portrait=page.locator('.actor-portrait img').get_attribute('src')
+   role1=page.locator('.actor-character-photo img').get_attribute('src')
+   expect(page.locator('.detail-top .back')).to_have_attribute('data-film',f1)
+   page.locator('[data-actor-favorite]').click()
+   expect(page.locator('[data-actor-favorite]')).to_have_attribute('aria-pressed','true')
+   page.goto(url+'#film/'+f2)
+   page.locator('[data-actor="'+actor+'"]').click()
+   expect(page.locator('[data-actor-favorite]')).to_have_attribute('aria-pressed','true')
+   assert '?from='+f2 in page.url
+   assert page.locator('.actor-portrait img').get_attribute('src')==portrait
+   assert page.locator('.actor-character-photo img').get_attribute('src')!=role1
+   expect(page.locator('.detail-top .back')).to_have_attribute('data-film',f2)
+   assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
+   assert not errors,errors
+   page.close()
+ b.close()
+server.shutdown()
+print('Three new real profiles × three widths: contextual source, same favorite and portrait, lazy fetch, no overflow PASS')
