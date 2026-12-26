@@ -14,6 +14,8 @@ test('public release notes are ordered, dated, neutral, and never include a futu
  assert.equal(releasesThrough('0.5.41')[0].version,'0.5.41');
  assert.equal(releasesThrough('0.5.42')[0].version,'0.5.42');
  assert.equal(releasesThrough('0.5.43')[0].version,'0.5.43');
+ assert.equal(releasesThrough('0.5.44')[0].version,'0.5.44');
+ assert.equal(releasesThrough('0.5.45')[0].version,'0.5.45');
  assert.deepEqual(releasesThrough('bad'),[]);
  assert.ok(releaseHistory.every(r=>/^\d{4}-\d{2}-\d{2}$/.test(r.date)&&r.changes.length&&r.title));
  assert.ok(!JSON.stringify(releaseHistory).includes('actorId'));

@@ -1,5 +1,7 @@
 import {showParticipants} from './participant-data.js?v=0.5.31';
 import {newCatalog} from './catalog-added.js?v=0.5.28';
+import {russianCastName} from './cast-names.js?v=0.5.45';
+import {cardDetails} from './catalog-details.js?v=0.5.45';
 // Демонстрационные данные TVmaze (CC BY-SA), русские описания адаптированы.
 export const catalog = [
   {
@@ -2703,14 +2705,25 @@ export const catalog = [
       }
     ]
   },
-  ...newCatalog
+  ...newCatalog.map(f=>({...f}))
 ];
 
-// A participant is not an actor credit. Preserve distinct season groups while
-// the flat immutable-name list continues to power the existing catalogue search.
+// Deduplicate credits by source name, never by transliteration. Returning
+// contestants still appear in each season. Keep old spellings for search.
 for(const f of catalog){
- const roster=showParticipants[f.id];
- if(f.type==='Шоу'&&roster){f.cast=[...roster.cast];f.participantGroups=roster.groups;}
+  const details=cardDetails[f.id];
+  if(details?.description)f.description=details.description;
+  if(details?.runtime)f.runtime=details.runtime;
+  const roster=f.type==='Шоу'&&showParticipants[f.id];
+  if(roster){
+    f.participantGroups=roster.groups.map(group=>({
+      ...group,names:group.names.map(russianCastName)
+    }));
+  }
+  const credits=roster?roster.cast:[...f.cast,...(details?.additionalCast??[])];
+  const originals=[...new Set(credits)];
+  f.cast=originals.map(russianCastName);
+  f.castAliases=originals.filter((name,i)=>name!==f.cast[i]);
 }
 
 // Verified publication order, newest first. Prepend only IDs of newly published
