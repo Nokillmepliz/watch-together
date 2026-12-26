@@ -291,3 +291,17 @@ test('Song Joong Ki and Lee Jin Wook exact filmography, season scopes and new Ta
  assert.equal(actorCreditInCatalog(a.credits.find(c=>c.id==='20224882'),catalog)?.id,'9615173');
  for(const [x,ids] of [[a,['9426','9615173']],[b,['9426','67633','91309']]])for(const id of ids)assert.ok(actorCatalogMembers[id].some(m=>m.actorId===x.id&&m.rolePhoto),id);
  });
+
+test('four additional identities, exact movie releases, scoped seasons and contexts',async()=>{
+ const [a,b,c,d]=await Promise.all(['83273','86225','184074','376615'].map(loadActor));
+ assert.deepEqual([a.credits.length,b.credits.length,c.credits.length,d.credits.length],[15,14,12,10]);
+ assert.deepEqual([a.koficPersonId,b.koficPersonId,c.koficPersonId,d.koficPersonId],['20121744','20215506','20389527','20405247']);
+ assert.ok(!a.credits.some(x=>['20223902','20256188'].includes(x.id)));
+ assert.ok(b.credits.some(x=>x.id==='20159647'&&x.roleKind==='guest'));
+ assert.ok(c.credits.some(x=>x.id==='20205252'&&x.year===2020));
+ assert.ok(c.creditCasts['tvmaze:78050'].scope.includes('втором сезонах'));
+ assert.ok(c.creditCasts['tvmaze:56626'].scope.includes('втором сезоне'));
+ assert.ok(d.creditCasts['tvmaze:62248'].scope.includes('второй части'));
+ assert.equal(d.credits.find(x=>x.id==='20250875').year,2026);
+ for(const [x,ids] of [[a,['18853','65508','89784']],[b,['71229','89480']],[c,['38716','42529','52959','56626','78050','83378']],[d,['62248','64231','64232','85359']]])for(const id of ids)assert.ok(actorCatalogMembers[id].some(m=>m.actorId===x.id&&m.rolePhoto),id);
+});
