@@ -10,6 +10,7 @@ class H(SimpleHTTPRequestHandler):
 server=ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=server.serve_forever,daemon=True).start()
 url='http://127.0.0.1:'+str(server.server_port)+'/'
 cases=[
+ ('46325','84223','Ли Син Ун',True),
  ('9435366','115254','Мин Чхон Сан',False),
  ('45540','84215','Новый повар',False),
  ('33840','170053','Ли Гван Иль',False),
