@@ -252,3 +252,14 @@ test('Song Joong Ki and Lee Jin Wook exact filmography, season scopes and new Ta
   assert.ok(actorCatalogMembers[id].some(m=>m.actorId===a.id&&m.rolePhoto),id);
  }
 });
+
+ test('Yeo Jin Goo and Son Ye Jin verified identities, separate Apples, cinema context',async()=>{
+ const a=await loadActor('75768'),b=await loadActor('81845');
+ assert.deepEqual([a.credits.length,b.credits.length],[43,33]);
+ assert.deepEqual([a.koficPersonId,b.koficPersonId],['10049790','10036883']);
+ assert.ok(a.credits.some(c=>c.id==='20110019')&&a.credits.some(c=>c.id==='20050086'));
+ assert.equal(a.creditDetails['tvmaze:49929'].roleKind,'guest');
+ assert.ok(!b.credits.some(c=>c.id==='20265223'||c.id==='20166821'));
+ assert.equal(actorCreditInCatalog(b.credits.find(c=>c.id==='20030003'),catalog)?.id,'942190');
+ for(const [x,ids] of [[a,['42529','52863']],[b,['35256','42756','942190']]])for(const id of ids)assert.ok(actorCatalogMembers[id].some(m=>m.actorId===x.id&&m.rolePhoto),id);
+ });
