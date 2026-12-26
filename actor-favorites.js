@@ -1,6 +1,6 @@
 // The verified actor directory. Guest preferences are intentionally
 // outside the shared state and are never uploaded/imported on Google sign-in.
-import {actorDirectory,actorWorkAliases} from './actor-index.js?v=0.5.91';
+import {actorDirectory,actorWorkAliases} from './actor-index.js?v=0.5.92';
 export const PILOT_FAVORITE_IDS=Object.freeze(['81987','107469','113858','84623']);
 const allIds=Object.freeze([...new Set([...PILOT_FAVORITE_IDS,...actorDirectory.map(a=>a.id)])]);
 const allowedIds=new Set(allIds);
@@ -42,6 +42,7 @@ export function favoriteWorkKey(source,kind){
   if(kind==='movie'&&u.hostname==='www.filmmakers.co.kr'&&u.pathname==='/movie/19960008'&&!u.search&&!u.hash)return 'kofic:19960008';
   if(kind==='movie'&&u.hostname==='www.filmmakers.co.kr'&&u.pathname==='/movie/20251543'&&!u.search&&!u.hash)return 'kofic:20251543';
   if(kind==='movie'&&u.hostname==='www.filmmakers.co.kr'&&u.pathname==='/movies/en/20090318'&&!u.search&&!u.hash)return 'kofic:20090318';
+  if(kind==='movie'&&u.hostname==='www.filmmakers.co.kr'&&u.pathname==='/movie/20256161'&&!u.search&&!u.hash)return 'kofic:20256161';
  }catch{}
  return null;
 }
