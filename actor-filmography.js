@@ -1,5 +1,5 @@
 // Canonical actor credits and one-click wish helpers, independent of UI/account state.
-import {actorWorkAliases} from './actor-index.js?v=0.5.81';
+import {actorWorkAliases} from './actor-index.js?v=0.5.82';
 export const actorRoleLabels=Object.freeze({
  lead:'Главная роль',main:'В основном составе',support:'Второстепенная роль',unknown:'Роль не уточнена',guest:'Эпизодическая роль'
 });
