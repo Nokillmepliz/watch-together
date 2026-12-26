@@ -20,7 +20,11 @@ test('actor-specific plot metadata references real pilot credits and verifiable 
    for(const prop of ['synopsis','roleName','roleDetail']){
     if(prop in detail) assert.equal(typeof detail[prop],'string',`${actorId}/${key} ${prop}`);
    }
-   assert.ok(!('roleKind' in detail),'role type remains sourced from the verified credits');
+   if('roleKind' in detail){
+    assert.ok(['lead','main','support','guest','unknown'].includes(detail.roleKind),'valid role type');
+    assert.ok(detail.roleSources?.length,'role type override requires a distinct verified role source');
+    for(const source of detail.roleSources){assert.ok(source.label);assert.equal(new URL(source.url).protocol,'https:');assert.ok(detail.sources.some(x=>x.url===source.url));}
+   }
   }
  }
 });

@@ -12,10 +12,11 @@ import {DriveSyncClient,createDrivePoller,validAvatar,validPrivateIcon} from './
 import {MAX_ATTACHMENT_BYTES,MAX_ATTACHMENTS,attachmentName,imageSignature,feedbackAttachmentRefs} from './feedback.js?v=0.5.27';
 import {DESCRIPTION_SIZE_KEY,readDescriptionSize,saveDescriptionSize} from './preferences.js?v=0.5.19';
 import {pilotActors,actorCastByFilm} from './actor-data.js?v=0.5.39';
-import {actorCreditDetails} from './actor-credit-details.js?v=0.5.39';
+import {actorCreditDetails} from './actor-credit-details.js?v=0.5.48';
+import {actorCreditCasts} from './actor-credit-casts.js?v=0.5.48';
 import {actorRoleLabels,actorCreditInCatalog,sortActorCredits,actorWishText,pendingActorWish} from './actor-filmography.js?v=0.5.39';
-import {GUEST_FAVORITES_KEY,readGuestFavorites,writeGuestFavorites,setFavoriteId,normalizeFavoriteIds,favoriteActorsForCredit,favoriteActorsForFilm,favoriteActorForCastName,isAnthologyCredit} from './actor-favorites.js?v=0.5.39';
-import {releasesThrough,formatReleaseAttribution} from './release-history.js?v=0.5.47';
+import {GUEST_FAVORITES_KEY,readGuestFavorites,writeGuestFavorites,setFavoriteId,normalizeFavoriteIds,favoriteActorsForCredit,favoriteActorsForFilm,favoriteActorForCastName,isAnthologyCredit,exactFilmKey,exactCreditKey} from './actor-favorites.js?v=0.5.39';
+import {releasesThrough,formatReleaseAttribution} from './release-history.js?v=0.5.48';
 // Separate Watch Together OAuth project. Do not copy QuietDay configuration.
 // Public OAuth client ID, website/API-restricted Picker key and separate project number.
 const drive=new DriveSyncClient({clientId:"96837150940-efq1sgmas57brb1fdft4lbhnobone88q.apps.googleusercontent.com",apiKey:"AIzaSyAikxTXRLpNAC7-Z5Ni0ujOyTEzk41Y72k",appId:"96837150940",filmIds:catalog.map(f=>f.id)});
@@ -489,14 +490,31 @@ function eveFavoriteHeading(count){
  const label=count===1?'1 любимый актёр':count+' любимых актёра';
  return '<strong class="actor-cast-heading">В ролях <span class="favorite-cast-count"><span aria-hidden="true">·</span><span class="actor-favorite-mark" aria-hidden="true">'+favoriteHeart+'</span><span>'+esc(label)+'</span></span></strong>';
 }
+// Use only exact provider work credits to complete the visible catalog cast.
+const allPilotCastIds=pilotActors.map(a=>a.id);
+function verifiedCatalogCast(f){
+ const confirmed=favoriteActorsForFilm(f,pilotActors,allPilotCastIds);
+ const mapped=actorCastByFilm[f.id],seen=new Set(),members=[];
+ const add=(name,actorId=null)=>{
+  if(typeof name!=='string'||!name.trim())return;
+  if(actorId&&seen.has(actorId))actorId=null;
+  if(actorId)seen.add(actorId);
+  members.push({name,actorId});
+ };
+ if(mapped)for(const id of mapped){const a=actorById(id);if(a)add(a.name,a.id)}
+ else for(const name of f.cast||[]){const a=favoriteActorForCastName(name,confirmed);add(name,a?.id||null)}
+ for(const a of confirmed)if(!seen.has(a.id))add(a.name,a.id);
+ return members;
+}
 function actorLine(f){
  if(f.type==='Шоу'&&f.participantGroups?.length){
   const count=f.participantGroups.reduce((total,g)=>total+g.names.length,0);
   return '<div class="actor-line"><strong>Участники:</strong> '+esc(count)+(count!==f.cast.length?' записей по сезонам':'')+' <button type="button" class="actor-link participant-link" data-show-participants>Список участников <span aria-hidden="true">↓</span></button></div>';
  }
  const ids=actorCastByFilm[f.id],favIds=currentActorFavorites(),favorites=favIds?favoriteActorsForFilm(f,pilotActors,favIds):[];
- if(ids){const actors=ids.map(actorById).filter(Boolean);const header=f.id==='61812'?eveFavoriteHeading(actors.filter(a=>favorites.some(x=>x.id===a.id)).length):'<strong>В ролях:</strong>';return '<div class="actor-line actor-line-pilot">'+header+'<div class="actor-cast-links">'+actors.map(a=>'<button type="button" class="actor-link" data-actor="'+esc(a.id)+'" aria-label="Фильмография '+esc(a.name)+'">'+esc(a.name)+(favorites.some(x=>x.id===a.id)?favoriteMark:'')+' <span aria-hidden="true">↗</span></button>').join('')+'</div></div>'}
- return f.cast.length?'<div class="actor-line"><strong>'+(f.type==='Шоу'?'Участники:':'В ролях:')+'</strong> '+f.cast.map(name=>esc(name)+(favoriteActorForCastName(name,favorites)?favoriteMark:'')).join(', ')+'</div>':f.type==='Шоу'?'':'<div class="actor-line"><strong>В ролях:</strong> Уточняется</div>';
+ const cast=verifiedCatalogCast(f),marked=new Set(favorites.map(a=>a.id));
+ if(ids){const header=f.id==='61812'?eveFavoriteHeading(cast.filter(a=>marked.has(a.actorId)).length):'<strong>В ролях:</strong>';return '<div class="actor-line actor-line-pilot">'+header+'<div class="actor-cast-links">'+cast.map(a=>'<button type="button" class="actor-link" data-actor="'+esc(a.actorId)+'" aria-label="Фильмография '+esc(a.name)+'">'+esc(a.name)+(marked.has(a.actorId)?favoriteMark:'')+' <span aria-hidden="true">↗</span></button>').join('')+'</div></div>'}
+ return cast.length?'<div class="actor-line"><strong>'+(f.type==='Шоу'?'Участники:':'В ролях:')+'</strong> '+cast.map(a=>esc(a.name)+(marked.has(a.actorId)?favoriteMark:'')).join(', ')+'</div>':f.type==='Шоу'?'':'<div class="actor-line"><strong>В ролях:</strong> Уточняется</div>';
 }
 function favoriteActorLine(f){return (f.id==='61812'?'':favoriteCastBadge(f))+actorLine(f)}
 function actorFavoriteButton(a){
@@ -504,13 +522,65 @@ function actorFavoriteButton(a){
  const title=unavailable?'Подключите Google Диск снова':pressed?'Убрать из избранного':'Добавить в избранное';
  return '<button type="button" class="actor-favorite-button" data-actor-favorite="'+esc(a.id)+'" aria-label="Избранное: '+esc(a.name)+'" aria-pressed="'+pressed+'" title="'+esc(title)+'"'+(unavailable?' disabled':'')+'>'+favoriteHeart+'</button>';
 }
-function favoriteCreditMarkup(c){
- const ids=currentActorFavorites();
- if(ids===null)return '<span class="credit-favorites-unavailable">Избранное доступно после входа</span>';
- const favorites=favoriteActorsForCredit(c,pilotActors,ids);
- return '<span class="credit-favorites-label'+(favorites.length?' has-favorites':'')+'">'+(favorites.length?favoriteMark:'')+
-  'Любимые актёры: '+favorites.length+'</span>'+(favorites.length?'<span class="credit-favorites-names">'+favorites.map(a=>esc(a.name)).join(', ')+'</span>':'')+
-  (favorites.length>1&&isAnthologyCredit(c)?'<small class="credit-favorites-note">В одной антологии, не обязательно в одном эпизоде.</small>':'');
+function sameCreditSource(a,b){
+ try{
+  const x=new URL(a),y=new URL(b);
+  const host=u=>u.hostname.replace(/^www\./,'');
+  if(host(x)!==host(y)||x.pathname.replace(/\/$/,'')!==y.pathname.replace(/\/$/,''))return false;
+  if(host(x)==='koreanfilm.or.kr'&&x.searchParams.get('movieCd'))return x.searchParams.get('movieCd')===y.searchParams.get('movieCd');
+  return x.search===y.search;
+ }catch{return false}
+}
+function verifiedCreditCast(c){
+ const exact=exactCreditKey(c),own=actorCreditInCatalog(c,catalog);
+ if(exact&&own&&exactFilmKey(own)===exact)return {members:verifiedCatalogCast(own),sources:[],note:'',linked:true};
+ if(!exact)return {members:[],sources:[],note:'Актёрский состав не подтверждён.'};
+ const verified=favoriteActorsForCredit(c,pilotActors,allPilotCastIds),entry=actorCreditCasts[exact];
+ const members=[],seen=new Set(),names=new Set();
+ const normal=name=>String(name||'').normalize('NFKC').toLowerCase().replace(/ё/g,'е').replace(/[^\p{L}\p{N}]+/gu,'');
+ for(const row of Array.isArray(entry?.cast)?entry.cast:[]){
+  const name=typeof row?.name==='string'?row.name.trim():typeof row?.original==='string'?row.original.trim():'';
+  if(!name)continue;
+  const personId=String(row.pilotActorId||row.tvmazeId||row.actorId||'').replace(/^tvmaze:/,'');
+  const pilot=verified.find(a=>a.id===personId)||(!personId?favoriteActorForCastName(name,verified):null);
+  const label=pilot?.name||name;
+  if((pilot&&seen.has(pilot.id))||names.has(normal(label)))continue;
+  if(pilot)seen.add(pilot.id);names.add(normal(label));members.push({name:label,actorId:pilot?.id||null});
+ }
+ for(const a of verified)if(!seen.has(a.id)){
+  const existing=members.find(x=>normal(x.name)===normal(a.name));
+  if(existing&&!existing.actorId)existing.actorId=a.id;
+  else if(!existing)members.push({name:a.name,actorId:a.id});
+  seen.add(a.id);
+ }
+ let sources=Array.isArray(entry?.sources)?entry.sources.filter(x=>x?.url&&x?.label):[];
+ if(!sources.length&&entry?.source)sources=[{url:entry.source,label:c.provider==='tvmaze'?'TVmaze: актёрский состав':'KOFIC: актёрский состав'}];
+ sources=sources.filter(x=>!sameCreditSource(x.url,c.url));
+ let note=!entry?.cast?.length?'Другой состав пока не подтверждён.':entry.complete===false||Number(entry.castTotal)>entry.cast.length?'Показан подтверждённый состав; список может быть неполным.':'';
+ if(typeof entry?.scope==='string'&&entry.scope.includes('разные сезоны'))note='Состав включает разные сезоны; роли не обязательно относятся к одному сезону.';
+ if(isAnthologyCredit(c))note='В одной антологии, не обязательно в одном эпизоде.';
+ return {members,sources,note,linked:false,episodeCasts:Array.isArray(entry?.episodeCasts)?entry.episodeCasts:[]};
+}
+function favoriteCreditMarkup(c,verifiedCast=null){
+ const ids=currentActorFavorites(),favorites=ids?new Set(favoriteActorsForCredit(c,pilotActors,ids).map(a=>a.id)):new Set();
+ const {members,sources,note,linked,episodeCasts=[]}=verifiedCast||verifiedCreditCast(c),count=members.filter(a=>favorites.has(a.actorId)).length;
+ const label=count===1?'1 любимый актёр':count+' любимых актёра';
+ const heading='<div class="actor-credit-cast-label credit-favorites-label'+(count?' has-favorites':'')+'"><strong>В ролях'+(count?'':':')+'</strong>'+(count?'<span class="actor-credit-cast-count"><span aria-hidden="true">·</span>'+favoriteMark+'<span>'+esc(label)+'</span></span>':'')+'</div>';
+ const castList=items=>'<ul class="actor-credit-cast-list">'+items.map(a=>'<li class="actor-credit-cast-person">'+esc(a.name)+(favorites.has(a.actorId)?favoriteMark:'')+'</li>').join('')+'</ul>';
+ const visible=linked?members:members.filter((a,i)=>i<6||a.actorId);
+ const more=members.filter(a=>!visible.includes(a));
+ const names=members.length?castList(visible)+(more.length?'<details class="actor-credit-cast-more"><summary>Ещё '+more.length+'</summary>'+castList(more)+'</details>':''):'<p class="credit-favorites-note">Актёрский состав уточняется.</p>';
+ // Anthologies have separate episode casts, never a fictional combined cast.
+ const episodeNames=episodeCasts.length?'<details class="actor-credit-cast-more actor-credit-episode-casts"><summary>Актёры отдельных выпусков</summary>'+episodeCasts.map(ep=>{
+  const members=(Array.isArray(ep.cast)?ep.cast:[]).filter(a=>typeof a.name==='string'&&a.name.trim()).map(a=>{
+   const id=String(a.pilotActorId||a.tvmazeId||a.actorId||'').replace(/^tvmaze:/,'');
+   const confirmed=allPilotCastIds.includes(id)&&favoriteActorsForCredit(c,pilotActors,[id]).length>0;
+   return {name:confirmed?actorById(id)?.name||a.name:a.name,actorId:confirmed?id:null};
+  });
+  return '<div class="actor-credit-episode-cast"><strong>'+esc(ep.title||'Выпуск')+(ep.airdate?' · '+esc(ep.airdate):'')+'</strong>'+castList(members)+(ep.source?external(ep.source,'Источник состава'):'')+'</div>';
+ }).join('')+'</details>':'';
+ const sourceLinks=sources.length?'<div class="actor-credit-cast-source">'+sources.map(x=>external(x.url,x.label)).join('')+'</div>':'';
+ return heading+names+(note?'<small class="credit-favorites-note">'+esc(note)+'</small>':'')+episodeNames+sourceLinks+(ids===null?'<small class="credit-favorites-unavailable">Избранное доступно после входа</small>':'');
 }
 function refreshActorFavorites(){
  const r=route();
@@ -548,7 +618,7 @@ function actorActionMarkup(c){
 }
 function actorCreditPlot(synopsis,sources,unavailable=false){
  if(!synopsis&&!sources?.length&&!unavailable)return '';
- const src=(sources||[]).length?'<div class="actor-credit-detail-sources">'+sources.map(x=>external(x.url,x.label)).join('')+'</div>':'';
+ const src=(sources||[]).length?'<details class="actor-credit-sources-disclosure"><summary>Источники</summary><div class="actor-credit-detail-sources">'+sources.map(x=>external(x.url,x.label)).join('')+'</div></details>':'';
  let text='';
  if(synopsis){
   const words=synopsis.trim().split(/\s+/);
@@ -556,8 +626,8 @@ function actorCreditPlot(synopsis,sources,unavailable=false){
   // word-boundary preview, with the original full description available locally.
   if(synopsis.length>650){
    let preview='';for(const word of words){if((preview+' '+word).length>450)break;preview+=(preview?' ':'')+word}
-   text='<details class="actor-credit-plot"><summary><span class="actor-credit-plot-preview">'+esc(preview)+'…</span><span class="actor-credit-plot-toggle"><span class="plot-more">Подробнее</span><span class="plot-less">Свернуть</span> <span aria-hidden="true">⌄</span></span></summary><p>'+esc(synopsis)+'</p>'+src+'</details>';
-   return '<div class="actor-credit-story"><h4>Сюжет</h4>'+text+'</div>';
+   text='<details class="actor-credit-plot"><summary><span class="actor-credit-plot-preview">'+esc(preview)+'…</span><span class="actor-credit-plot-toggle"><span class="plot-more">Подробнее</span><span class="plot-less">Свернуть</span> <span aria-hidden="true">⌄</span></span></summary><p>'+esc(synopsis)+'</p></details>';
+   return '<div class="actor-credit-story"><h4>Сюжет</h4>'+text+src+'</div>';
   }
   text='<p class="actor-credit-plot-text">'+esc(synopsis)+'</p>';
  }
@@ -567,25 +637,34 @@ function actorExplicitRole(detail){
  return /^(Главная роль|Небольшая роль|Второстепенная роль|Эпизодическая роль)(?:[.;]|$)/.exec(detail?.roleDetail||'');
 }
 function actorEffectiveRoleKind(c,a){
- const label=actorExplicitRole(actorCreditDetails[a.id]?.[c.key])?.[1];
+ const detail=actorCreditDetails[a.id]?.[c.key];
+ if(detail?.roleKind&&Object.hasOwn(actorRoleLabels,detail.roleKind))return detail.roleKind;
+ const label=actorExplicitRole(detail)?.[1];
  return label==='Главная роль'?'lead':label==='Второстепенная роль'?'support':label==='Эпизодическая роль'?'guest':c.roleKind;
 }
 function actorCreditMarkup(c,a){
- const own=actorCreditInCatalog(c,catalog),title=own?.title||c.title,poster=own?.poster||c.poster;
+ const own=actorCreditInCatalog(c,catalog),entry=actorCreditCasts[exactCreditKey(c)],title=own?.title||entry?.titleRu||c.title,poster=own?.poster||entry?.posterUrl||c.poster,verifiedCast=verifiedCreditCast(c);
+ const originalPoster=!own&&entry?.posterUrl&&c.poster&&c.poster!==poster?mediaAttrs([{url:c.poster,caption:title,sourceLabel:c.provider==='kofic'?'KOFIC / KOBIS':'TVmaze',sourceUrl:c.url}],'credit-poster'):'';
  const detail=actorCreditDetails[a.id]?.[c.key]||{},roleName=detail.roleName||c.role;
  // An explicit, source-backed role category in the research is different
  // from a membership record. Never turn 'main cast' into 'leading role'.
  const explicitRole=actorExplicitRole(detail);
- const roleLabel=explicitRole?.[1]||(c.roleKind==='unknown'&&(roleName||detail.roleDetail)?'Тип роли не уточнён':actorRoleLabels[c.roleKind]||actorRoleLabels.unknown);
+ const roleLabel=(detail.roleKind&&actorRoleLabels[detail.roleKind])||explicitRole?.[1]||(c.roleKind==='unknown'&&(roleName||detail.roleDetail)?'Тип роли не уточнён':actorRoleLabels[c.roleKind]||actorRoleLabels.unknown);
  const roleKind=actorEffectiveRoleKind(c,a);
  const roleDetail=explicitRole?(detail.roleDetail||'').slice(explicitRole[0].length).trim():detail.roleDetail;
  const rating=Number.isFinite(c.rating)?'<span class="actor-rating" title="Рейтинг TVmaze">★ '+esc(c.rating.toLocaleString('ru-RU',{maximumFractionDigits:1}))+'<small>/10</small></span>':'<span class="actor-rating unrated">Без рейтинга</span>';
- return '<article class="card actor-credit'+(own?' in-library':'')+'" data-credit-key="'+esc(c.key)+'"><div class="actor-credit-poster"><span aria-hidden="true">'+esc(title)+'</span>'+img(poster,title,'loading="lazy" decoding="async"')+'</div><div class="card-body actor-credit-content"><div class="actor-credit-head"><span class="actor-credit-type">'+esc(c.kind==='movie'?'Фильм':'Сериал')+' · '+esc(c.year||'Год уточняется')+'</span></div><h3 class="card-title">'+esc(title)+'</h3>'+(own&&own.title!==c.title?'<p class="actor-credit-original">'+esc(c.title)+'</p>':'')+'<p class="actor-credit-role"><span class="actor-role-pill '+esc(roleKind)+'">'+esc(roleLabel)+'</span>'+(roleName?' <span class="actor-credit-character">'+esc(roleName)+'</span>':'')+(c.guestEpisodes?' <small> · '+esc(c.guestEpisodes)+' эп.</small>':'')+'</p>'+(roleDetail?'<p class="actor-credit-role-detail">'+esc(roleDetail)+'</p>':'')+'<div class="credit-favorites" data-credit-favorites="'+esc(c.key)+'">'+favoriteCreditMarkup(c)+'</div><div class="actor-credit-actions">'+rating+external(c.url,c.provider==='kofic'?'KOFIC':'TVmaze','actor-credit-source')+'<div data-actor-action="'+esc(c.key)+'">'+actorActionMarkup(c)+'</div></div></div>'+actorCreditPlot(detail.synopsis||own?.description||'',detail.sources,detail.synopsisUnavailable===true)+'</article>';
+ return '<article class="card actor-credit'+(own?' in-library':'')+'" data-credit-key="'+esc(c.key)+'"><div class="actor-credit-poster"><span aria-hidden="true">'+esc(title)+'</span>'+img(poster,title,'loading="lazy" decoding="async"'+originalPoster)+'</div><div class="card-body actor-credit-content"><div class="actor-credit-head"><span class="actor-credit-type">'+esc(c.kind==='movie'?'Фильм':'Сериал')+' · '+esc(c.year||'Год уточняется')+'</span></div><h3 class="card-title">'+esc(title)+'</h3>'+(title!==c.title?'<p class="actor-credit-original">'+esc(c.title)+'</p>':'')+'<p class="actor-credit-role"><span class="actor-role-pill '+esc(roleKind)+'">'+esc(roleLabel)+'</span>'+(roleName?' <span class="actor-credit-character"><span class="actor-credit-character-label">'+esc(detail.roleNameLabel||'Персонаж')+':</span> '+esc(roleName)+'</span>':'')+(c.guestEpisodes?' <small> · '+esc(c.guestEpisodes)+' эп.</small>':'')+'</p>'+(!roleName&&roleDetail?'<p class="actor-credit-role-detail">'+esc(roleDetail)+'</p>':'')+'<div class="credit-favorites actor-credit-cast" data-credit-favorites="'+esc(c.key)+'">'+favoriteCreditMarkup(c,verifiedCast)+'</div><div class="actor-credit-actions">'+rating+external(c.url,c.provider==='kofic'?'KOFIC':'TVmaze','actor-credit-source')+'<div data-actor-action="'+esc(c.key)+'">'+actorActionMarkup(c)+'</div></div></div>'+actorCreditPlot(detail.synopsis||own?.description||'',[...(detail.sources||[]),...(entry?.titleSources||[]),...(entry?.posterSources||[])].filter(x=>!sameCreditSource(x.url,c.url)&&!verifiedCast.sources.some(y=>sameCreditSource(x.url,y.url))),detail.synopsisUnavailable===true)+'</article>';
 }
 function actorWorks(a){return sortActorCredits(a.credits.filter(c=>actorFilter==='all'||actorFilter==='library'&&actorCreditInCatalog(c,catalog)||actorFilter===c.kind).map(c=>({...c,roleKind:actorEffectiveRoleKind(c,a)})),actorSort)}
 function renderActorCredits(a){
  const list=$('#actor-credits');if(!list)return;const works=actorWorks(a);
  list.innerHTML=works.length?works.map(c=>actorCreditMarkup(c,a)).join(''):'<div class="empty"><h3>В этом разделе пока пусто</h3></div>';
+ // Keep genuine portrait posters whole. Only a decoded landscape source is cropped
+ // proportionally to the portrait frame; no stretch or derived file is created.
+ for(const image of list.querySelectorAll('.actor-credit-poster img')){
+  const orientation=()=>image.classList.toggle('credit-poster-landscape',image.naturalWidth>image.naturalHeight&&image.naturalHeight>0);
+  image.addEventListener('load',orientation);if(image.complete)orientation();
+ }
  $('#actor-work-count').textContent='Показано '+works.length+' из '+a.credits.length;
 }
 function refreshActorActions(){
@@ -904,7 +983,7 @@ function acceptDrive(){
   let nameRequested=false;
   drive.connect({requestName:()=>{nameRequested=true;return requestDriveName()},chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.47 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.48 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{
     if($('#drive-error')&&!(nameRequested&&error.code==='CANCELED'&&!modal.open)){
       $('#drive-connect-options').hidden=false;$('#drive-join-step').innerHTML='';$('#drive-error').textContent=error.code==='CANCELED'?'Выбор таблицы отменён. Попробуйте ещё раз.':error.message;
@@ -923,7 +1002,7 @@ function leaveDrive(){
   clearReleaseHistory();clearFeedbackDrafts();wishReplyDrafts.clear();wishFollowupDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.47';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.48';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -1247,10 +1326,10 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.47 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.48 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.47 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.48 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }

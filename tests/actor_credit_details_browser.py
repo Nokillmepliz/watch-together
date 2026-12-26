@@ -34,10 +34,18 @@ try:
             shortcard=page.locator('[data-credit-key="tvmaze:2785"]')
             longcard=page.locator('[data-credit-key="tvmaze:36185"]')
             expect(shortcard.locator(".actor-credit-plot-text")).to_have_text(short)
-            expect(shortcard.locator(".actor-credit-character")).to_have_text("Тестовое имя")
-            expect(shortcard.locator(".actor-credit-role-detail")).to_have_text("Тестовое описание роли")
+            expect(shortcard.locator(".actor-credit-character")).to_have_text("Персонаж: Тестовое имя")
+            expect(shortcard.locator(".actor-credit-role-detail")).to_have_count(0)
             expect(shortcard.locator(".actor-role-pill")).to_have_text("В основном составе")
-            expect(shortcard.locator(".actor-credit-detail-sources a")).to_have_attribute("href","https://example.com/fixture")
+            citations=shortcard.locator(".actor-credit-sources-disclosure")
+            expect(citations.locator("summary")).to_have_text("Источники")
+            expect(citations.locator('a[href="https://example.com/fixture"]')).to_have_attribute("href","https://example.com/fixture")
+            expect(citations.locator('a[href="https://example.com/fixture"]')).not_to_be_visible()
+            citations.locator("summary").focus();citations.locator("summary").press("Enter")
+            expect(citations.locator('a[href="https://example.com/fixture"]')).to_be_visible()
+            citations.locator("summary").press("Space")
+            expect(citations.locator('a[href="https://example.com/fixture"]')).not_to_be_visible()
+            expect(shortcard.locator(".actor-credit-actions .actor-credit-source")).to_be_visible()
             expand=longcard.locator("details.actor-credit-plot")
             expect(expand.locator("p")).not_to_be_visible()
             expect(expand.locator(".plot-more")).to_be_visible()
@@ -45,7 +53,13 @@ try:
             expect(expand.locator("p")).to_have_text(long)
             expect(expand.locator("p")).to_be_visible()
             expect(expand.locator(".plot-less")).to_be_visible()
-            expect(expand.locator(".actor-credit-detail-sources a")).to_have_attribute("href","https://example.com/long")
+            long_citations=longcard.locator(".actor-credit-sources-disclosure")
+            expect(long_citations.locator('a[href="https://example.com/long"]')).to_have_attribute("href","https://example.com/long")
+            expect(long_citations.locator('a[href="https://example.com/long"]')).not_to_be_visible()
+            long_citations.locator("summary").click()
+            expect(long_citations.locator('a[href="https://example.com/long"]')).to_be_visible()
+            long_citations.locator("summary").click()
+            expect(long_citations.locator('a[href="https://example.com/long"]')).not_to_be_visible()
             expand.locator("summary").click()
             expect(expand.locator("p")).not_to_be_visible()
             # Change the existing reading-size preference via its user-facing menu.
@@ -57,7 +71,7 @@ try:
                 # Menu stays open after choosing an option in this version.
                 if page.locator("#mobile-profile-popup").is_visible():
                     page.locator("#mobile-profile-toggle").click()
-                for selector in [".actor-credit-plot-text",".actor-credit-role-detail",".actor-biography p"]:
+                for selector in [".actor-credit-plot-text",".actor-credit-character",".actor-biography p"]:
                     test_el=shortcard.locator(selector) if selector!=".actor-biography p" else page.locator(selector).first
                     assert test_el.evaluate("el=>getComputedStyle(el).fontSize")==f"{size}px",(width,size,selector)
                 expand.locator("summary").click()

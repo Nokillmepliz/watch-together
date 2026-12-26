@@ -76,7 +76,11 @@ try:
             expect(page.locator("[data-actor-favorite]")).to_have_attribute("data-actor-favorite",actor)
         def heart(page):return page.locator("[data-actor-favorite]")
         def credit(page,key):return page.locator('[data-credit-favorites="'+key+'"]')
-        def check_count(page,key,count):expect(credit(page,key).locator(".credit-favorites-label")).to_have_text("Любимые актёры: "+str(count))
+        def check_count(page,key,count):
+            cast=credit(page,key)
+            expect(cast.locator(':scope > .actor-credit-cast-list > .actor-credit-cast-person .actor-favorite-mark')).to_have_count(count)
+            if count:expect(cast.locator('.actor-credit-cast-count > span:last-child')).to_have_text('1 любимый актёр' if count==1 else f'{count} любимых актёра')
+            else:expect(cast.locator('.actor-credit-cast-count')).to_have_count(0)
         def connect(page,name):
             page.locator("#mobile-profile-toggle").click()
             page.locator("#mobile-drive-button").click()
@@ -130,7 +134,7 @@ try:
         check_count(other,"tvmaze:61812",0)
         visit(other,"84623");heart(other).click();check_count(other,"tvmaze:61812",1)
         expect(credit(other,"tvmaze:61812")).to_contain_text("Ли Сан Ёп")
-        expect(credit(other,"tvmaze:61812")).not_to_contain_text("Пак Пён Ын")
+        expect(credit(other,"tvmaze:61812").locator(".actor-credit-cast-person",has_text="Пак Пён Ын").locator(".actor-favorite-mark")).to_have_count(0)
         assert other.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
         other.goto(url+"#film/61812")
         expect(other.locator(".favorite-cast-count > span:last-child")).to_have_text("1 любимый актёр")
@@ -140,7 +144,7 @@ try:
         owner2=fresh("101",2560);connect(owner2,"Owner")
         expect(heart(owner2)).to_have_attribute("aria-pressed","true")
         check_count(owner2,"tvmaze:61812",2)
-        expect(credit(owner2,"tvmaze:61812")).not_to_contain_text("Ли Сан Ёп")
+        expect(credit(owner2,"tvmaze:61812").locator(".actor-credit-cast-person",has_text="Ли Сан Ёп").locator(".actor-favorite-mark")).to_have_count(0)
         assert owner2.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
         owner2.goto(url+"#film/9586047")
         expect(owner2.locator(".favorite-cast-badge")).to_contain_text("Пак Пён Ын")
@@ -157,7 +161,7 @@ try:
         page.context.route("https://openidconnect.googleapis.com/**",lambda r:r.fulfill(json={"sub":"102"}))
         visit(page,"84623");connect(page,"Friend")
         expect(heart(page)).to_have_attribute("aria-pressed","true");check_count(page,"tvmaze:61812",1)
-        expect(credit(page,"tvmaze:61812")).not_to_contain_text("Со Е Джи")
+        expect(credit(page,"tvmaze:61812").locator(".actor-credit-cast-person",has_text="Со Е Джи").locator(".actor-favorite-mark")).to_have_count(0)
         assert page.evaluate("JSON.parse(localStorage.getItem('watch-together-guest-actor-favorites-v1'))")==["81987","113858"]
         # Four writes only, with explicit account and desired value.
         assert [(r[1],json.loads(r[3])) for r in posts]==[

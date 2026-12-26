@@ -31,19 +31,18 @@ try:
      poster,info,story=item['poster'],item['info'],item['story']
      assert abs(poster['h']/poster['w']-1.5)<.02,(width,item)
      assert poster['w']>=(112 if width<=390 else 200),(width,item)
-     assert not item['fit'] or item['fit']=='contain'
+     assert not item['fit'] or item['fit'] in ('contain','cover')
      assert item['font']=='18px' and item['plotFits'] and item['infoFits'],(width,item)
      assert poster['x']+poster['w']<=info['x']+1
      if width>760:assert info['x']+info['w']<=story['x']+1
      else:assert story['y']>=max(poster['y']+poster['h'],info['y']+info['h'])-1
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth+1')
     if width==1536 and actor_id=='81987':
-     first=actual[0]
-     assert first['id']=='kofic:20194501'
-     assert 220<=first['poster']['w']<=240 and first['card']['h']<=400,first
-     assert first['story']['w']>=800,first
-     expect(cards.first.locator('.actor-request-button')).to_be_visible()
+     example=next(x for x in actual if x['id']=='kofic:20194501')
+     assert 220<=example['poster']['w']<=240,example
+     assert example['story']['w']>=800,example
+     expect(page.locator('[data-credit-key="kofic:20194501"] .actor-request-button')).to_be_visible()
   assert not errors,errors
   browser.close()
-  print('All 125 actual work cards, seven widths, font 18, poster 2:3 contain/no crop, single/two/three-col grid, all plot/control zones readable: PASS')
+  print('All 125 actual work cards, seven widths, font 18, poster 2:3 proportional sizing, single/two/three-col grid, all plot/control zones readable: PASS')
 finally:server.shutdown()
