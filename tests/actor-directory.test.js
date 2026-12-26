@@ -138,3 +138,25 @@ test('reconciled duplicate source rows collapse only when exact identity evidenc
  assert.equal(lee.creditCasts['tvmaze:31768'].cast.filter(x=>x.name==='Ём Джон А').length,1);
  assert.equal(p.creditCasts['kofic:20050232'].cast.filter(x=>x.original==='CHUNG Kyung-ho').length,2);
 });
+
+test('two new exact actor profiles share canonical work casts and release-specific media',async()=>{
+ const l=await loadActor('84383'), c=await loadActor('84622');
+ assert.deepEqual([l.credits.length,c.credits.length],[33,21]);
+ assert.deepEqual([l.koficPersonId,c.koficPersonId],['20111341','20210306']);
+ assert.equal(l.creditDetails['tvmaze:39025'].roleName,'Дон Ук');
+ assert.ok(l.creditCasts['tvmaze:39025'].sources.some(s=>s.url.includes('programs.sbs.co.kr')));
+ assert.equal(l.credits.filter(x=>x.key==='tvmaze:49996').length,1);
+ assert.ok(l.creditCasts['tvmaze:49996'].sources.some(s=>s.url.includes('tale-of-the-nine-tailed-1938')));
+ assert.ok(l.creditCasts['tvmaze:21717'].posterQualityNote.includes('650×979'));
+ assert.ok(c.creditCasts['kofic:20151108'].posterQualityNote.includes('730×405'));
+ assert.equal(c.creditDetails['kofic:20163602'].roleName,'Хе Джин');
+ assert.equal(l.credits.find(x=>x.key==='tvmaze:42068').roleKind,'guest');
+ assert.equal(c.credits.find(x=>x.key==='tvmaze:19331').roleKind,'guest');
+ for(const [a,ids] of [[l,['16150','49996','58876']],[c,['14844','38606','77148']]])for(const id of ids){assert.ok(actorCatalogMembers[id].some(m=>m.actorId===a.id&&m.rolePhoto));}
+ for(const [key,aid] of [['kofic:20197107','170053'],['kofic:20166602','115254']]){
+  const a=await loadActor(aid);assert.deepEqual(a.creditCasts[key],c.creditCasts[key]);
+  assert.deepEqual(new Set(favoriteActorsForCredit(c.credits.find(x=>x.key===key),actors,[aid,c.id]).map(x=>x.id)),new Set([aid,c.id]));
+ }
+ assert.ok(c.creditCasts['kofic:20166602'].posterUrl.includes('image.cine21.com'));
+ assert.ok(!c.creditCasts['kofic:20166602'].posterQualityNote);
+});
