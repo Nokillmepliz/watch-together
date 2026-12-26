@@ -3256,7 +3256,17 @@ export const actorCreditCasts=Object.freeze({
       "width": 800,
       "height": 1185,
       "status": "verified_vertical"
-    }
+    },
+    "posterAlternatives": [
+      {
+        "url": "https://static.tvmaze.com/uploads/images/original_untouched/495/1239697.jpg",
+        "sourceUrl": "https://api.tvmaze.com/shows/64736/images",
+        "sourceLabel": "TVmaze — оригинал (резервный размер того же источника)",
+        "caption": "Фамильное кладбище",
+        "width": 800,
+        "height": 1185
+      }
+    ]
   },
   "tvmaze:80528": {
     "cast": [
@@ -3378,7 +3388,17 @@ export const actorCreditCasts=Object.freeze({
       "width": 900,
       "height": 1200,
       "status": "verified_vertical"
-    }
+    },
+    "posterAlternatives": [
+      {
+        "url": "https://static.tvmaze.com/uploads/images/original_untouched/560/1401625.jpg",
+        "sourceUrl": "https://api.tvmaze.com/shows/80528/images",
+        "sourceLabel": "TVmaze — оригинал (резервный размер того же источника)",
+        "caption": "Гипер-нож",
+        "width": 900,
+        "height": 1200
+      }
+    ]
   },
   "tvmaze:92034": {
     "cast": [
@@ -5729,7 +5749,17 @@ export const actorCreditCasts=Object.freeze({
       "width": 860,
       "height": 1285,
       "status": "verified_vertical"
-    }
+    },
+    "posterAlternatives": [
+      {
+        "url": "https://static.tvmaze.com/uploads/images/original_untouched/188/471931.jpg",
+        "sourceUrl": "https://api.tvmaze.com/shows/40495/images",
+        "sourceLabel": "TVmaze — оригинал (резервный размер того же источника)",
+        "caption": "Моя самая красивая на свете дочь",
+        "width": 860,
+        "height": 1285
+      }
+    ]
   },
   "tvmaze:42540": {
     "cast": [
@@ -5829,7 +5859,17 @@ export const actorCreditCasts=Object.freeze({
       "width": 400,
       "height": 600,
       "status": "verified_vertical"
-    }
+    },
+    "posterAlternatives": [
+      {
+        "url": "https://static.tvmaze.com/uploads/images/original_untouched/201/503989.jpg",
+        "sourceUrl": "https://api.tvmaze.com/shows/42540/images",
+        "sourceLabel": "TVmaze — оригинал (резервный размер того же источника)",
+        "caption": "Проклятый человек",
+        "width": 400,
+        "height": 600
+      }
+    ]
   },
   "tvmaze:50476": {
     "cast": [
@@ -5973,7 +6013,17 @@ export const actorCreditCasts=Object.freeze({
       "width": 1080,
       "height": 1351,
       "status": "verified_vertical"
-    }
+    },
+    "posterAlternatives": [
+      {
+        "url": "https://static.tvmaze.com/uploads/images/original_untouched/282/707225.jpg",
+        "sourceUrl": "https://api.tvmaze.com/shows/50476/images",
+        "sourceLabel": "TVmaze — оригинал (резервный размер того же источника)",
+        "caption": "Жажда мести",
+        "width": 1080,
+        "height": 1351
+      }
+    ]
   },
   "tvmaze:67383": {
     "cast": [
@@ -6161,7 +6211,17 @@ export const actorCreditCasts=Object.freeze({
       "width": 700,
       "height": 991,
       "status": "verified_vertical"
-    }
+    },
+    "posterAlternatives": [
+      {
+        "url": "https://static.tvmaze.com/uploads/images/original_untouched/455/1138995.jpg",
+        "sourceUrl": "https://api.tvmaze.com/shows/67383/images",
+        "sourceLabel": "TVmaze — оригинал (резервный размер того же источника)",
+        "caption": "Королева масок",
+        "width": 700,
+        "height": 991
+      }
+    ]
   },
   "tvmaze:3269": {
     "cast": [
@@ -8896,8 +8956,23 @@ export const actorCreditCasts=Object.freeze({
       {
         "label": "Постер — внешняя страница",
         "url": "https://www.themoviedb.org/movie/434229"
+      },
+      {
+        "label": "MoviePosterDB — разрешённое архивное превью 200×287",
+        "url": "https://movieposterdb.com/dareun-giri-itda/p/01DXEJC1VRN52T70A6W9S07ZG1"
+      },
+      {
+        "label": "MoviePosterDB — правила бесплатного встраивания",
+        "url": "https://movieposterdb.com/it/embed/docs"
       }
-    ]
+    ],
+    "posterPreviewUrls": [
+      "https://posters.movieposterdb.com/19_12/2015/5469884/s_5469884_7beda59d.jpg"
+    ],
+    "posterUrl": "https://posters.movieposterdb.com/19_12/2015/5469884/s_5469884_7beda59d.jpg",
+    "posterWidth": 200,
+    "posterHeight": 287,
+    "posterQualityNote": "Вертикальное бесплатное архивное превью MoviePosterDB (200×287), не оригинал, без увеличения разрешения. Прежний горизонтальный кадр KOBIS 2048×858 сохранён резервом."
   },
   "kofic:20159644": {
     "cast": [
@@ -9516,8 +9591,30 @@ export const actorCreditCasts=Object.freeze({
       {
         "label": "Постер — внешняя страница",
         "url": "https://www.themoviedb.org/movie/373855"
+      },
+      {
+        "label": "MoviePosterDB — разрешённое архивное превью 200×286",
+        "url": "https://movieposterdb.com/geugjeogin-harutbam/p/01A47EWYX8WJFYXC9GJ8881RNW"
+      },
+      {
+        "label": "MoviePosterDB — правила бесплатного встраивания",
+        "url": "https://movieposterdb.com/it/embed/docs"
       }
-    ]
+    ],
+    "posterPreviewUrls": [
+      "https://posters.movieposterdb.com/15_11/2015/4471608/s_4471608_17c9e60c.jpg"
+    ],
+    "posterAlternatives": [
+      {
+        "url": "https://posters.movieposterdb.com/15_11/2015/4471608/s_4471608_17c9e60c.jpg",
+        "sourceUrl": "https://movieposterdb.com/geugjeogin-harutbam/p/01A47EWYX8WJFYXC9GJ8881RNW",
+        "sourceLabel": "MoviePosterDB — разрешённое архивное превью 200×286",
+        "caption": "Драматичная ночь",
+        "width": 200,
+        "height": 286
+      }
+    ],
+    "posterQualityNote": "Прежний постер KOBIS сохранён; если недоступен, показывается точное архивное превью MoviePosterDB 200×286. Разрешение исходного постера при повторной проверке не подтвердилось."
   },
   "kofic:20148851": {
     "cast": [
@@ -9684,8 +9781,30 @@ export const actorCreditCasts=Object.freeze({
       {
         "label": "Постер — внешняя страница",
         "url": "https://www.themoviedb.org/movie/291549"
+      },
+      {
+        "label": "MoviePosterDB — разрешённое архивное превью 200×286",
+        "url": "https://movieposterdb.com/amsal/p/019M222BK87FWHKASFPFVWDTZ7"
+      },
+      {
+        "label": "MoviePosterDB — правила бесплатного встраивания",
+        "url": "https://movieposterdb.com/it/embed/docs"
       }
-    ]
+    ],
+    "posterPreviewUrls": [
+      "https://posters.movieposterdb.com/15_04/2015/3501416/s_3501416_74c16002.jpg"
+    ],
+    "posterAlternatives": [
+      {
+        "url": "https://posters.movieposterdb.com/15_04/2015/3501416/s_3501416_74c16002.jpg",
+        "sourceUrl": "https://movieposterdb.com/amsal/p/019M222BK87FWHKASFPFVWDTZ7",
+        "sourceLabel": "MoviePosterDB — разрешённое архивное превью 200×286",
+        "caption": "Убийство",
+        "width": 200,
+        "height": 286
+      }
+    ],
+    "posterQualityNote": "Прежний постер KOBIS сохранён; если недоступен, показывается точное архивное превью MoviePosterDB 200×286. Разрешение исходного постера при повторной проверке не подтвердилось."
   },
   "kofic:20150941": {
     "cast": [
@@ -9745,7 +9864,8 @@ export const actorCreditCasts=Object.freeze({
         "label": "Постер — внешняя страница",
         "url": "https://www.themoviedb.org/movie/351254"
       }
-    ]
+    ],
+    "posterQualityNote": "Прежний внешний источник сохранён. Другой точный разрешённый постер не найден; если имеющийся источник недоступен, показывается нейтральная заглушка."
   },
   "kofic:20147176": {
     "cast": [
@@ -9868,8 +9988,30 @@ export const actorCreditCasts=Object.freeze({
       {
         "label": "Постер — внешняя страница",
         "url": "https://www.themoviedb.org/movie/314327"
+      },
+      {
+        "label": "MoviePosterDB — разрешённое архивное превью 200×286",
+        "url": "https://movieposterdb.com/sang-eui-won/p/0196C55ZA0F0J3AWG7Y2FAPTZJ"
+      },
+      {
+        "label": "MoviePosterDB — правила бесплатного встраивания",
+        "url": "https://movieposterdb.com/it/embed/docs"
       }
-    ]
+    ],
+    "posterPreviewUrls": [
+      "https://posters.movieposterdb.com/14_11/2014/4024104/s_4024104_a1271b23.jpg"
+    ],
+    "posterAlternatives": [
+      {
+        "url": "https://posters.movieposterdb.com/14_11/2014/4024104/s_4024104_a1271b23.jpg",
+        "sourceUrl": "https://movieposterdb.com/sang-eui-won/p/0196C55ZA0F0J3AWG7Y2FAPTZJ",
+        "sourceLabel": "MoviePosterDB — разрешённое архивное превью 200×286",
+        "caption": "Королевский портной",
+        "width": 200,
+        "height": 286
+      }
+    ],
+    "posterQualityNote": "Прежний постер KOBIS сохранён; если недоступен, показывается точное архивное превью MoviePosterDB 200×286. Разрешение исходного постера при повторной проверке не подтвердилось."
   },
   "kofic:20132482": {
     "cast": [
@@ -10780,8 +10922,23 @@ export const actorCreditCasts=Object.freeze({
       {
         "label": "Постер — внешняя страница",
         "url": "https://www.themoviedb.org/movie/57361"
+      },
+      {
+        "label": "MoviePosterDB — разрешённое архивное превью 200×285",
+        "url": "https://movieposterdb.com/hwanghae/p/015C8DTSYRRN07ZQDQN8HV1KJW"
+      },
+      {
+        "label": "MoviePosterDB — правила бесплатного встраивания",
+        "url": "https://movieposterdb.com/it/embed/docs"
       }
-    ]
+    ],
+    "posterPreviewUrls": [
+      "https://posters.movieposterdb.com/10_09/2011/1230385/s_1230385_917b1043.jpg"
+    ],
+    "posterUrl": "https://posters.movieposterdb.com/10_09/2011/1230385/s_1230385_917b1043.jpg",
+    "posterWidth": 200,
+    "posterHeight": 285,
+    "posterQualityNote": "Доступно только бесплатное архивное превью MoviePosterDB (200×285); не оригинал, без увеличения разрешения."
   },
   "kofic:20100800": {
     "cast": [
@@ -10844,10 +11001,32 @@ export const actorCreditCasts=Object.freeze({
       {
         "label": "Exact work cross-reference",
         "url": "https://www.wikidata.org/wiki/Q7741996"
+      },
+      {
+        "label": "MoviePosterDB — разрешённое архивное превью 200×267",
+        "url": "https://movieposterdb.com/in-peul-loo-eon-seu/p/015H17PHK041R8GV07VTTHPZ6B"
+      },
+      {
+        "label": "MoviePosterDB — правила бесплатного встраивания",
+        "url": "https://movieposterdb.com/it/embed/docs"
       }
     ],
     "posterWidth": 1000,
-    "posterHeight": 1500
+    "posterHeight": 1500,
+    "posterPreviewUrls": [
+      "https://posters.movieposterdb.com/10_11/2010/1688225/s_1688225_4e07a804.jpg"
+    ],
+    "posterAlternatives": [
+      {
+        "url": "https://posters.movieposterdb.com/10_11/2010/1688225/s_1688225_4e07a804.jpg",
+        "sourceUrl": "https://movieposterdb.com/in-peul-loo-eon-seu/p/015H17PHK041R8GV07VTTHPZ6B",
+        "sourceLabel": "MoviePosterDB — разрешённое архивное превью 200×267",
+        "caption": "Влияние",
+        "width": 200,
+        "height": 267
+      }
+    ],
+    "posterQualityNote": "Основной постер TMDB 1000×1500; если он недоступен, показывается разрешённое архивное превью MoviePosterDB 200×267, без увеличения разрешения."
   },
   "kofic:20090160": {
     "cast": [
@@ -11040,6 +11219,30 @@ export const actorCreditCasts=Object.freeze({
       {
         "label": "Постер — внешняя страница",
         "url": "https://www.themoviedb.org/movie/386240"
+      },
+      {
+        "label": "TVING — точная карточка фильма",
+        "url": "https://www.tving.com/contents/M000360644"
+      },
+      {
+        "label": "Cine21 — карточка фильма",
+        "url": "https://host.cine21.com/movie/info/?movie_id=24580"
+      },
+      {
+        "label": "Apple TV — точная карточка фильма",
+        "url": "https://tv.apple.com/kr/movie/how-to-live-on-earth/umc.cmc.5j1vtzrqqckq0k50hhjco1xba?l=en"
+      }
+    ],
+    "titleRu": "Как жить на Земле",
+    "posterQualityNote": "Точное внешнее изображение для встраивания не подтверждено; сохранена нейтральная заглушка и ссылки на каталоги.",
+    "titleSources": [
+      {
+        "label": "AsiaPoisk — подтверждённое русское каталожное название",
+        "url": "https://asiapoisk.com/movies/How_to_Live_on_Earth"
+      },
+      {
+        "label": "AsiaPoisk — фильмография Пака Пён Ына",
+        "url": "https://asiapoisk.com/people/Park_Byung_Eun"
       }
     ]
   },
@@ -13231,8 +13434,23 @@ export const actorCreditCasts=Object.freeze({
       {
         "label": "Постер — внешняя страница",
         "url": "https://www.themoviedb.org/movie/29448"
+      },
+      {
+        "label": "MoviePosterDB — разрешённое архивное превью 200×285",
+        "url": "https://movieposterdb.com/4-inyong-shiktak/p/010CPXZ568XNA8GPP3R70WEVTV"
+      },
+      {
+        "label": "MoviePosterDB — правила бесплатного встраивания",
+        "url": "https://movieposterdb.com/it/embed/docs"
       }
-    ]
+    ],
+    "posterPreviewUrls": [
+      "https://posters.movieposterdb.com/05_04/2003/0358345/s_11234_0358345_903eb532.jpg"
+    ],
+    "posterUrl": "https://posters.movieposterdb.com/05_04/2003/0358345/s_11234_0358345_903eb532.jpg",
+    "posterWidth": 200,
+    "posterHeight": 285,
+    "posterQualityNote": "Вертикальное бесплатное архивное превью MoviePosterDB (200×285), не оригинал, без увеличения разрешения."
   },
   "kofic:20060833": {
     "cast": [
@@ -13288,7 +13506,8 @@ export const actorCreditCasts=Object.freeze({
         "label": "Постер — внешняя страница",
         "url": "https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20060833"
       }
-    ]
+    ],
+    "posterQualityNote": "Точное внешнее изображение для встраивания не подтверждено; сохранена нейтральная заглушка и ссылка на точную страницу источника."
   },
   "kofic:20243405": {
     "cast": [
@@ -13797,7 +14016,8 @@ export const actorCreditCasts=Object.freeze({
         "label": "Постер — внешняя страница",
         "url": "https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20181301"
       }
-    ]
+    ],
+    "posterQualityNote": "Прежний внешний источник сохранён. Другой точный разрешённый постер не найден; если имеющийся источник недоступен, показывается нейтральная заглушка."
   },
   "kofic:20199448": {
     "cast": [
@@ -14882,8 +15102,23 @@ export const actorCreditCasts=Object.freeze({
       {
         "label": "Постер — внешняя страница",
         "url": "https://www.themoviedb.org/movie/92038"
+      },
+      {
+        "label": "MoviePosterDB — разрешённое архивное превью 200×285",
+        "url": "https://movieposterdb.com/ti-kkeul-mo-a-ro-maen-seu/p/016JAF7DGR2BHWBQKXABVP37NA"
+      },
+      {
+        "label": "MoviePosterDB — правила бесплатного встраивания",
+        "url": "https://movieposterdb.com/it/embed/docs"
       }
-    ]
+    ],
+    "posterPreviewUrls": [
+      "https://posters.movieposterdb.com/11_12/2011/2115426/s_2115426_155c1309.jpg"
+    ],
+    "posterUrl": "https://posters.movieposterdb.com/11_12/2011/2115426/s_2115426_155c1309.jpg",
+    "posterWidth": 200,
+    "posterHeight": 285,
+    "posterQualityNote": "Вертикальное бесплатное архивное превью MoviePosterDB (200×285), не оригинал, без увеличения разрешения."
   },
   "kofic:20070548": {
     "cast": [

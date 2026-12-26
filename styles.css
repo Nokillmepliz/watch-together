@@ -759,3 +759,29 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
  .actor-credit-cta{margin-top:auto;padding-top:3px}
 }
 @media(max-width:760px){.actor-credit-cta .actor-open-card,.actor-credit-cta .actor-request-button,.actor-credit-cta .actor-request-queued{min-width:0;padding:9px 7px}}
+
+/* Explicit, licensed low-resolution archive previews: natural pixels, never enlarged. */
+.actor-credit-poster:has(img.credit-poster-archive:not(.image-error)){background:linear-gradient(140deg,#493e49,#232934)}
+.actor-credit-poster:has(img.credit-poster-archive:not(.image-error))>span{visibility:hidden}
+.actor-credit-poster img.credit-poster-archive{inset:auto;top:50%;left:50%;width:auto;height:auto;max-width:100%;max-height:100%;transform:translate(-50%,-50%);object-fit:contain}
+
+/* Four pilot profiles: a quiet wash sampled by eye from the existing
+   two portraits. The accent fades into the standard dark theme, no new media. */
+.actor-hero:has([data-actor-photo][data-id="81987"]){
+ --actor-halo:124,67,86;--actor-glow:93,49,66;--actor-edge:77,42,55;--actor-mid:52,36,49
+}
+.actor-hero:has([data-actor-photo][data-id="107469"]){
+ --actor-halo:76,103,135;--actor-glow:70,84,108;--actor-edge:42,57,79;--actor-mid:39,49,64
+}
+.actor-hero:has([data-actor-photo][data-id="113858"]){
+ --actor-halo:110,99,111;--actor-glow:77,81,94;--actor-edge:63,54,66;--actor-mid:43,46,57
+}
+.actor-hero:has([data-actor-photo][data-id="84623"]){
+ --actor-halo:124,91,69;--actor-glow:90,66,61;--actor-edge:77,53,43;--actor-mid:53,39,39
+}
+.actor-hero:has([data-actor-photo]:is([data-id="81987"],[data-id="107469"],[data-id="113858"],[data-id="84623"])){
+ background:
+   radial-gradient(ellipse at 9% 12%,rgba(var(--actor-halo),.32) 0%,rgba(var(--actor-glow),.16) 33%,transparent 68%),
+   linear-gradient(112deg,rgba(var(--actor-edge),.52) 0%,rgba(var(--actor-mid),.32) 34%,rgba(34,30,40,.12) 65%,transparent 82%),
+   var(--surface);
+}

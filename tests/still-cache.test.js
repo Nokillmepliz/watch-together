@@ -3,13 +3,38 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {createHash,webcrypto} from 'node:crypto';
 import {catalog} from '../catalog.js';
+import {pilotActors} from '../actor-data.js';
+import {actorCreditInCatalog} from '../actor-filmography.js';
+import {actorCreditCasts} from '../actor-credit-casts.js';
+import {exactCreditKey} from '../actor-favorites.js';
 import vm from 'node:vm';
 const manifest=JSON.parse(readFileSync(new URL('../still-cache-manifest.js',import.meta.url),'utf8').match(/self.WT_STILL_MANIFEST=(.+);/)[1]);
 test('still cache allowlist contains exact public catalog variants only and local content revisions',()=>{
  const urls=new Set();
  for(const f of catalog)for(const still of f.stills)for(const r of [still,...(still.fallbacks||[])])for(const field of ['url','full','large','uhd','fallback'])if(r[field])urls.add(r[field]);
+ const actorImages=new Set();
+ const consider=value=>{
+  if(typeof value!=='string')return;
+  try{
+   const u=new URL(value);if(u.protocol!=='https:'||u.username||u.password||u.search||u.hash)return;
+   if((u.host==='image.tmdb.org'&&/^\/t\/p\/(?:original|w\d+)\/[^/]+\.(?:jpg|jpeg|png|webp)$/i.test(u.pathname))||
+      (u.host==='static.tvmaze.com'&&/^\/uploads\/images\/(?:medium_portrait|original_untouched)\/\d+\/\d+\.(?:jpg|jpeg|png|webp)$/i.test(u.pathname))) actorImages.add(u.href);
+  }catch{}
+ };
+ for(const a of pilotActors){
+  consider(a.portrait);consider(a.rolePhoto);
+  for(const c of a.credits){
+   const own=actorCreditInCatalog(c,catalog),entry=actorCreditCasts[exactCreditKey(c)];
+   if(own){consider(own.poster);consider(own.posterFallback);continue}
+   consider(entry?.posterUrl||c.poster);consider(c.poster);consider(entry?.posterAudit?.original);
+   for(const r of entry?.posterAlternatives||[])consider(r?.url)
+  }
+ }
+ assert.ok(actorImages.size>90);
  assert.ok(manifest.remote.length>3500);
- assert.ok(manifest.remote.every(u=>urls.has(u)&&u.startsWith('https://')));
+ assert.ok(manifest.remote.every(u=>(urls.has(u)||actorImages.has(u))&&u.startsWith('https://')));
+ assert.ok([...actorImages].every(u=>manifest.remote.includes(u)));
+ assert.ok(!manifest.remote.some(u=>/movieposterdb|googleapis|oauth|access_token|private/i.test(u)));
  for(const [name,hash] of Object.entries(manifest.local)){
   assert.ok(urls.has('./assets/'+name));assert.match(name,/^\d+-still-\d+(?:-full|-large|-uhd)?\.webp$/);
   assert.equal(hash,createHash('sha256').update(readFileSync(new URL('../assets/'+name,import.meta.url))).digest('hex').slice(0,16));
