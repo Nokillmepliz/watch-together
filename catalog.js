@@ -1706,7 +1706,7 @@ export const catalog = [
       }
     ],
     "source": "https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20224882",
-    "sourceLabel": "Карточка: KOFIC · постер: TMDB",
+    "sourceLabel": "Карточка: KOFIC · постер: NEW",
     "gallerySource": "https://www.themoviedb.org/movie/615173/images/backdrops",
     "stillsSource": "TMDB",
     "imageProvider": "TMDB",
@@ -1728,7 +1728,11 @@ export const catalog = [
       "galleryReference": "https://jinjja.de/filme/the-witch-the-other-one",
       "officialPosterReference": "https://www.its-new.co.kr/movie/works/detail.aspx?lang=kr&pageNum=1&seq=1122&type=&year="
     },
-    "watch": null
+    "watch": null,
+    "galleryAlternativeLink": {
+      "url": "https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20224882",
+      "label": "Официальная галерея KOFIC"
+    }
   },
   {
     "id": "71197",
@@ -1829,9 +1833,25 @@ export const catalog = [
         "https://image.tmdb.org/t/p/original/1Fks5831kcbXPSlWNrT5r7f2rby.jpg",
         "https://image.tmdb.org/t/p/original/75yHW9wRpVGzvhCH45JHeATTNrm.jpg"
       ],
-      "galleryReference": "https://www.themoviedb.org/tv/229202/images/backdrops"
+      "galleryReference": "https://www.themoviedb.org/tv/229202/images/backdrops",
+      "backdropFallbacks": [
+        "https://static.tvmaze.com/uploads/images/original_untouched/522/1306765.jpg"
+      ]
     },
-    "watch": null
+    "watch": null,
+    "backdropFallbacks": [
+      {
+        "url": "https://static.tvmaze.com/uploads/images/original_untouched/522/1306765.jpg",
+        "nativeWidth": 2000,
+        "nativeHeight": 1037,
+        "sourceLabel": "TVmaze · промо",
+        "sourceUrl": "https://www.tvmaze.com/shows/71197/full-bloom/gallery"
+      }
+    ],
+    "galleryAlternativeLink": {
+      "url": "https://movie.douban.com/subject/35665988/photos?type=S",
+      "label": "Галерея кадров на Douban"
+    }
   },
   {
     "id": "91455",
@@ -1915,7 +1935,18 @@ export const catalog = [
         "nativeWidth": 3840,
         "nativeHeight": 2160,
         "caption": "Кадр из серии 1",
-        "sourceLabel": "TMDB"
+        "sourceLabel": "TMDB",
+        "fallbacks": [
+          {
+            "url": "https://static.tvmaze.com/uploads/images/medium_landscape/653/1634344.jpg",
+            "full": "https://static.tvmaze.com/uploads/images/original_untouched/653/1634344.jpg",
+            "nativeWidth": 1920,
+            "nativeHeight": 1040,
+            "caption": "Кадр из серии 1",
+            "sourceLabel": "TVmaze",
+            "sourceUrl": "https://api.tvmaze.com/shows/91455/episodes"
+          }
+        ]
       },
       {
         "url": "https://image.tmdb.org/t/p/w1280/qU9sIaKu2w07v9wNR9iBGU3EzvM.jpg",
@@ -1925,7 +1956,18 @@ export const catalog = [
         "nativeWidth": 3840,
         "nativeHeight": 2160,
         "caption": "Кадр из сериала",
-        "sourceLabel": "TMDB"
+        "sourceLabel": "TMDB",
+        "fallbacks": [
+          {
+            "url": "https://static.tvmaze.com/uploads/images/medium_landscape/653/1634942.jpg",
+            "full": "https://static.tvmaze.com/uploads/images/original_untouched/653/1634942.jpg",
+            "nativeWidth": 1920,
+            "nativeHeight": 1040,
+            "caption": "Кадр из серии 2",
+            "sourceLabel": "TVmaze",
+            "sourceUrl": "https://api.tvmaze.com/shows/91455/episodes"
+          }
+        ]
       },
       {
         "url": "https://static.tvmaze.com/uploads/images/medium_landscape/655/1639873.jpg",
@@ -1977,9 +2019,35 @@ export const catalog = [
       ],
       "galleryReference": "https://www.themoviedb.org/tv/310209/images/backdrops",
       "galleryIndex": "https://jinjja.club/en/series/nine-to-six",
-      "episodeReference": "https://api.tvmaze.com/shows/91455/episodes"
+      "episodeReference": "https://api.tvmaze.com/shows/91455/episodes",
+      "backdropFallbacks": [
+        "https://static.tvmaze.com/uploads/images/original_untouched/655/1639872.jpg"
+      ],
+      "stillFallbacks": [
+        {
+          "position": 1,
+          "full": [
+            "https://static.tvmaze.com/uploads/images/original_untouched/653/1634344.jpg"
+          ]
+        },
+        {
+          "position": 2,
+          "full": [
+            "https://static.tvmaze.com/uploads/images/original_untouched/653/1634942.jpg"
+          ]
+        }
+      ]
     },
-    "watch": null
+    "watch": null,
+    "backdropFallbacks": [
+      {
+        "url": "https://static.tvmaze.com/uploads/images/original_untouched/655/1639872.jpg",
+        "sourceLabel": "TVmaze",
+        "sourceUrl": "https://www.tvmaze.com/episodes/3794373/nine-to-six-1x03-episode-3",
+        "nativeWidth": 1920,
+        "nativeHeight": 1040
+      }
+    ]
   },
   {
     "id": "86342",
@@ -2261,7 +2329,18 @@ export const catalog = [
         "nativeWidth": 3840,
         "nativeHeight": 2160,
         "caption": "Кадр из сериала 1",
-        "sourceLabel": "TMDB"
+        "sourceLabel": "TMDB",
+        "fallbacks": [
+          {
+            "url": "https://static.tvmaze.com/uploads/images/medium_landscape/461/1152593.jpg",
+            "full": "https://static.tvmaze.com/uploads/images/original_untouched/461/1152593.jpg",
+            "nativeWidth": 1920,
+            "nativeHeight": 1080,
+            "caption": "Кадр из серии 1",
+            "sourceLabel": "TVmaze",
+            "sourceUrl": "https://www.tvmaze.com/shows/18630/moon-lovers-scarlet-heart-ryeo/episodes"
+          }
+        ]
       },
       {
         "url": "https://image.tmdb.org/t/p/w300/6MxnUWIscgFC3AnUjfk6R7XzOIJ.jpg",
@@ -2271,7 +2350,18 @@ export const catalog = [
         "nativeWidth": 3840,
         "nativeHeight": 2160,
         "caption": "Кадр из сериала 2",
-        "sourceLabel": "TMDB"
+        "sourceLabel": "TMDB",
+        "fallbacks": [
+          {
+            "url": "https://static.tvmaze.com/uploads/images/medium_landscape/461/1152649.jpg",
+            "full": "https://static.tvmaze.com/uploads/images/original_untouched/461/1152649.jpg",
+            "nativeWidth": 1920,
+            "nativeHeight": 1080,
+            "caption": "Кадр из серии 2",
+            "sourceLabel": "TVmaze",
+            "sourceUrl": "https://www.tvmaze.com/shows/18630/moon-lovers-scarlet-heart-ryeo/episodes"
+          }
+        ]
       },
       {
         "url": "https://image.tmdb.org/t/p/w300/4W5J5eByBcMcBHmQ2Y6D9qF92nT.jpg",
@@ -2281,7 +2371,18 @@ export const catalog = [
         "nativeWidth": 3840,
         "nativeHeight": 2160,
         "caption": "Кадр из сериала 3",
-        "sourceLabel": "TMDB"
+        "sourceLabel": "TMDB",
+        "fallbacks": [
+          {
+            "url": "https://static.tvmaze.com/uploads/images/medium_landscape/461/1152685.jpg",
+            "full": "https://static.tvmaze.com/uploads/images/original_untouched/461/1152685.jpg",
+            "nativeWidth": 1920,
+            "nativeHeight": 1080,
+            "caption": "Кадр из серии 3",
+            "sourceLabel": "TVmaze",
+            "sourceUrl": "https://www.tvmaze.com/shows/18630/moon-lovers-scarlet-heart-ryeo/episodes"
+          }
+        ]
       },
       {
         "url": "https://image.tmdb.org/t/p/w300/zoG0HKcEnGnqbrL9jDbggjIps4E.jpg",
@@ -2291,7 +2392,18 @@ export const catalog = [
         "nativeWidth": 3840,
         "nativeHeight": 2160,
         "caption": "Кадр из сериала 4",
-        "sourceLabel": "TMDB"
+        "sourceLabel": "TMDB",
+        "fallbacks": [
+          {
+            "url": "https://static.tvmaze.com/uploads/images/medium_landscape/461/1152695.jpg",
+            "full": "https://static.tvmaze.com/uploads/images/original_untouched/461/1152695.jpg",
+            "nativeWidth": 1920,
+            "nativeHeight": 1080,
+            "caption": "Кадр из серии 4",
+            "sourceLabel": "TVmaze",
+            "sourceUrl": "https://www.tvmaze.com/shows/18630/moon-lovers-scarlet-heart-ryeo/episodes"
+          }
+        ]
       },
       {
         "url": "https://image.tmdb.org/t/p/w300/bBvSXeFPwAcEYZcAESuLoVYj34v.jpg",
@@ -2301,7 +2413,18 @@ export const catalog = [
         "nativeWidth": 3840,
         "nativeHeight": 2160,
         "caption": "Кадр из сериала 5",
-        "sourceLabel": "TMDB"
+        "sourceLabel": "TMDB",
+        "fallbacks": [
+          {
+            "url": "https://static.tvmaze.com/uploads/images/medium_landscape/461/1152711.jpg",
+            "full": "https://static.tvmaze.com/uploads/images/original_untouched/461/1152711.jpg",
+            "nativeWidth": 1920,
+            "nativeHeight": 1080,
+            "caption": "Кадр из серии 5",
+            "sourceLabel": "TVmaze",
+            "sourceUrl": "https://www.tvmaze.com/shows/18630/moon-lovers-scarlet-heart-ryeo/episodes"
+          }
+        ]
       }
     ],
     "source": "https://www.tvmaze.com/shows/18630/moon-lovers-scarlet-heart-ryeo",
@@ -2326,9 +2449,53 @@ export const catalog = [
       ],
       "galleryReference": "https://www.themoviedb.org/tv/66433/images/backdrops",
       "galleryIndex": "https://www.scenerove.com/en/stills/tv/66433-scarlet-heart-ryeo/",
-      "episodeReference": "https://api.tvmaze.com/shows/18630/episodes"
+      "episodeReference": "https://api.tvmaze.com/shows/18630/episodes",
+      "backdropFallbacks": [
+        "https://static.tvmaze.com/uploads/images/original_untouched/223/559148.jpg"
+      ],
+      "stillFallbacks": [
+        {
+          "position": 1,
+          "full": [
+            "https://static.tvmaze.com/uploads/images/original_untouched/461/1152593.jpg"
+          ]
+        },
+        {
+          "position": 2,
+          "full": [
+            "https://static.tvmaze.com/uploads/images/original_untouched/461/1152649.jpg"
+          ]
+        },
+        {
+          "position": 3,
+          "full": [
+            "https://static.tvmaze.com/uploads/images/original_untouched/461/1152685.jpg"
+          ]
+        },
+        {
+          "position": 4,
+          "full": [
+            "https://static.tvmaze.com/uploads/images/original_untouched/461/1152695.jpg"
+          ]
+        },
+        {
+          "position": 5,
+          "full": [
+            "https://static.tvmaze.com/uploads/images/original_untouched/461/1152711.jpg"
+          ]
+        }
+      ]
     },
-    "watch": null
+    "watch": null,
+    "backdropFallbacks": [
+      {
+        "url": "https://static.tvmaze.com/uploads/images/original_untouched/223/559148.jpg",
+        "sourceLabel": "TVmaze",
+        "sourceUrl": "https://www.tvmaze.com/shows/18630/moon-lovers-scarlet-heart-ryeo/gallery",
+        "nativeWidth": 1920,
+        "nativeHeight": 1080
+      }
+    ]
   },
   {
     "id": "64231",
@@ -2369,7 +2536,19 @@ export const catalog = [
         "nativeHeight": 2160,
         "caption": "Кадр из сериала 1",
         "sourceLabel": "TMDB",
-        "uhd": "https://image.tmdb.org/t/p/original/vnuTOII61yBOgfEL2JpoevahTKY.jpg"
+        "uhd": "https://image.tmdb.org/t/p/original/vnuTOII61yBOgfEL2JpoevahTKY.jpg",
+        "fallbacks": [
+          {
+            "url": "https://static.tvmaze.com/uploads/images/medium_landscape/452/1131073.jpg",
+            "full": "https://static.tvmaze.com/uploads/images/original_untouched/452/1131073.jpg",
+            "large": "https://static.tvmaze.com/uploads/images/original_untouched/452/1131073.jpg",
+            "nativeWidth": 1920,
+            "nativeHeight": 1080,
+            "caption": "Серия 1 · кадр из сериала",
+            "sourceLabel": "TVmaze",
+            "sourceUrl": "https://www.tvmaze.com/shows/64231/crash-course-in-romance/episodes"
+          }
+        ]
       },
       {
         "url": "https://image.tmdb.org/t/p/w300/z0qLUlQqMMPzu14ukxRVxs9iEqp.jpg",
@@ -2378,7 +2557,19 @@ export const catalog = [
         "nativeWidth": 3392,
         "nativeHeight": 1908,
         "caption": "Кадр из сериала 2",
-        "sourceLabel": "TMDB"
+        "sourceLabel": "TMDB",
+        "fallbacks": [
+          {
+            "url": "https://static.tvmaze.com/uploads/images/medium_landscape/452/1131295.jpg",
+            "full": "https://static.tvmaze.com/uploads/images/original_untouched/452/1131295.jpg",
+            "large": "https://static.tvmaze.com/uploads/images/original_untouched/452/1131295.jpg",
+            "nativeWidth": 1920,
+            "nativeHeight": 1080,
+            "caption": "Серия 2 · кадр из сериала",
+            "sourceLabel": "TVmaze",
+            "sourceUrl": "https://www.tvmaze.com/shows/64231/crash-course-in-romance/episodes"
+          }
+        ]
       },
       {
         "url": "https://image.tmdb.org/t/p/w300/nY91xHGBHBF66Hrgz0bm8QqYo1J.jpg",
@@ -2387,7 +2578,19 @@ export const catalog = [
         "nativeWidth": 1920,
         "nativeHeight": 1080,
         "caption": "Кадр из сериала 3",
-        "sourceLabel": "TMDB"
+        "sourceLabel": "TMDB",
+        "fallbacks": [
+          {
+            "url": "https://static.tvmaze.com/uploads/images/medium_landscape/452/1132090.jpg",
+            "full": "https://static.tvmaze.com/uploads/images/original_untouched/452/1132090.jpg",
+            "large": "https://static.tvmaze.com/uploads/images/original_untouched/452/1132090.jpg",
+            "nativeWidth": 1920,
+            "nativeHeight": 1080,
+            "caption": "Серия 4 · кадр из сериала",
+            "sourceLabel": "TVmaze",
+            "sourceUrl": "https://www.tvmaze.com/shows/64231/crash-course-in-romance/episodes"
+          }
+        ]
       },
       {
         "url": "https://image.tmdb.org/t/p/w300/u4WI0Yf4vc3pd8i66HeETJQ4a9a.jpg",
@@ -2396,7 +2599,19 @@ export const catalog = [
         "nativeWidth": 1920,
         "nativeHeight": 1080,
         "caption": "Кадр из сериала 4",
-        "sourceLabel": "TMDB"
+        "sourceLabel": "TMDB",
+        "fallbacks": [
+          {
+            "url": "https://static.tvmaze.com/uploads/images/medium_landscape/452/1132177.jpg",
+            "full": "https://static.tvmaze.com/uploads/images/original_untouched/452/1132177.jpg",
+            "large": "https://static.tvmaze.com/uploads/images/original_untouched/452/1132177.jpg",
+            "nativeWidth": 1920,
+            "nativeHeight": 1080,
+            "caption": "Серия 6 · кадр из сериала",
+            "sourceLabel": "TVmaze",
+            "sourceUrl": "https://www.tvmaze.com/shows/64231/crash-course-in-romance/episodes"
+          }
+        ]
       },
       {
         "url": "https://image.tmdb.org/t/p/w300/exGBa2mjAWFRuHjPzKmBbXgSnOt.jpg",
@@ -2405,11 +2620,23 @@ export const catalog = [
         "nativeWidth": 1920,
         "nativeHeight": 1080,
         "caption": "Кадр из сериала 5",
-        "sourceLabel": "TMDB"
+        "sourceLabel": "TMDB",
+        "fallbacks": [
+          {
+            "url": "https://static.tvmaze.com/uploads/images/medium_landscape/452/1132190.jpg",
+            "full": "https://static.tvmaze.com/uploads/images/original_untouched/452/1132190.jpg",
+            "large": "https://static.tvmaze.com/uploads/images/original_untouched/452/1132190.jpg",
+            "nativeWidth": 1920,
+            "nativeHeight": 1080,
+            "caption": "Серия 7 · кадр из сериала",
+            "sourceLabel": "TVmaze",
+            "sourceUrl": "https://www.tvmaze.com/shows/64231/crash-course-in-romance/episodes"
+          }
+        ]
       }
     ],
     "source": "https://www.tvmaze.com/shows/64231/crash-course-in-romance",
-    "sourceLabel": "Карточка: TVmaze · постер: tvN · кадры: TMDB",
+    "sourceLabel": "Карточка: TVmaze · постер: tvN",
     "gallerySource": "https://jinjja.de/serien/crash-course-in-romance",
     "stillsSource": "TMDB",
     "imageProvider": "tvN · TMDB",
@@ -2428,9 +2655,53 @@ export const catalog = [
         "https://image.tmdb.org/t/p/original/u4WI0Yf4vc3pd8i66HeETJQ4a9a.jpg",
         "https://image.tmdb.org/t/p/original/exGBa2mjAWFRuHjPzKmBbXgSnOt.jpg"
       ],
-      "galleryReference": "https://jinjja.de/serien/crash-course-in-romance"
+      "galleryReference": "https://jinjja.de/serien/crash-course-in-romance",
+      "backdropFallbacks": [
+        "https://static.tvmaze.com/uploads/images/original_untouched/433/1084590.jpg"
+      ],
+      "stillFallbacks": [
+        {
+          "position": 1,
+          "full": [
+            "https://static.tvmaze.com/uploads/images/original_untouched/452/1131073.jpg"
+          ]
+        },
+        {
+          "position": 2,
+          "full": [
+            "https://static.tvmaze.com/uploads/images/original_untouched/452/1131295.jpg"
+          ]
+        },
+        {
+          "position": 3,
+          "full": [
+            "https://static.tvmaze.com/uploads/images/original_untouched/452/1132090.jpg"
+          ]
+        },
+        {
+          "position": 4,
+          "full": [
+            "https://static.tvmaze.com/uploads/images/original_untouched/452/1132177.jpg"
+          ]
+        },
+        {
+          "position": 5,
+          "full": [
+            "https://static.tvmaze.com/uploads/images/original_untouched/452/1132190.jpg"
+          ]
+        }
+      ]
     },
-    "watch": null
+    "watch": null,
+    "backdropFallbacks": [
+      {
+        "url": "https://static.tvmaze.com/uploads/images/original_untouched/433/1084590.jpg",
+        "sourceLabel": "TVmaze",
+        "sourceUrl": "https://api.tvmaze.com/shows/64231/images",
+        "nativeWidth": 2756,
+        "nativeHeight": 1654
+      }
+    ]
   },
   ...newCatalog
 ];
