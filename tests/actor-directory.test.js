@@ -263,3 +263,17 @@ test('Song Joong Ki and Lee Jin Wook exact filmography, season scopes and new Ta
  assert.equal(actorCreditInCatalog(b.credits.find(c=>c.id==='20030003'),catalog)?.id,'942190');
  for(const [x,ids] of [[a,['42529','52863']],[b,['35256','42756','942190']]])for(const id of ids)assert.ok(actorCatalogMembers[id].some(m=>m.actorId===x.id&&m.rolePhoto),id);
  });
+
+ test('Park Hae Jin and Jung Kyung Ho verified scopes, Chinese roles and namesake exclusion',async()=>{
+ const a=await loadActor('82055'),b=await loadActor('82137');
+ assert.deepEqual([a.credits.length,b.credits.length],[23,41]);
+ assert.deepEqual([a.koficPersonId,b.koficPersonId],['20126329','10061581']);
+ assert.ok(a.creditCasts['tvmaze:78050'].scope.includes('только во втором сезоне'));
+ assert.ok(!actorCatalogMembers['78050']?.some(m=>m.actorId===a.id));
+ assert.ok(a.creditCasts['tvmaze:61120'].scope.includes('шестисерийный'));
+ assert.ok(a.credits.filter(c=>['18704','19591','24153'].includes(c.id)).every(c=>c.country==='Китай'));
+ assert.ok(!b.credits.some(c=>c.id==='20148844'));
+ assert.ok(b.credits.some(c=>c.id==='20116046'));
+ assert.ok(b.creditCasts['tvmaze:46260'].scope.includes('обоих сезонах'));
+ for(const [x,ids] of [[a,['3704','25723']],[b,['46260','64231','42756','79124']]])for(const id of ids)assert.ok(actorCatalogMembers[id].some(m=>m.actorId===x.id&&m.rolePhoto),id);
+ });
