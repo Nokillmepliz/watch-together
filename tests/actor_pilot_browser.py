@@ -110,7 +110,7 @@ try:
         assert other.locator(".participant-group").nth(1).locator("li").count()==100
         assert other.evaluate("document.documentElement.scrollWidth <= innerWidth+1")
         other.goto(url+"#film/65502")
-        expect(other.locator("[data-actor]")).to_have_count(0)
+        expect(other.locator('[data-actor="81862"]')).to_have_count(1)
         assert not errors,errors
         print("Actor pilot: four profiles, credits/filters, existing cards, Google login, exact single wish, reload, second account, mobile, show participants: PASS")
         browser.close()

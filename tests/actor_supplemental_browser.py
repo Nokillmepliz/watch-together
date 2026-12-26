@@ -14,6 +14,7 @@ cases=[
  ('45540','84215','Новый повар',False),
  ('33840','170053','Ли Гван Иль',False),
  ('7139','86017','Кан Ын Хи',True),
+ ('7139','83498','Эдвард Со',True),
  ('91455','84382','Кан И Джи',True),
  ('86242','84382','Юн И Ран',True),
  ('9615173','84910','Чан',True),
@@ -41,4 +42,4 @@ with sync_playwright() as pw:
    p.close()
  b.close()
 server.shutdown()
-print('Eleven supplemental exact roles × two widths; missing images remain absent, source context and back verified PASS')
+print('Twelve supplemental exact roles × two widths; missing images remain absent, source context and back verified PASS')

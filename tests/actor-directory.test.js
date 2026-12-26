@@ -107,3 +107,34 @@ test('new cinema and TV supplemental memberships use exact identities and source
  assert.equal(actorCatalogMembers['9586047'].find(r=>r.actorId==='84215').rolePhotoSourceLabel,'CJ ENM / JoyNews24');
  const shared='kofic:20124045';assert.ok(l.creditCasts[shared]);assert.equal(l.creditCasts[shared].cast.filter(x=>x.koficPersonId==='20127912').length,1);
 });
+
+test('expanded four profiles have exact identities, cast scope, and corrected broadcaster role',async()=>{
+ const s=await loadActor('81862'),h=await loadActor('82141'),d=await loadActor('82146'),g=await loadActor('83498');
+ assert.deepEqual([s.credits.length,h.credits.length,d.credits.length,g.credits.length],[20,20,18,22]);
+ assert.deepEqual([s.koficPersonId,h.koficPersonId,d.koficPersonId,g.koficPersonId],['10037291','10090300','20111028','20172812']);
+ assert.equal(s.creditDetails['tvmaze:2768'].roleName,'О Ён');
+ assert.ok(s.creditCasts['tvmaze:2768'].cast.some(x=>x.tvmazeId==='81862'&&x.role==='О Ён'&&!x.characterId));
+ assert.equal(h.creditCasts['kofic:20100326'].complete,false);
+ assert.equal(d.creditCasts['kofic:20090914'].complete,false);
+ assert.equal(g.creditDetails['kofic:20200622'].roleName,'Ли Джэ Сок');
+ assert.equal(g.credits.find(x=>x.key==='kofic:20200622').roleKind,'support');
+ assert.equal(s.credits.find(x=>x.key==='kofic:20101210').year,2008);
+ assert.ok(actorCatalogMembers['7139'].some(x=>x.actorId==='83498'&&x.role==='Эдвард Со'));
+ assert.equal(g.credits.find(x=>x.key==='tvmaze:7139').roleKind,'guest');
+ assert.deepEqual(g.creditCasts['tvmaze:7139'],(await loadActor('86017')).creditCasts['tvmaze:7139']);
+ const c=h.credits.find(x=>x.key==='tvmaze:2826');
+ assert.deepEqual(new Set(favoriteActorsForCredit(c,actors,['82141','82146']).map(x=>x.id)),new Set(['82141','82146']));
+});
+test('each lazy actor module version is derived from the exact profile contents',async()=>{
+ const {createHash}=await import('node:crypto');
+ for(const a of actorDirectory){const profile=await loadActor(a.id);assert.equal(a.profileVersion,createHash('sha256').update(JSON.stringify(profile)).digest('hex').slice(0,12));}
+});
+
+test('reconciled duplicate source rows collapse only when exact identity evidence is compatible',async()=>{
+ const p=await loadActor('124612'),lee=await loadActor('82146');
+ const c=p.creditCasts['kofic:20156553'].cast;
+ assert.equal(c.filter(x=>x.original==='KIM You-jung').length,1);
+ assert.equal(c.filter(x=>x.original==='SEO Yea-ji').length,1);
+ assert.equal(lee.creditCasts['tvmaze:31768'].cast.filter(x=>x.name==='Ём Джон А').length,1);
+ assert.equal(p.creditCasts['kofic:20050232'].cast.filter(x=>x.original==='CHUNG Kyung-ho').length,2);
+});

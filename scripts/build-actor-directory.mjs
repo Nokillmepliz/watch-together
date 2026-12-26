@@ -33,6 +33,14 @@ for(const file of readdirSync(profilesPath).filter(f=>f.endsWith('.json')).sort(
  directory.set(p.id,{id:p.id,name:p.name,original:p.original,...(p.korean?{korean:p.korean}:{}),...(p.koficPersonId?{koficPersonId:p.koficPersonId}:{}),workKeys:keys,profileVersion});
  profiles.set(p.id,p);
 }
+// Reconciliation can update a previously published profile's shared cast without
+// changing its work list. Refresh every content-derived module version as well.
+for(const [id,entry] of directory){
+ const p=profiles.get(id); if(!p)throw Error('Missing loaded profile '+id);
+ const content=JSON.stringify(p);
+ const profileVersion=createHash('sha256').update(content).digest('hex').slice(0,12);
+ directory.set(id,{...entry,profileVersion});
+}
 const members={...existingMembers},aliases={...existingAliases};
 for(const [id,work] of Object.entries(crosswalk.works)){
  const film=catalog.find(f=>f.id===id);

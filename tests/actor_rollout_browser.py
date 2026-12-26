@@ -8,7 +8,7 @@ class H(SimpleHTTPRequestHandler):
  def log_message(self,*args):pass
 server=ThreadingHTTPServer(('127.0.0.1',0),H);threading.Thread(target=server.serve_forever,daemon=True).start()
 url='http://127.0.0.1:'+str(server.server_port)+'/'
-cases={'81266':('42529','18630'),'84309':('3199','45540'),'162892':('42756','51568'),'82148':('2826','55452'),'86018':('3704','48104'),'100652':('14844','67633'),'157250':('34433','36184'),'118542':('23936','35256'),'124612':('14844','36718'),'162669':('42120','47199'),'131041':('9440','38606'),'115254':('46570','48104'),'86017':('51568','18628'),'84215':('9586047','14844'),'84382':('91455','3350'),'84910':('9615173','15495'),'170053':('32213','40400')}
+cases={'81266':('42529','18630'),'84309':('3199','45540'),'162892':('42756','51568'),'82148':('2826','55452'),'86018':('3704','48104'),'100652':('14844','67633'),'157250':('34433','36184'),'118542':('23936','35256'),'124612':('14844','36718'),'162669':('42120','47199'),'131041':('9440','38606'),'115254':('46570','48104'),'86017':('51568','18628'),'84215':('9586047','14844'),'84382':('91455','3350'),'84910':('9615173','15495'),'170053':('32213','40400'),'81862':('65502','9426'),'82141':('2826','3199'),'82146':('2826','38468'),'83498':('70384','54146')}
 with sync_playwright() as pw:
  b=pw.chromium.launch(executable_path=os.environ.get('CHROMIUM_PATH','/usr/bin/chromium'),args=['--no-sandbox'])
  for width in [390,1440,2048]:
@@ -39,4 +39,4 @@ with sync_playwright() as pw:
    page.close()
  b.close()
 server.shutdown()
-print('Seventeen real profiles × three widths: contextual source, same favorite and portrait, lazy fetch, no overflow PASS')
+print('Twenty-one real profiles × three widths: contextual source, same favorite and portrait, lazy fetch, no overflow PASS')

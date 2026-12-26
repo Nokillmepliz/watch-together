@@ -70,10 +70,18 @@ for p in profiles.values():
     for k,entry in p.get('creditCasts',{}).items():
         by_work.setdefault(k,[]).append((p,entry))
 changed=set()
+def normalized(entry):
+    out=copy.deepcopy(entry)
+    old=out.get('cast',[])
+    out['cast']=merge_rows(old)
+    # A provider count larger than the listed roster is evidence of unseen cast.
+    # A count exactly matching an old duplicated roster is the observed count.
+    known_total=out.get('castTotal') or 0
+    out['castTotal']=max(known_total if known_total>len(old) else 0,len(out['cast']))
+    return out
 for k,rows in by_work.items():
-    if len(rows)<2:continue
-    shared=copy.deepcopy(rows[0][1])
-    for _,entry in rows[1:]: shared=merge(shared,entry)
+    shared=normalized(rows[0][1])
+    for _,entry in rows[1:]: shared=merge(shared,normalized(entry))
     for p,entry in rows:
         if entry!=shared:p['creditCasts'][k]=copy.deepcopy(shared);changed.add(p['id'])
 for aid in changed:
