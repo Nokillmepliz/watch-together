@@ -64,3 +64,12 @@ test('new shared movie credits count both actors and preserve explicit source li
  assert.equal(kim.creditDetails['kofic:20227523'].roleKind,'lead');
  assert.equal(hae.creditDetails['kofic:20224597'].roleNameLabel,'Озвучивание');
 });
+
+test('shared movie and screen recording preserve identity and voice role',async()=>{
+ const a=await loadActor('162669'),b=await loadActor('131041'),k='kofic:20203702';
+ assert.deepEqual(a.creditCasts[k],b.creditCasts[k]);
+ assert.equal(a.creditDetails['tvmaze:33280'].roleKind,'support');
+ assert.ok(a.creditCasts['kofic:20235789'].scope.includes('мюзикл'));
+ assert.equal(b.credits.find(c=>c.key==='kofic:20126407').country,'США');
+ assert.ok(b.creditDetails['kofic:20126407'].roleNameLabel.includes('корейский'));
+});
