@@ -30,9 +30,9 @@ try:
     if mode=='both-fail':expect(poster).to_have_class(re.compile('image-error')); assert seen==[primary,secondary],seen
     else:
      page.wait_for_function("img=>img.naturalWidth>0",arg=poster.element_handle())
-     expected='contain' if mode=='primary' else 'cover';assert poster.evaluate('e=>getComputedStyle(e).objectFit')==expected
+     expected=('cover' if width>=1900 and poster.evaluate("e=>e.classList.contains('credit-poster-near-fit')") else 'contain') if mode=='primary' else 'cover';assert poster.evaluate('e=>getComputedStyle(e).objectFit')==expected
      assert seen==([primary] if mode=='primary' else [primary,secondary]),seen
-    assert card.locator('.actor-credit-poster').evaluate('e=>Math.abs(e.clientHeight/e.clientWidth-1.5)<.02')
+    assert card.locator('.actor-credit-poster').evaluate('e=>e.clientHeight/e.clientWidth>=1.48')
     context.close()
   browser.close();print('Portrait priority, proportional landscape crop, both-failed placeholder, no repeated requests at 390 / 2048: PASS')
 finally:server.shutdown()

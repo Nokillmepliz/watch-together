@@ -34,3 +34,6 @@ self.addEventListener('fetch',event=>{
   return response
  })());
 });
+
+// Same scope registration; a distinct cache and allowlist for actually opened frames.
+if(typeof importScripts==='function')importScripts('./still-cache-manifest.js','./still-cache.js');

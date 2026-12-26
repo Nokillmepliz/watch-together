@@ -727,3 +727,35 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .actor-credit-poster img.credit-poster-landscape{object-fit:cover;object-position:center}
 /* The verified Stay with Me horizontal fallback has both faces right of centre. */
 .actor-credit[data-credit-key="kofic:20181988"] .actor-credit-poster img.credit-poster-landscape{object-position:60% center}
+
+/* Pilot: all citations live together below filmography, closed by default. */
+.actor-credit-provider{text-decoration:none;cursor:default}
+.actor-page-source-panel{margin-top:24px;padding:14px 18px}
+.actor-page-sources{font-size:var(--description-size,16px);line-height:1.45;color:var(--muted);min-width:0}
+.actor-page-sources summary{cursor:pointer;width:fit-content;max-width:100%;border-radius:3px;color:var(--text);font-weight:650;overflow-wrap:anywhere}
+.actor-page-sources summary:hover{color:var(--accent)}
+.actor-page-sources summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.actor-source-body{margin-top:12px;min-width:0}
+.actor-source-body h3{font-size:1em;font-weight:650;margin:14px 0 6px;color:var(--text)}
+.actor-source-links{margin:6px 0 12px;padding-inline-start:20px;overflow-wrap:anywhere}
+.actor-source-links a{font-size:var(--description-size,16px)}
+.actor-source-work-list{display:grid;gap:6px}
+.actor-source-work{padding:7px 9px;border:1px solid var(--line);border-radius:7px;min-width:0}
+.actor-source-note{font-size:.875em;margin:7px 0;color:var(--muted)}
+
+/* Wide filmography rows: devote more width to the portrait and content, less to the plot. */
+@media(min-width:1900px){
+ .actor-credit{grid-template-columns:clamp(240px,12.5vw,280px) clamp(270px,15vw,340px) minmax(0,1fr);align-items:stretch}
+ .actor-credit:not(:has(.actor-credit-story)){grid-template-columns:clamp(240px,12.5vw,280px) minmax(0,1fr)}
+ .actor-credit-poster{align-self:stretch;aspect-ratio:2/3;height:auto;min-height:0}
+ .actor-credit-poster img.credit-poster-near-fit{object-fit:cover}
+}
+
+/* Keep rating with its metadata; only the full-width CTA anchors to the row baseline. */
+.actor-credit-cta{width:100%;min-width:0;margin-top:3px}
+.actor-credit-cta .actor-open-card,.actor-credit-cta .actor-request-button,.actor-credit-cta .actor-request-queued{font-size:var(--credit-text);font-weight:700;line-height:1.35;min-height:44px;padding:10px 12px;width:100%;max-width:100%;justify-content:center;text-align:center;white-space:normal}
+@media(min-width:1900px){
+ .actor-credit-content{align-self:stretch;justify-content:flex-start}
+ .actor-credit-cta{margin-top:auto;padding-top:3px}
+}
+@media(max-width:760px){.actor-credit-cta .actor-open-card,.actor-credit-cta .actor-request-button,.actor-credit-cta .actor-request-queued{min-width:0;padding:9px 7px}}

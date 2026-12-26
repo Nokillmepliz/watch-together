@@ -74,7 +74,9 @@ try:
                 bio = page.locator(".actor-biography")
                 expect(bio).to_be_visible()
                 expect(bio.locator("p")).to_have_text(a["biography"]["paragraphs"])
-                assert bio.locator(".source-links a").count() == len(a["biography"]["sources"])
+                assert bio.locator("a").count() == 0
+                profile_urls=page.locator(".actor-profile-source-links a").evaluate_all("els=>els.map(e=>e.getAttribute(\"href\"))")
+                assert all(src["url"] in profile_urls for src in a["biography"]["sources"])
                 assert bio.bounding_box()["y"] < page.locator(".actor-filmography").bounding_box()["y"]
                 # Every pilot work must have a plot or a transparent source-checked gap.
                 works=page.locator(".actor-credit")
@@ -107,8 +109,8 @@ try:
                 assert images.nth(0).evaluate("e => getComputedStyle(e).objectFit") == "cover"
                 assert images.nth(1).evaluate("e => getComputedStyle(e).objectFit") == "cover"
                 assert cards.nth(1).locator("figcaption").bounding_box()["y"] >= r2["y"] + r2["height"]
-                expect(page.locator(".actor-summary .source-links a", has_text="Оригинал портрета")).to_have_attribute("href", a["portrait"])
-                expect(page.locator(".actor-summary .source-links a", has_text="Оригинал образа в сериале")).to_have_attribute("href", a["rolePhoto"])
+                expect(page.locator(".actor-profile-source-links a", has_text="Оригинал портрета")).to_have_attribute("href", a["portrait"])
+                expect(page.locator(".actor-profile-source-links a", has_text="Оригинал образа в сериале")).to_have_attribute("href", a["rolePhoto"])
                 if width >= 1440:
                     hero = page.locator(".actor-hero").bounding_box()
                     group = page.locator(".actor-portraits").bounding_box()
@@ -158,7 +160,9 @@ try:
                     assert pbox["width"] >= 112 and pbox["x"] < info["x"], (width,pbox,info)
                     assert abs(pbox["height"]/pbox["width"]-1.5)<.02,(width,pbox)
                     img=first.locator(".actor-credit-poster img")
-                    if img.count():assert img.evaluate("e=>getComputedStyle(e).objectFit")=="contain"
+                    if img.count():
+                        expectCover=img.evaluate("e=>e.classList.contains('credit-poster-landscape')||(innerWidth>=1900&&e.classList.contains('credit-poster-near-fit'))")
+                        assert img.evaluate("e=>getComputedStyle(e).objectFit")==("cover" if expectCover else "contain")
                     assert not first.locator("button[data-actor-photo],button[data-detail-poster]").count()
                     if width >= 1440:
                         assert actions["x"] >= info["x"] and actions["x"]+actions["width"] <= info["x"]+info["width"]+1

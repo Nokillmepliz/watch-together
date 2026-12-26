@@ -1,3 +1,4 @@
+import {mediaSourceKey,createMediaSourceMemory} from './media-source-memory.js?v=0.5.49';
 import {seriesParts,seriesPartsLabel,partEpisodeLabel} from './series-parts.js?v=0.5.31';
 import {catalog,catalogByNewestAddition} from './catalog.js?v=0.5.47';
 import {trailerOptions,externalTrailerOptions,trailerUrl,trailerEmbed} from './trailers.js?v=0.5.43';
@@ -16,7 +17,7 @@ import {actorCreditDetails} from './actor-credit-details.js?v=0.5.48';
 import {actorCreditCasts} from './actor-credit-casts.js?v=0.5.48';
 import {actorRoleLabels,actorCreditInCatalog,sortActorCredits,actorWishText,pendingActorWish} from './actor-filmography.js?v=0.5.39';
 import {GUEST_FAVORITES_KEY,readGuestFavorites,writeGuestFavorites,setFavoriteId,normalizeFavoriteIds,favoriteActorsForCredit,favoriteActorsForFilm,favoriteActorForCastName,isAnthologyCredit,exactFilmKey,exactCreditKey} from './actor-favorites.js?v=0.5.39';
-import {releasesThrough,formatReleaseAttribution} from './release-history.js?v=0.5.48';
+import {releasesThrough,formatReleaseAttribution} from './release-history.js?v=0.5.49';
 // Separate Watch Together OAuth project. Do not copy QuietDay configuration.
 // Public OAuth client ID, website/API-restricted Picker key and separate project number.
 const drive=new DriveSyncClient({clientId:"96837150940-efq1sgmas57brb1fdft4lbhnobone88q.apps.googleusercontent.com",apiKey:"AIzaSyAikxTXRLpNAC7-Z5Ni0ujOyTEzk41Y72k",appId:"96837150940",filmIds:catalog.map(f=>f.id)});
@@ -44,6 +45,7 @@ function posterImg(f,alt,attrs=''){
 const highDprMedia='(min-width:2200px), (min-width:1200px) and (min-resolution:1.5dppx)';
 // Alternate media are opt-in, verified, whole-image records. Never infer CDN paths.
 const mediaAttempts=new WeakMap();
+const rememberedMedia=createMediaSourceMemory((()=>{try{return localStorage}catch{return null}})());
 function mediaAlternatives(records,kind){
  return (Array.isArray(records)?records:[]).filter(r=>r&&typeof r==='object').map(r=>{
   const url=imageUrl(kind==='gallery'?(r.full||r.url):(r.url||r.full));
@@ -61,13 +63,25 @@ function backdropImg(f,attrs=''){
  if(!extra)return u||l?`<picture>${u?`<source media="${highDprMedia}" srcset="${esc(u)}">`:''}${l?`<source media="(min-width:1200px)" srcset="${esc(l)}">`:''}${img(f.backdrop,'',attrs)}</picture>`:img(f.backdrop,'',attrs);
  return `<picture><source media="${highDprMedia}" ${u?'srcset="'+esc(u)+'"':''}><source media="(min-width:1200px)" ${l?'srcset="'+esc(l)+'"':''}>${img(f.backdrop,'',attrs+extra)}</picture><span class="media-backdrop-source" data-media-backdrop-source hidden></span>`;
 }
-const thumbnailImg=im=>img(stillThumbnail(im),im.caption,'loading="lazy" decoding="async"'+mediaAttrs(im.fallbacks,'thumbnail'));
+function thumbnailImg(im){
+ const primary={url:imageUrl(stillThumbnail(im)),caption:im.caption,sourceLabel:im.sourceLabel||''};
+ const alternatives=mediaAlternatives(im.fallbacks,'thumbnail'),key=mediaSourceKey('thumbnail',primary,alternatives);
+ if(!key)return img(primary.url,im.caption,'loading="lazy" decoding="async"');
+ const index=rememberedMedia.get(key,alternatives.length),initial=index>=0?alternatives[index]:primary;
+ return img(initial.url,initial.caption,'loading="lazy" decoding="async"'+mediaAttrs(im.fallbacks,'thumbnail')+
+  ' data-media-primary="'+esc(JSON.stringify(primary))+'" data-media-memory-key="'+esc(key)+'"'+
+  (index>=0?' data-media-initial-index="'+index+'" data-active-fallback="'+index+'"':''));
+}
 function mediaState(image){
  let state=mediaAttempts.get(image);
  if(!state){
   let alternatives=[];
   try{alternatives=JSON.parse(image.dataset.mediaAlternatives||'[]')}catch{}
-  state={alternatives,next:0,attempted:new Set(),active:null,index:-1};
+  let primary=null;try{primary=JSON.parse(image.dataset.mediaPrimary||'null')}catch{}
+  const initial=Number(image.dataset.mediaInitialIndex??-1),active=initial>=0?alternatives[initial]:null;
+  state={alternatives,next:0,attempted:new Set(),active:active||null,index:active?initial:-1,
+   primary,key:image.dataset.mediaMemoryKey||'',startedRemembered:!!active};
+  if(active){const initialUrl=absoluteImage(image.getAttribute('src'));if(initialUrl)state.attempted.add(initialUrl)}
   mediaAttempts.set(image,state);
  }
  return state;
@@ -86,7 +100,7 @@ function updateThumbnailSources(){
  let all=true;
  for(const image of document.querySelectorAll('.shot img')){
   const record=mediaAttempts.get(image)?.active;
-  if(!record||image.classList.contains('image-error')){all=false;continue}
+  if(!record||mediaAttempts.get(image)?.index<0||image.classList.contains('image-error')){all=false;continue}
   selected.set(record.sourceLabel+'\n'+record.sourceUrl,record);
  }
  const primary=$('[data-media-primary-source]');
@@ -116,9 +130,26 @@ function applyMediaRecord(image,state,record,index){
  const preferred=matchMedia(highDprMedia).matches?[record.uhd,record.large,record.url]:matchMedia('(min-width:1200px)').matches?[record.large,record.url]:[record.url];
  const url=preferred.find(u=>u&&!state.attempted.has(absoluteImage(u)));
  if(!url)return false;
+ const previousIndex=state.index;
  state.active=record;state.index=index;
  if(index>=0)setMediaCaption(image,record,index);
+ else if(previousIndex>=0)restorePrimaryMediaCaption(image,record);
  state.attempted.add(absoluteImage(url));image.src=url;return true;
+}
+function restorePrimaryMediaCaption(image,record){
+ if(image.dataset.mediaKind==='thumbnail'){
+  image.alt=record.caption;delete image.dataset.activeFallback;delete image.dataset.mediaInitialIndex;
+  image.closest('.shot')?.setAttribute('aria-label',record.caption);updateThumbnailSources();
+ }else if(image.id==='large-image'){
+  image.alt=record.caption;
+  if(record.sourceUrl)appendMediaSource($('#image-caption'),record,record.caption+' · ');
+  else $('#image-caption').textContent=record.caption+' · '+(record.sourceLabel||'TVmaze');
+  const thumb=galleryFilm?.id===route().id?document.querySelector('.shot[data-shot="'+galleryIndex+'"] img'):null;
+  if(thumb?.dataset.activeFallback!==undefined){
+   const st=mediaState(thumb);rememberedMedia.forget(st.key);delete thumb.dataset.mediaInitialIndex;
+   if(st.primary){st.attempted.delete(absoluteImage(st.primary.url));thumb.classList.remove('image-error');applyMediaRecord(thumb,st,st.primary,-1)}
+  }
+ }
 }
 function selectedMediaUrl(image){
  if(image.currentSrc)return image.currentSrc;
@@ -137,7 +168,13 @@ function attemptMediaFallback(image){
  const hasSources=image.parentElement?.tagName==='PICTURE'&&image.parentElement.querySelector('source[srcset]');
  const base=absoluteImage(image.getAttribute('src'));
  if(hasSources){clearMediaSources(image);if(base&&!state.attempted.has(base)){state.attempted.add(base);return true}}
+ if(state.index>=0)rememberedMedia.forget(state.key,state.index);
  if(state.active&&applyMediaRecord(image,state,state.active,state.index))return true;
+ // A stored alternate which no longer works must not lock out the original.
+ if(state.startedRemembered&&state.primary){
+  state.startedRemembered=false;
+  if(applyMediaRecord(image,state,state.primary,-1))return true;
+ }
  while(state.next<state.alternatives.length){const i=state.next++;if(applyMediaRecord(image,state,state.alternatives[i],i))return true}
  return false;
 }
@@ -314,7 +351,7 @@ let savedCatalogView=null;
 function captureCatalogView(){if(route().view!=='catalog')return; savedCatalogView={scrollY:window.scrollY,count:gridRendered,filters:JSON.stringify(filters)}}
 function navigate(hash){if(hash.startsWith('film/'))captureCatalogView();else if(hash==='catalog'&&route().view!=='detail')savedCatalogView=null;if(location.hash==='#'+hash){render();window.scrollTo(0,0)}else location.hash=hash}
 function render(){
-  stopCarousel();stopGridObserver();
+  stopCarousel();stopGridObserver();stopActorPosterObserver();
   if(driveMode)drivePoller.reschedule();
   if(shared&&!me){renderLogin();return}
   const r=route();updateHeader();
@@ -577,10 +614,10 @@ function favoriteCreditMarkup(c,verifiedCast=null){
    const confirmed=allPilotCastIds.includes(id)&&favoriteActorsForCredit(c,pilotActors,[id]).length>0;
    return {name:confirmed?actorById(id)?.name||a.name:a.name,actorId:confirmed?id:null};
   });
-  return '<div class="actor-credit-episode-cast"><strong>'+esc(ep.title||'Выпуск')+(ep.airdate?' · '+esc(ep.airdate):'')+'</strong>'+castList(members)+(ep.source?external(ep.source,'Источник состава'):'')+'</div>';
+  return '<div class="actor-credit-episode-cast"><strong>'+esc(ep.title||'Выпуск')+(ep.airdate?' · '+esc(ep.airdate):'')+'</strong>'+castList(members)+'</div>';
  }).join('')+'</details>':'';
- const sourceLinks=sources.length?'<div class="actor-credit-cast-source">'+sources.map(x=>external(x.url,x.label)).join('')+'</div>':'';
- return heading+names+(note?'<small class="credit-favorites-note">'+esc(note)+'</small>':'')+episodeNames+sourceLinks+(ids===null?'<small class="credit-favorites-unavailable">Избранное доступно после входа</small>':'');
+ const visibleNote=!members.length||isAnthologyCredit(c)||note?.startsWith('Состав включает разные сезоны')?note:'';
+ return heading+names+(visibleNote?'<small class="credit-favorites-note">'+esc(visibleNote)+'</small>':'')+episodeNames+(ids===null?'<small class="credit-favorites-unavailable">Избранное доступно после входа</small>':'');
 }
 function refreshActorFavorites(){
  const r=route();
@@ -616,9 +653,8 @@ function actorActionMarkup(c){
  if(!shared||!me||driveNeedsAuth)return '<button type="button" class="actor-request-button" data-actor-request="'+esc(c.key)+'" title="Войти через Google, чтобы создать общую заявку">＋ В пожелания</button>';
  return '<button type="button" class="actor-request-button" data-actor-request="'+esc(c.key)+'" aria-label="Добавить в пожелания '+esc(c.title)+'">＋ В пожелания</button>';
 }
-function actorCreditPlot(synopsis,sources,unavailable=false){
- if(!synopsis&&!sources?.length&&!unavailable)return '';
- const src=(sources||[]).length?'<details class="actor-credit-sources-disclosure"><summary>Источники</summary><div class="actor-credit-detail-sources">'+sources.map(x=>external(x.url,x.label)).join('')+'</div></details>':'';
+function actorCreditPlot(synopsis,unavailable=false){
+ if(!synopsis&&!unavailable)return '';
  let text='';
  if(synopsis){
   const words=synopsis.trim().split(/\s+/);
@@ -627,11 +663,11 @@ function actorCreditPlot(synopsis,sources,unavailable=false){
   if(synopsis.length>650){
    let preview='';for(const word of words){if((preview+' '+word).length>450)break;preview+=(preview?' ':'')+word}
    text='<details class="actor-credit-plot"><summary><span class="actor-credit-plot-preview">'+esc(preview)+'…</span><span class="actor-credit-plot-toggle"><span class="plot-more">Подробнее</span><span class="plot-less">Свернуть</span> <span aria-hidden="true">⌄</span></span></summary><p>'+esc(synopsis)+'</p></details>';
-   return '<div class="actor-credit-story"><h4>Сюжет</h4>'+text+src+'</div>';
+   return '<div class="actor-credit-story"><h4>Сюжет</h4>'+text+'</div>';
   }
   text='<p class="actor-credit-plot-text">'+esc(synopsis)+'</p>';
  }
- return '<div class="actor-credit-story">'+(synopsis||unavailable?'<h4>Сюжет</h4>':'')+text+(!synopsis&&unavailable?'<p class="actor-credit-plot-unavailable">Сюжет не подтверждён в доступных источниках.</p>':'')+src+'</div>';
+ return '<div class="actor-credit-story">'+(synopsis||unavailable?'<h4>Сюжет</h4>':'')+text+(!synopsis&&unavailable?'<p class="actor-credit-plot-unavailable">Сюжет не подтверждён в доступных источниках.</p>':'')+'</div>';
 }
 function actorExplicitRole(detail){
  return /^(Главная роль|Небольшая роль|Второстепенная роль|Эпизодическая роль)(?:[.;]|$)/.exec(detail?.roleDetail||'');
@@ -653,17 +689,29 @@ function actorCreditMarkup(c,a){
  const roleKind=actorEffectiveRoleKind(c,a);
  const roleDetail=explicitRole?(detail.roleDetail||'').slice(explicitRole[0].length).trim():detail.roleDetail;
  const rating=Number.isFinite(c.rating)?'<span class="actor-rating" title="Рейтинг TVmaze">★ '+esc(c.rating.toLocaleString('ru-RU',{maximumFractionDigits:1}))+'<small>/10</small></span>':'<span class="actor-rating unrated">Без рейтинга</span>';
- return '<article class="card actor-credit'+(own?' in-library':'')+'" data-credit-key="'+esc(c.key)+'"><div class="actor-credit-poster"><span aria-hidden="true">'+esc(title)+'</span>'+img(poster,title,'loading="lazy" decoding="async"'+originalPoster)+'</div><div class="card-body actor-credit-content"><div class="actor-credit-head"><span class="actor-credit-type">'+esc(c.kind==='movie'?'Фильм':'Сериал')+' · '+esc(c.year||'Год уточняется')+'</span></div><h3 class="card-title">'+esc(title)+'</h3>'+(title!==c.title?'<p class="actor-credit-original">'+esc(c.title)+'</p>':'')+'<p class="actor-credit-role"><span class="actor-role-pill '+esc(roleKind)+'">'+esc(roleLabel)+'</span>'+(roleName?' <span class="actor-credit-character"><span class="actor-credit-character-label">'+esc(detail.roleNameLabel||'Персонаж')+':</span> '+esc(roleName)+'</span>':'')+(c.guestEpisodes?' <small> · '+esc(c.guestEpisodes)+' эп.</small>':'')+'</p>'+(!roleName&&roleDetail?'<p class="actor-credit-role-detail">'+esc(roleDetail)+'</p>':'')+'<div class="credit-favorites actor-credit-cast" data-credit-favorites="'+esc(c.key)+'">'+favoriteCreditMarkup(c,verifiedCast)+'</div><div class="actor-credit-actions">'+rating+external(c.url,c.provider==='kofic'?'KOFIC':'TVmaze','actor-credit-source')+'<div data-actor-action="'+esc(c.key)+'">'+actorActionMarkup(c)+'</div></div></div>'+actorCreditPlot(detail.synopsis||own?.description||'',[...(detail.sources||[]),...(entry?.titleSources||[]),...(entry?.posterSources||[])].filter(x=>!sameCreditSource(x.url,c.url)&&!verifiedCast.sources.some(y=>sameCreditSource(x.url,y.url))),detail.synopsisUnavailable===true)+'</article>';
+ return '<article class="card actor-credit'+(own?' in-library':'')+'" data-credit-key="'+esc(c.key)+'"><div class="actor-credit-poster"><span aria-hidden="true">'+esc(title)+'</span>'+img(poster,title,'loading="lazy" decoding="async"'+originalPoster)+'</div><div class="card-body actor-credit-content"><div class="actor-credit-head"><span class="actor-credit-type">'+esc(c.kind==='movie'?'Фильм':'Сериал')+' · '+esc(c.year||'Год уточняется')+'</span></div><h3 class="card-title">'+esc(title)+'</h3>'+(title!==c.title?'<p class="actor-credit-original">'+esc(c.title)+'</p>':'')+'<p class="actor-credit-role"><span class="actor-role-pill '+esc(roleKind)+'">'+esc(roleLabel)+'</span>'+(roleName?' <span class="actor-credit-character"><span class="actor-credit-character-label">'+esc(detail.roleNameLabel||'Персонаж')+':</span> '+esc(roleName)+'</span>':'')+(c.guestEpisodes?' <small> · '+esc(c.guestEpisodes)+' эп.</small>':'')+'</p>'+(!roleName&&roleDetail?'<p class="actor-credit-role-detail">'+esc(roleDetail)+'</p>':'')+'<div class="credit-favorites actor-credit-cast" data-credit-favorites="'+esc(c.key)+'">'+favoriteCreditMarkup(c,verifiedCast)+'</div><div class="actor-credit-actions">'+rating+'<span class="actor-credit-source actor-credit-provider">'+(c.provider==='kofic'?'KOFIC':'TVmaze')+'</span>'+'</div><div class="actor-credit-cta" data-actor-action="'+esc(c.key)+'">'+actorActionMarkup(c)+'</div></div>'+actorCreditPlot(detail.synopsis||own?.description||'',detail.synopsisUnavailable===true)+'</article>';
 }
 function actorWorks(a){return sortActorCredits(a.credits.filter(c=>actorFilter==='all'||actorFilter==='library'&&actorCreditInCatalog(c,catalog)||actorFilter===c.kind).map(c=>({...c,roleKind:actorEffectiveRoleKind(c,a)})),actorSort)}
+let actorPosterObserver=null;
+function stopActorPosterObserver(){actorPosterObserver?.disconnect();actorPosterObserver=null}
+function actorPosterOrientation(image){
+ const frame=image.parentElement,w=image.naturalWidth,h=image.naturalHeight,box=frame?.getBoundingClientRect();
+ const landscape=w>h&&h>0;
+ image.classList.toggle('credit-poster-landscape',landscape);
+ // Crop only a neighbouring aspect ratio (at most about 12% of the image); very tall
+ // expanded cards and unusually shaped vertical artwork always keep the full poster.
+ const ratio=box?.width&&box.height&&w&&h?(w/h)/(box.width/box.height):0;
+ image.classList.toggle('credit-poster-near-fit',!landscape&&ratio>=.88&&ratio<=1.12);
+}
 function renderActorCredits(a){
+ stopActorPosterObserver();
  const list=$('#actor-credits');if(!list)return;const works=actorWorks(a);
  list.innerHTML=works.length?works.map(c=>actorCreditMarkup(c,a)).join(''):'<div class="empty"><h3>В этом разделе пока пусто</h3></div>';
- // Keep genuine portrait posters whole. Only a decoded landscape source is cropped
- // proportionally to the portrait frame; no stretch or derived file is created.
+ if('ResizeObserver' in window)actorPosterObserver=new ResizeObserver(entries=>{for(const entry of entries){const image=entry.target.querySelector('img');if(image?.isConnected)actorPosterOrientation(image)}});
  for(const image of list.querySelectorAll('.actor-credit-poster img')){
-  const orientation=()=>image.classList.toggle('credit-poster-landscape',image.naturalWidth>image.naturalHeight&&image.naturalHeight>0);
+  const orientation=()=>actorPosterOrientation(image);
   image.addEventListener('load',orientation);if(image.complete)orientation();
+  actorPosterObserver?.observe(image.parentElement);
  }
  $('#actor-work-count').textContent='Показано '+works.length+' из '+a.credits.length;
 }
@@ -690,12 +738,30 @@ function actorPortraits(a){
 function actorBiographyMarkup(a){
  const bio=a.biography;
  if(!bio?.paragraphs?.length)return '';
- return '<section class="panel actor-biography"><div class="eyebrow">БИОГРАФИЯ</div><h2>Творческий путь</h2>'+bio.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')+(bio.sources?.length?'<div class="source-links">'+bio.sources.map(src=>external(src.url,src.label)).join('')+'</div>':'')+'</section>';
+ return '<section class="panel actor-biography"><div class="eyebrow">БИОГРАФИЯ</div><h2>Творческий путь</h2>'+bio.paragraphs.map(p=>'<p>'+esc(p)+'</p>').join('')+'</section>';
+}
+function actorSourceLinks(items){
+ const merged=[];
+ for(const source of items){
+  if(!source?.url||!safeUrl(source.url))continue;
+  const existing=merged.find(x=>sameCreditSource(x.url,source.url)),label=String(source.label||'Источник');
+  if(existing){if(!existing.labels.includes(label))existing.labels.push(label)}else merged.push({url:source.url,labels:[label]});
+ }
+ return merged.map(x=>'<li>'+external(x.url,x.labels.join(' · '))+'</li>').join('');
+}
+function actorPageSources(a){
+ const profile=[{url:a.tvmaze,label:'TVmaze: профиль'},{url:a.kofic,label:'KOFIC: фильмография'},{url:a.portrait,label:'Оригинал портрета'},{url:a.rolePhoto,label:'Оригинал образа в сериале'},...(a.biography?.sources||[])];
+ const works=a.credits.map(c=>{
+  const own=actorCreditInCatalog(c,catalog),entry=actorCreditCasts[exactCreditKey(c)],detail=actorCreditDetails[a.id]?.[c.key]||{},cast=verifiedCreditCast(c),title=own?.title||entry?.titleRu||c.title;
+  const links=[{url:c.url,label:c.provider==='kofic'?'KOFIC: карточка работы':'TVmaze: карточка работы'},...(detail.sources||[]),...(detail.roleSources||[]),...(entry?.titleSources||[]),...(entry?.posterSources||[]),...(cast.sources||[]),...(entry?.sources||[]),...(entry?.posterAudit?.source?[{url:entry.posterAudit.source,label:'TVmaze: постер'}]:[]),...(cast.episodeCasts||[]).flatMap(ep=>[...(ep.sources||[]).map(x=>({...x,label:x.label+' · '+(ep.title||'Выпуск')})),...(ep.source?[{url:ep.source,label:'Состав выпуска: '+(ep.title||'Выпуск')}]:[])])];
+  return '<details class="actor-source-work" data-credit-source-key="'+esc(c.key)+'"><summary>'+esc(title+(c.year?' · '+c.year:''))+'</summary>'+(cast.note?'<p class="actor-source-note">'+esc(cast.note)+'</p>':'')+'<ul class="actor-source-links">'+actorSourceLinks(links)+'</ul></details>';
+ }).join('');
+ return '<section class="panel actor-page-source-panel"><details class="actor-page-sources"><summary>Источники</summary><div class="actor-source-body"><h3>Профиль и биография</h3><ul class="actor-source-links actor-profile-source-links">'+actorSourceLinks(profile)+'</ul><h3>Источники работ</h3><div class="actor-source-work-list">'+works+'</div></div></details></section>';
 }
 function renderActor(a){
  if(actorViewId!==a.id){actorViewId=a.id;actorFilter='all';actorSort='significance'}
  const inLibrary=a.credits.filter(c=>actorCreditInCatalog(c,catalog)).length,movies=a.credits.filter(c=>c.kind==='movie').length,series=a.credits.length-movies;
- main.innerHTML='<div class="detail-top"><button class="back" data-film="61812">← &nbsp; Скандал Евы</button><span class="meta">Актёры / '+esc(a.name)+'</span></div><section class="panel actor-hero">'+actorPortraits(a)+'<div class="actor-summary"><div class="eyebrow">'+esc(a.job)+' · '+esc(a.country)+'</div><div class="actor-title-row"><h1>'+esc(a.name)+'</h1>'+actorFavoriteButton(a)+'</div><p class="original">'+esc(a.original)+' · '+esc(a.korean)+'</p><div class="fact-row"><span class="fact">Род. '+esc(actorDate(a.birthday))+'</span><span class="fact">Роль в «Скандале Евы»: '+esc(a.eveRole)+'</span></div><div class="actor-stats"><div><strong>'+esc(a.credits.length)+'</strong><span>Работ найдено</span></div><div><strong>'+esc(series)+' / '+esc(movies)+'</strong><span>Сериалы / фильмы</span></div><div><strong class="green">'+esc(inLibrary)+'</strong><span>В нашей коллекции</span></div></div><p class="hint">Фильмография собрана по подтверждённым записям TVmaze и Корейского совета по кино. Новые и отсутствующие в источниках работы могут ещё не отображаться.</p><div class="source-links">'+external(a.tvmaze,'TVmaze: профиль')+external(a.kofic,'KOFIC: фильмография')+external(a.portrait,'Оригинал портрета')+external(a.rolePhoto,'Оригинал образа в сериале')+'</div></div></section>'+actorBiographyMarkup(a)+'<section class="actor-filmography"><div class="section-head"><div><div class="eyebrow">РАБОТЫ АКТЁРА</div><h2>Фильмография</h2><p id="actor-work-count"></p></div><label class="actor-sort-label">Сортировка <select id="actor-sort">'+[['significance','Роль и рейтинг'],['rating','По рейтингу'],['newest','Сначала новые']].map(([value,label])=>'<option value="'+value+'" '+(actorSort===value?'selected':'')+'>'+label+'</option>').join('')+'</select></label></div><div class="filters actor-filters" role="group" aria-label="Работы актёра">'+[['all','Все'],['series','Сериалы'],['movie','Фильмы'],['library','В коллекции ('+inLibrary+')']].map(([value,label])=>'<button type="button" class="filter '+(actorFilter===value?'active':'')+'" data-actor-filter="'+value+'" aria-pressed="'+(actorFilter===value)+'">'+label+'</button>').join('')+'</div><p class="hint actor-explanation">Рейтинги из TVmaze, если они опубликованы. Подписи описывают роль именно этого актёра: участие в основном составе не всегда означает главную роль. В кино роль часто не уточнена в источнике. Зелёная кнопка открывает карточку; плюсик создаёт пожелание'+(!shared?' после подключения Google Диска':'')+'.</p><div class="grid actor-credit-grid" id="actor-credits"></div></section>';
+ main.innerHTML='<div class="detail-top"><button class="back" data-film="61812">← &nbsp; Скандал Евы</button><span class="meta">Актёры / '+esc(a.name)+'</span></div><section class="panel actor-hero">'+actorPortraits(a)+'<div class="actor-summary"><div class="eyebrow">'+esc(a.job)+' · '+esc(a.country)+'</div><div class="actor-title-row"><h1>'+esc(a.name)+'</h1>'+actorFavoriteButton(a)+'</div><p class="original">'+esc(a.original)+' · '+esc(a.korean)+'</p><div class="fact-row"><span class="fact">Род. '+esc(actorDate(a.birthday))+'</span><span class="fact">Роль в «Скандале Евы»: '+esc(a.eveRole)+'</span></div><div class="actor-stats"><div><strong>'+esc(a.credits.length)+'</strong><span>Работ найдено</span></div><div><strong>'+esc(series)+' / '+esc(movies)+'</strong><span>Сериалы / фильмы</span></div><div><strong class="green">'+esc(inLibrary)+'</strong><span>В нашей коллекции</span></div></div></div></section>'+actorBiographyMarkup(a)+'<section class="actor-filmography"><div class="section-head"><div><div class="eyebrow">РАБОТЫ АКТЁРА</div><h2>Фильмография</h2><p id="actor-work-count"></p></div><label class="actor-sort-label">Сортировка <select id="actor-sort">'+[['significance','Роль и рейтинг'],['rating','По рейтингу'],['newest','Сначала новые']].map(([value,label])=>'<option value="'+value+'" '+(actorSort===value?'selected':'')+'>'+label+'</option>').join('')+'</select></label></div><div class="filters actor-filters" role="group" aria-label="Работы актёра">'+[['all','Все'],['series','Сериалы'],['movie','Фильмы'],['library','В коллекции ('+inLibrary+')']].map(([value,label])=>'<button type="button" class="filter '+(actorFilter===value?'active':'')+'" data-actor-filter="'+value+'" aria-pressed="'+(actorFilter===value)+'">'+label+'</button>').join('')+'</div><p class="hint actor-explanation">Рейтинги из TVmaze, если они опубликованы. Подписи описывают роль именно этого актёра: участие в основном составе не всегда означает главную роль. В кино роль часто не уточнена в источнике. Зелёная кнопка открывает карточку; плюсик создаёт пожелание'+(!shared?' после подключения Google Диска':'')+'.</p><div class="grid actor-credit-grid" id="actor-credits"></div></section>'+actorPageSources(a);
  renderActorCredits(a);
 }
 async function requestActorCredit(key,button){
@@ -983,7 +1049,7 @@ function acceptDrive(){
   let nameRequested=false;
   drive.connect({requestName:()=>{nameRequested=true;return requestDriveName()},chooseAccount,forcePicker,rememberTab}).then(data=>{
     driveMode=true;driveNeedsAuth=false;applyShared(data);
-    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.48 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
+    if(modal.open)modal.close();$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.49 · Общий режим Google';render();drivePoller.start();toast('Общая фильмотека подключена');
   }).catch(error=>{
     if($('#drive-error')&&!(nameRequested&&error.code==='CANCELED'&&!modal.open)){
       $('#drive-connect-options').hidden=false;$('#drive-join-step').innerHTML='';$('#drive-error').textContent=error.code==='CANCELED'?'Выбор таблицы отменён. Попробуйте ещё раз.':error.message;
@@ -1002,7 +1068,7 @@ function leaveDrive(){
   clearReleaseHistory();clearFeedbackDrafts();wishReplyDrafts.clear();wishFollowupDrafts.clear();categoryDrafts.film='';categoryDrafts.feedback='';
   drivePoller.stop();drive.disconnect();driveMode=false;driveNeedsAuth=false;shared=false;me=null;revision++;
   for(const p of Object.keys(profiles))delete profiles[p];Object.assign(profiles,structuredClone(demoProfiles));
-  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.48';render();toast('Вы вернулись в деморежим');
+  slideId=null;state=readState(localStorage);$('#demo-info').hidden=false;$('#footer-version').textContent='Прототип 0.5.49';render();toast('Вы вернулись в деморежим');
 }
 let profileAvatarDraft='',profileImageLoading=false,profileCrop=null,profileDrag=null;
 async function loadAvatarImage(file){
@@ -1221,7 +1287,7 @@ function updateGallery(){
   const image=$('#large-image'),source=$('#large-source'),uhdSource=$('#uhd-source'),full=imageUrl(im.full||im.url),large=imageUrl(im.large||''),uhd=imageUrl(im.uhd||'');
   // Remove the previous frame before changing picture sources/referrer policy.
   image.removeAttribute('src');clearMediaSources(image);
-  mediaAttempts.delete(image);delete image.dataset.mediaKind;delete image.dataset.mediaAlternatives;
+  mediaAttempts.delete(image);delete image.dataset.mediaKind;delete image.dataset.mediaAlternatives;delete image.dataset.mediaPrimary;delete image.dataset.mediaMemoryKey;delete image.dataset.mediaInitialIndex;
   const alternatives=mediaAlternatives(im.fallbacks,'gallery');
   image.classList.remove('image-error');
   image.alt=im.caption;
@@ -1235,13 +1301,17 @@ function updateGallery(){
    delete image.dataset.fallback;delete image.dataset.fallbackCaption;delete image.dataset.retried;
    image.referrerPolicy='no-referrer';
    const thumb=galleryFilm?.id===route().id?document.querySelector('.shot[data-shot="'+galleryIndex+'"] img'):null;
-   const i=thumb?.dataset.activeFallback===undefined?-1:Number(thumb.dataset.activeFallback);
-   if(i>=0&&i<alternatives.length){const st=mediaState(image);st.next=i+1;if(!applyMediaRecord(image,st,alternatives[i],i))mediaFailed(image)}
+   const primary={url:full,large,uhd,caption:im.caption,sourceLabel:im.sourceLabel||'TVmaze',sourceUrl:safeUrl(im.sourceUrl)};
+   const key=mediaSourceKey('gallery',primary,alternatives);
+   image.dataset.mediaPrimary=JSON.stringify(primary);image.dataset.mediaMemoryKey=key;
+   // If a visible thumbnail shows a scene, the gallery must open that same scene.
+   const i=thumb?Number(thumb.dataset.activeFallback??-1):rememberedMedia.get(key,alternatives.length);
+   if(i>=0&&i<alternatives.length){const st=mediaState(image);st.startedRemembered=true;if(!applyMediaRecord(image,st,alternatives[i],i))mediaFailed(image)}
    else{
     const st=mediaState(image);
     // Pick the viewport-appropriate explicit source; unlike transiently changing
     // picture sources, this never requests the previous frame again.
-    if(!applyMediaRecord(image,st,{url:full,large,uhd},-1)&&!attemptMediaFallback(image))mediaFailed(image);
+    if(!applyMediaRecord(image,st,primary,-1)&&!attemptMediaFallback(image))mediaFailed(image);
    }
   }else{
    if(!lightbox.classList.contains('actor-photo-lightbox')&&!lightbox.classList.contains('poster-lightbox'))image.removeAttribute('referrerpolicy');
@@ -1263,13 +1333,24 @@ function setImageGalleryMode(mode){
 }
 function openGallery(f,i,trigger,mode='frames'){galleryFilm=f;galleryIndex=i;lastFocus=trigger;setImageGalleryMode(mode);updateGallery();lightbox.showModal();lightbox.querySelector('[data-close-image]').focus()}
 function moveGallery(delta){if(!galleryFilm||!lightbox.open)return;const n=galleryFilm.stills.length;galleryIndex=(galleryIndex+delta+n)%n;updateGallery()}
-lightbox.addEventListener('close',()=>{galleryFilm=null;frameTouch=null;$('#large-source').removeAttribute('srcset');$('#uhd-source').removeAttribute('srcset');$('#large-image').removeAttribute('src');delete $('#large-image').dataset.fallback;delete $('#large-image').dataset.fallbackCaption;delete $('#large-image').dataset.retried;delete $('#large-image').dataset.mediaKind;delete $('#large-image').dataset.mediaAlternatives;mediaAttempts.delete($('#large-image'));setImageGalleryMode('frames');lastFocus?.focus?.()});
+lightbox.addEventListener('close',()=>{galleryFilm=null;frameTouch=null;$('#large-source').removeAttribute('srcset');$('#uhd-source').removeAttribute('srcset');$('#large-image').removeAttribute('src');delete $('#large-image').dataset.fallback;delete $('#large-image').dataset.fallbackCaption;delete $('#large-image').dataset.retried;delete $('#large-image').dataset.mediaKind;delete $('#large-image').dataset.mediaAlternatives;delete $('#large-image').dataset.mediaPrimary;delete $('#large-image').dataset.mediaMemoryKey;delete $('#large-image').dataset.mediaInitialIndex;mediaAttempts.delete($('#large-image'));setImageGalleryMode('frames');lastFocus?.focus?.()});
 lightbox.addEventListener('click',e=>{if(e.target===lightbox)lightbox.close()});
 lightbox.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();moveGallery(e.key==='ArrowLeft'?-1:1)}});
 const stage=$('.gallery-stage',lightbox);
 stage.addEventListener('pointerdown',e=>{if(e.pointerType==='touch'||e.pointerType==='pen'){frameTouch={id:e.pointerId,x:e.clientX,y:e.clientY}}});
 stage.addEventListener('pointerup',e=>{if(!frameTouch||frameTouch.id!==e.pointerId)return;const dx=e.clientX-frameTouch.x,dy=e.clientY-frameTouch.y;frameTouch=null;if(Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)*1.25)moveGallery(dx<0?1:-1)});
 stage.addEventListener('pointercancel',()=>{frameTouch=null});
+document.addEventListener('load',e=>{
+ const image=e.target;
+ if(image?.tagName!=='IMG'||!image.isConnected||!image.dataset.mediaMemoryKey||!image.naturalWidth)return;
+ const state=mediaState(image),actual=absoluteImage(image.currentSrc||image.src);
+ if(state.index>=0&&state.active&&[state.active.url,state.active.large,state.active.uhd].some(u=>u&&absoluteImage(u)===actual)){
+  rememberedMedia.remember(state.key,state.index);
+  if(image.dataset.mediaKind==='thumbnail')setMediaCaption(image,state.active,state.index);
+ }else if(state.index<0&&state.primary&&[state.primary.url,state.primary.large,state.primary.uhd].some(u=>u&&absoluteImage(u)===actual)){
+  rememberedMedia.forget(state.key);
+ }
+},true);
 document.addEventListener('error',e=>{
  const image=e.target;if(image.tagName!=='IMG'||!image.isConnected)return;
  if(image.dataset.mediaKind){if(image.id==='large-image'&&!galleryFilm)return;if(!attemptMediaFallback(image))mediaFailed(image);return}
@@ -1326,16 +1407,16 @@ async function boot(){
   // No Google popup on reload. Only restore a short-lived token from this tab, if present.
   try{
    const restored=await drive.restore();
-   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.48 · Общий режим Google';render();drivePoller.start();return}
+   if(restored){driveMode=true;driveNeedsAuth=false;applyShared(restored);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.49 · Общий режим Google';render();drivePoller.start();return}
   }catch(error){driveNeedsAuth=true;toast('Не удалось восстановить вход. Подключите Google снова.')}
   const data=await fetchSession();
-  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.48 · Общий режим';if(!me){renderLogin();return}}
+  if(data){applyShared(data);$('#demo-info').hidden=true;$('#footer-version').textContent='Версия 0.5.49 · Общий режим';if(!me){renderLogin();return}}
   render();if(!shared)prepareDrive();
  }catch{main.innerHTML='<div class="panel"><h2>Сервис недоступен</h2><p class="hint">Не удалось подключиться к хранилищу. Обновите страницу позже.</p></div>'}
 }
 document.addEventListener('visibilitychange',()=>{refreshReleaseHistory();if(!driveMode)refreshShared()});
 setInterval(()=>{if(!driveMode&&!document.activeElement?.matches('input,textarea,select')&&!modal.open&&!lightbox.open&&!trailerDialog.open)refreshShared()},20000);
-// Register independently of startup. Do not intercept or cache OAuth, API, HTML or JS.
+// Register independently of startup. Cache only exact public photos, never OAuth/API/HTML/JS.
 if('serviceWorker' in navigator)navigator.serviceWorker.register('./poster-cache.js',{scope:'./',updateViaCache:'none'}).catch(()=>{});
 boot();
 

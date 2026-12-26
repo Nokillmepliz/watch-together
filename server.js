@@ -17,7 +17,7 @@ const statuses=new Set(['none','want','watching','watched']);
 const hash=t=>createHash('sha256').update(t).digest('hex');
 const filmIds=new Set(catalog.map(x=>x.id));
 const sessionAge=7*24*60*60*1000;
-const staticFiles=new Set(['index.html','app.js','styles.css','catalog.js','catalog-added.js','catalog-details.js','gallery-frames.js','cast-names.js','model.js','icon.svg','tmdb-logo.svg','shared.js','drive-sync.js','feedback.js','actor-data.js','actor-filmography.js','actor-credit-details.js','actor-credit-casts.js','actor-favorites.js','release-history.js','participant-data.js','series-parts.js','trailers.js','watch-links.js','watch-links-expanded.js','poster-cache.js','preferences.js']);
+const staticFiles=new Set(['index.html','app.js','styles.css','catalog.js','catalog-added.js','catalog-details.js','gallery-frames.js','cast-names.js','model.js','icon.svg','tmdb-logo.svg','shared.js','drive-sync.js','feedback.js','actor-data.js','actor-filmography.js','actor-credit-details.js','actor-credit-casts.js','actor-favorites.js','release-history.js','participant-data.js','series-parts.js','trailers.js','watch-links.js','watch-links-expanded.js','poster-cache.js','still-cache.js','still-cache-manifest.js','media-source-memory.js','preferences.js']);
 const MIME={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',svg:'image/svg+xml',webp:'image/webp'};
 export function openDB(path){
  if(path!==':memory:')mkdirSync(dirname(resolve(path)),{recursive:true,mode:0o700});
@@ -146,7 +146,11 @@ export function createServer({db,secure=false,origin=null}){
    if(!['GET','HEAD'].includes(method)){res.writeHead(405);res.end();return}
    const file=path==='/'?'index.html':path.slice(1);
    if(!staticFiles.has(file)&&!/^assets\/\d+-(poster(?:-large)?|backdrop(?:-large|-uhd)?|still-\d+(?:-full|-large|-uhd)?)\.webp$/.test(file)){res.writeHead(404);res.end('Not found');return}
-   const full=join(root,file),data=readFileSync(full);res.writeHead(200,{'Content-Type':MIME[file.split('.').at(-1)],'Content-Length':statSync(full).size,'Cache-Control':file.startsWith('assets/')?'public, max-age=86400':'no-cache','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; img-src 'self' https: blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; frame-src https://www.youtube.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",'Referrer-Policy':'strict-origin-when-cross-origin'});res.end(method==='HEAD'?undefined:data);
+   const full=join(root,file),data=readFileSync(full);
+   // Only the image worker needs CORS connections to these public media origins;
+   // the app's auth/API/document CSP stays unchanged. Exact URLs remain in its manifest.
+   const workerConnect=file==='poster-cache.js'?" https://image.tmdb.org https://static.tvmaze.com https://images.plex.tv https://0.soompi.io https://1.vikiplatform.com https://dnm.nflximg.net https://talkimg.imbc.com https://is1-ssl.mzstatic.com https://occ-0-3428-41.1.nflxso.net https://disney.images.edge.bamgrid.com":"";
+   res.writeHead(200,{'Content-Type':MIME[file.split('.').at(-1)],'Content-Length':statSync(full).size,'Cache-Control':file.startsWith('assets/')?'public, max-age=86400':'no-cache','X-Content-Type-Options':'nosniff','Content-Security-Policy':"default-src 'self'; img-src 'self' https: blob: data:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'"+workerConnect+"; frame-src https://www.youtube.com; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",'Referrer-Policy':'strict-origin-when-cross-origin'});res.end(method==='HEAD'?undefined:data);
   }catch(error){if(!res.headersSent&&!res.destroyed)json(res,400,{error:'Не удалось обработать запрос'});else res.end()}
  });
 }
