@@ -159,7 +159,7 @@ export function replayDriveRows(rows,actor,filmIds=null){
       const list=a.type==='delete-comment'?comments:wishes;const i=list.findIndex(x=>x.id===a.id&&x.user===who);
       if(i<0)continue;list.splice(i,1);
     }else if(a.type==='wish-clarify'||a.type==='wish-reply'){
-      const wish=wishes.find(x=>x.id===a.id&&x.state==='pending');if(!wish)continue;
+      const wish=wishes.find(x=>x.id===a.id&&x.state==='pending');if(!wish||(wish.category==='feedback'&&wish.user!==who&&!profiles[who].admin))continue;
       if(a.type==='wish-clarify'){
         if(!profiles[who].admin||!currentFollowup(wish,a))continue;
         wish.clarifications.push({id,user:who,time,text:a.text,...(a.candidate?{candidate:a.candidate}:{}),...(a.url?{url:a.url}:{}),replies:[]});
@@ -179,7 +179,10 @@ export function replayDriveRows(rows,actor,filmIds=null){
     applied.add(id);
   }
   const member=Object.hasOwn(profiles,actor)?profiles[actor]:null;
-  return {data:{mode:'shared',user:member?{id:actor,name:member.name,admin:member.admin}:null,profiles,state:{version:1,profile:actor,status,ratings,comments,wishes,favoriteActorIds:member?normalizeFavoriteIds([...favoriteActors]):[],releaseAttributions:member?releaseAttributions:{},notificationReads:[...notificationReads].filter(id=>comments.some(c=>c.id===id)||wishes.some(w=>w.messages?.some(m=>m.id===id&&m.author==='assistant')||w.completion?.id===id))}},seen,applied};
+  // Feedback is visible through this application only to its author and the joined owner.
+  // Google Sheets editors still have access to raw rows; this is not a storage ACL.
+  const visibleWishes=wishes.filter(w=>w.category!=='feedback'||(member&&(member.admin||w.user===actor)));
+  return {data:{mode:'shared',user:member?{id:actor,name:member.name,admin:member.admin}:null,profiles,state:{version:1,profile:actor,status,ratings,comments,wishes:visibleWishes,favoriteActorIds:member?normalizeFavoriteIds([...favoriteActors]):[],releaseAttributions:member?releaseAttributions:{},notificationReads:[...notificationReads].filter(id=>comments.some(c=>c.id===id)||visibleWishes.some(w=>w.messages?.some(m=>m.id===id&&m.author==='assistant')||w.completion?.id===id))}},seen,applied};
 }
 function allowed(action,data){
   if(!data.user||!action||action.type==='join')return false;
@@ -192,7 +195,7 @@ function allowed(action,data){
   if(action.type==='delete-wish')return state.wishes.some(w=>w.id===action.id&&w.user===user.id);
   if(action.type==='wish-followup')return state.wishes.some(w=>w.id===action.id&&w.category!=='feedback'&&(w.user===user.id||user.admin));
   if(action.type==='wish-clarify')return user.admin&&state.wishes.some(w=>w.id===action.id&&w.state==='pending'&&currentFollowup(w,action));
-  if(action.type==='wish-reply')return state.wishes.some(w=>w.id===action.id&&w.state==='pending'&&activeQuestion(w)?.id===action.question);
+  if(action.type==='wish-reply')return state.wishes.some(w=>w.id===action.id&&w.state==='pending'&&(w.category!=='feedback'||w.user===user.id||user.admin)&&activeQuestion(w)?.id===action.question);
   if(action.type==='wish-state')return user.admin&&state.wishes.some(w=>w.id===action.id&&(!action.result||w.category!=='feedback')&&currentFollowup(w,action));
   return true;
 }
@@ -390,7 +393,8 @@ export class DriveSyncClient{
   async readFeedbackImage(ref){
     const c=this.requireConnection(),generation=this.generation;
     const valid=cleanAttachments([ref]);
-    const authorized=valid&&this.last?.data.user&&this.last.data.state.wishes.some(w=>w.category==='feedback'&&feedbackAttachmentRefs(w).some(a=>JSON.stringify(a)===JSON.stringify(valid[0])));
+    const user=this.last?.data.user;
+    const authorized=valid&&user&&this.last.data.state.wishes.some(w=>w.category==='feedback'&&(w.user===user.id||user.admin)&&feedbackAttachmentRefs(w).some(a=>JSON.stringify(a)===JSON.stringify(valid[0])));
     if(!authorized)throw problem('PERMISSION','Изображение недоступно.');
     const a=valid[0],range='A'+a.start+':C'+(a.start+a.count-1);
     const response=await this.api(this.feedbackRange(c,range)+'?valueRenderOption=UNFORMATTED_VALUE',c.token);

@@ -73,3 +73,17 @@ test('attachments never fetched during replay or polling; authenticated exact ra
  await assert.rejects(client.action({type:'feedback-answer',id:'f1',status:'done',text:'fake'}),{code:'INVALID_ACTION'});
  client.disconnect();await assert.rejects(client.readFeedbackImage(ref),{code:'AUTH_REQUIRED'});
 });
+
+test('application isolates another participant feedback and attachment refs while preserving shared film wishes',async()=>{
+ const otherBytes=new Uint8Array(20);otherBytes.set([137,80,78,71,13,10,26,10]);
+ const otherRef={id:'owner-attachment',name:'owner.png',mime:'image/png',size:20,start:200,count:1};
+ const rows=seed();rows.push(row('owner-ticket',actor,{type:'feedback',subject:'Owner private',text:'Owner-only feedback',attachments:[otherRef]}),row('visitor-ticket',visitor,{type:'feedback',text:'Normal feature idea',attachments:[ref]}),row('public-wish',actor,{type:'wish',text:'Shared film wish'}),row('owner-answer',actor,{type:'feedback-answer',id:'owner-ticket',text:'Owner-only answer',status:'done'}),row('owner-old-question',actor,{type:'wish-clarify',id:'owner-ticket',text:'Owner-only legacy question'}),row('bad-reply',visitor,{type:'feedback-reply',id:'owner-ticket',text:'Reveal private information'}));
+ const member=replayDriveRows(rows,visitor);assert.deepEqual(member.data.state.wishes.map(w=>w.id).sort(),['public-wish','visitor-ticket']);assert(!JSON.stringify(member.data.state).includes('Owner-only'));assert.equal(member.applied.has('bad-reply'),false);
+ const ownerView=replayDriveRows(rows,actor).data.state.wishes;assert.deepEqual(ownerView.map(w=>w.id).sort(),['owner-ticket','public-wish','visitor-ticket']);
+ const outsider=replayDriveRows(rows,'g_999').data;assert.equal(outsider.user,null);assert.equal(outsider.state.wishes.some(w=>w.category==='feedback'),false);
+ const calls=[];const client=new DriveSyncClient({clientId:'testing.apps.googleusercontent.com',appId:'1234',apiKey:'testing-public-key'},{storage:null,sessionStorage:null,uuid:()=>ref.id,getToken:async()=>({token:'synthetic',expiresIn:3600}),chooseSheet:async()=> 'synthetic-sheet',fetch:async(url,opt)=>{
+ calls.push([decodeURIComponent(url),opt]);if(url.includes('userinfo'))return {ok:true,json:async()=>({sub:'102'})};if(url.includes('WatchTogether'))return {ok:true,json:async()=>({values:rows})};if(url.includes('FeedbackAttachments'))return {ok:true,json:async()=>({values:data})};return {ok:true,json:async()=>({values:[]})};}});
+ await client.connect();await client.fetchSession();await assert.rejects(client.readFeedbackImage(otherRef),{code:'PERMISSION'});assert.equal(calls.some(([u])=>u.includes('FeedbackAttachments')),false);
+ await assert.rejects(client.action({type:'feedback-reply',id:'owner-ticket',text:'try accessing another ticket'}),{code:'INVALID_ACTION'});
+ assert.equal((await client.readFeedbackImage(ref)).type,'image/png');assert.equal(calls.at(-1)[0].includes("FeedbackAttachments'!A2:C6"),true);
+});

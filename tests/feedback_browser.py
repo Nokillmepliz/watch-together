@@ -43,6 +43,7 @@ rows=[["watch-together-v1","actor","time","event"],
       event("j1","g_101",{"type":"join","name":"Owner"}),
       event("j2","g_102",{"type":"join","name":"Friend"}),
       event("legacy","g_102",{"type":"feedback","text":"Legacy feedback"}),
+      event("owner-ticket","g_101",{"type":"feedback","text":"Owner-only feedback"}),
       event("wish","g_102",{"type":"wish","text":"Wish film"})]
 attachments=[["watch-together-attachment-v1","chunk","base64"]]
 image_reads=[]
@@ -100,6 +101,7 @@ try:
         login(page);expect(page.locator("#desktop-profile-name")).to_have_text("Friend")
         feedback(page)
         expect(page.locator("#wish-list")).to_contain_text("Legacy feedback")
+        expect(page.locator("#wish-list")).not_to_contain_text("Owner-only feedback")
         expect(page.locator("#wish-list")).not_to_contain_text("Wish film")
         page.locator("#feedback-subject").fill("Screenshot test")
         page.locator("#wish-text").fill("Please look at the screenshot.")
@@ -170,6 +172,7 @@ try:
         assert not page.evaluate("JSON.stringify(localStorage).includes('Screenshot test')")
         owner=fresh("101",390);login(owner);expect(owner.locator("#desktop-profile-name")).to_have_text("Owner")
         feedback(owner)
+        expect(owner.locator("#wish-list")).to_contain_text("Owner-only feedback")
         expect(owner.locator(f'[data-wish-id="{ticket}"]')).to_be_visible()
         expect(owner.locator(f'[data-feedback-reply="{ticket}"]')).to_have_count(0)
         expect(owner.locator("#notification-count")).to_be_hidden()
