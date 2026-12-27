@@ -11,7 +11,7 @@ function imageId(url){
 
 test('each additional gallery belongs to its card and follows the original five',()=>{
   assert.deepEqual(Object.keys(extraStills).sort(),catalog.map(f=>f.id).sort());
-  const shorterGalleries={'9333713':14,'9801604':13,'1138111':8};
+  const shorterGalleries={'93860':11,'9333713':14,'9801604':13,'1138111':8};
   for(const film of catalog){
     const added=extraStills[film.id];
     assert.equal(film.stills.length,shorterGalleries[film.id]??15,film.title);

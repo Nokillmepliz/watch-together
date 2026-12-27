@@ -1,7 +1,7 @@
 import {showParticipants} from './participant-data.js?v=0.5.31';
-import {newCatalog} from './catalog-added.js?v=0.5.28';
+import {newCatalog} from './catalog-added.js?v=0.5.97';
 import {russianCastName} from './cast-names.js?v=0.5.45';
-import {extraStills} from './gallery-frames.js?v=0.5.62';
+import {extraStills} from './gallery-frames.js?v=0.5.97';
 import {cardDetails} from './catalog-details.js?v=0.5.45';
 // Демонстрационные данные TVmaze (CC BY-SA), русские описания адаптированы.
 export const catalog = [
@@ -2927,7 +2927,7 @@ for(const f of catalog){
 
 // Verified publication order, newest first. Prepend only IDs of newly published
 // cards here; an old card edited in place keeps its original position.
-export const latestAddedIds=Object.freeze(['91309','64231','18630','46570','86342','91455','71197','9615173','206764','89784','89480','75589','1138111']);
+export const latestAddedIds=Object.freeze(['93860','91309','64231','18630','46570','86342','91455','71197','9615173','206764','89784','89480','75589','1138111']);
 const latestAddedRank=new Map(latestAddedIds.map((id,index)=>[id,index]));
 export const catalogByNewestAddition=[...catalog].sort((a,b)=>
   (latestAddedRank.get(a.id)??latestAddedIds.length)-(latestAddedRank.get(b.id)??latestAddedIds.length));

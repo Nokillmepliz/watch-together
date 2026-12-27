@@ -57,8 +57,8 @@ test('localized Seobok trailer is a separate optional choice',()=>{
 });
 
 import {externalTrailerOptions} from '../trailers.js';
-test('all 150 titles have verified YouTube or external trailer options, with separate Russian alternative',()=>{
- assert.equal(catalog.length,150);assert.equal(catalog.filter(f=>trailerOptions(f.id).length).length,146);
+test('all 151 titles have verified YouTube or external trailer options, with separate Russian alternative',()=>{
+ assert.equal(catalog.length,151);assert.equal(catalog.filter(f=>trailerOptions(f.id).length).length,146);
  for(const film of catalog){const original=trailerOptions(film.id).filter(t=>t.language==='original').concat(externalTrailerOptions(film).filter(t=>t.language==='original'));assert.equal(original.length,1,film.title);for(const t of externalTrailerOptions(film))assert.equal(new URL(t.url).protocol,'https:')}
  assert.deepEqual(externalTrailerOptions(catalog.find(f=>f.id==='18853')).map(t=>[t.language,t.provider]),[['original','Viki'],['ru','Иви']]);
  assert.equal(externalTrailerOptions(catalog.find(f=>f.id==='1138111'))[0].provider,'Cine21');
@@ -67,13 +67,14 @@ test('all 150 titles have verified YouTube or external trailer options, with sep
 
 test('Russian videos keep one original, use distinct links and label teasers and seasons',()=>{
  const localized=catalog.flatMap(f=>[...trailerOptions(f.id),...externalTrailerOptions(f)].filter(t=>t.language==='ru').map(t=>({...t,film:f.id})));
- assert.equal(new Set(localized.map(t=>t.film)).size,82);
+ assert.equal(new Set(localized.map(t=>t.film)).size,83);
  assert.equal(new Set(localized.map(t=>t.id||t.url)).size,localized.length);
  for(const t of localized){
   if(t.id){
    assert.match(t.id,/^[\w-]{11}$/);
    assert.notEqual(t.id,trailers[t.film]);
-  }else if(t.provider==='Иви')assert.match(t.url,/^https:\/\/www\.ivi\.tv\/watch\/[\w-]+\/trailers\/\d+(?:\?serieId=\d+)?$/);
+  }else if(t.film==='93860')assert.equal(t.url,'https://www.ivi.tv/watch/moj-ii-partner-strannaya-lyubov/trailers');
+  else if(t.provider==='Иви')assert.match(t.url,/^https:\/\/www\.ivi\.tv\/watch\/[\w-]+\/trailers\/\d+(?:\?serieId=\d+)?$/);
   else if(t.provider==='Кинопоиск')assert.match(t.url,/^https:\/\/(?:www\.kinopoisk\.ru\/film\/\d+\/video\/\d+\/|hd\.kinopoisk\.ru\/film\/[a-f0-9]{32})$/);
   else if(t.provider==='Telegram')assert.equal(t.url,'https://t.me/dorama_chinese/73');
   else assert.fail('Unexpected Russian video provider '+t.provider);

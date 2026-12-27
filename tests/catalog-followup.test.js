@@ -43,10 +43,10 @@ test('follow-up galleries use real distinct scenes, with local fallback files',(
   assert.equal(new Set(f.stills.map(s=>s.large||s.full)).size,count);
   for(const s of f.stills){assert.ok(s.nativeWidth>0);assert.ok(existsSync(new URL('../'+s.full.replace(/^\.\//,''),import.meta.url)))}
  }
- assert.equal(catalog.length,150);
+ assert.equal(catalog.length,151);
  for(const f of catalog){
   assert.equal(f.stills.length,5,f.title);
-  if(['206764','86342'].includes(f.id)) {
+  if(f.id==='93860') {assert.equal(new URL(f.backdrop).hostname,'static.wixstatic.com');} else if(['206764','86342'].includes(f.id)) {
    assert.equal(new URL(f.backdrop).hostname,'1.vikiplatform.com');
   } else if(['9615173','71197','91455','46570','18630','64231','91309'].includes(f.id)) {
    assert.equal(new URL(f.backdrop).hostname,'image.tmdb.org');

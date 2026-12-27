@@ -1,8 +1,9 @@
 import {watchLinks as existing} from './watch-links.js?v=0.5.14';
-import {newWatchLinks} from './catalog-added.js?v=0.5.28';
+import {newWatchLinks} from './catalog-added.js?v=0.5.97';
 
 // Public viewing options only. Members' bookmarks are loaded directly from their Google Sheet.
 export const watchLinks={...existing,...newWatchLinks};
+watchLinks["93860"]=[{label:"Иви",url:"https://www.ivi.tv/watch/moj-ii-partner-strannaya-lyubov",note:"Официальная карточка; воспроизведение и доступность в России не подтверждены.",playable:false},{label:"Netflix",url:"https://www.netflix.com/kr/title/83112616",note:"Корейская карточка; доступ в России и русский звук не подтверждены.",playable:false}];
 
 function addWatchPage(id, label, url, note, season) {
   const page = {label, url, note, playable:true};
