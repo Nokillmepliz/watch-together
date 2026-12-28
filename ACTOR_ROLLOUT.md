@@ -230,3 +230,24 @@
 
 ## 0.5.124
 - Сверены идентичные канонические произведения; 1 описание и 5 локальных афиш в 5 профилях. Без новых запросов к источникам. Пилотные профили сверены с отдельным actor-credit-details.js; ложные пробелы не исправлялись. Непустые сведения и роли не переписаны.
+
+## 0.5.125
+- tvmaze:34174 / Hotel / https://cine21.com/tv/info/?tv_id=455 ; https://www.tvmaze.com/shows/34174/hotel
+- kofic:19900070 / Portrait of the Days of Youth / https://www.koreafilm.or.kr/movie/PM_009016 ; https://www.biff.kr/kor/html/archive/arc_history_view.asp?kind=history&m_idx=15216&pyear=2010
+- kofic:19920082 / Walking All The Way To Heaven / https://www.koreafilm.or.kr/library/search/video/00008399 ; https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=19920082
+- kofic:19970013 / Deep Blue / https://www.biff.kr/eng/html/archive/arc_history_view.asp?kind=history&m_idx=681&page=1&pyear=1997&sec=113 ; https://cine21.com/movie/info/?movie_id=652
+- tvmaze:44450 / Joseon X-Files: Mystery Investigation Record / https://cine21.com/tv/info/?tv_id=1833
+- tvmaze:37261 / Stars Falling from the Sky / https://programs.sbs.co.kr/drama/star/about/56002
+- tvmaze:15781 / Love Marriage / https://vod.kbs.co.kr/index.html?broadcast_complete_yn=Y&local_station_code=00&program_code=T2008-0658&program_id=PS-0001055966-01-000&sname=vod&source=episode&stype=vod ; https://cine21.com/tv/info/?tv_id=1563
+- tvmaze:34279 / How Much Love? / https://content.mbc.co.kr/program/drama/2604680_64284.html
+- tvmaze:14933 / Great Inheritance / https://www.kbsworld.ne.jp/program/detail?prSn=114 ; https://host.cine21.com/db/tv/info/?tv_id=1150
+- tvmaze:14930 / Golden Apple / https://jspictures.tv/portfolio_page/%ED%99%A9%EA%B8%88%EC%82%AC%EA%B3%BC/ ; https://www.kbsworld.co.jp/program/detail?prSn=118
+- kofic:20216673 / The Box / https://tv.apple.com/kr/movie/%E1%84%83%E1%85%A5-%E1%84%87%E1%85%A1%E1%86%A8%E1%84%89%E1%85%B3/umc.cmc.77mzf1hp1vxzonjh5vfibt41j ; https://cine21.com/movie/info/?movie_id=57714
+- kofic:20000034 / Taxi of Terror / https://tv.apple.com/kr/movie/%E1%84%80%E1%85%A9%E1%86%BC%E1%84%91%E1%85%A9-%E1%84%90%E1%85%A2%E1%86%A8%E1%84%89%E1%85%B5/umc.cmc.473pf5f4f0a7ykectk33xa8gc ; https://cine21.com/movie/info/?movie_id=10971
+- kofic:20150564 / Hide-and-Never Seek / https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20150564 ; https://cine21.com/movie/info/?movie_id=48844
+- kofic:20150970 / The Queen of Crime / https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20150970 ; https://www.koreafilm.or.kr/movie/PM_008702
+- kofic:20148860 / One Night Only / https://cine21.com/movie/info/?movie_id=42187
+- tvmaze:61652 / Goo Pil Soo Is Not There / https://ktena.co.kr/bbs/board.php?bo_table=drama&wr_id=24 ; https://www.netflix.com/kr/title/81594857
+- tvmaze:40202 / Flipped / https://wetv.vip/zh-cn/play/zhylednoufbjih3
+- tvmaze:60333 / Hello, the Sharpshooter / https://wetv.vip/zh-cn/play/76p97ty886pl91u-Hello-The-Sharpshooter
+- Описания написаны самостоятельно по источникам, без изменения ролей. Даты производства и премьеры могут различаться; существующий точный год релиза сохранён.
