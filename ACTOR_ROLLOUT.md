@@ -303,3 +303,43 @@
 - tvmaze:16082 / Over the Green Fields / https://cine21.com/tv/info/?tv_id=406 ; https://tv.apple.com/kr/show/%E1%84%8C%E1%85%A5-%E1%84%91%E1%85%AE%E1%84%85%E1%85%B3%E1%86%AB-%E1%84%8E%E1%85%A9%E1%84%8B%E1%85%AF%E1%86%AB-%E1%84%8B%E1%85%B1%E1%84%8B%E1%85%A6/umc.cmc.6m6xqxco02ieumvrwgyjlf9vz
 - tvmaze:16848 / Snowflakes / https://cine21.com/tv/info/?tv_id=1919 ; https://wiki.d-addicts.com/Snowflakes
 - Описания написаны самостоятельно по источникам, без изменения ролей. Даты производства и премьеры могут различаться; существующий точный год релиза сохранён.
+
+## 0.5.128
+- 161933 / kofic:20241266 / HUMINT / Начальник Юн / https://news.nate.com/view/20260702n22922 ; https://www.namu.moe/w/%EC%9C%A4%EA%B2%BD%ED%98%B8
+- 161933 / kofic:20218541 / Smugglers / Начальник оперативной группы / https://asianwiki.com/Yoon_Kyung-Ho_%281980%29 ; https://www.namu.moe/w/%EC%9C%A4%EA%B2%BD%ED%98%B8
+- 161933 / kofic:20159647 / REAL / Брокер / https://asianwiki.com/Yoon_Kyung-Ho_%281980%29
+- 161933 / kofic:20145507 / A Violent Prosecutor / Крупный мужчина № 2 из группы Хён Сока / https://asianwiki.com/Yoon_Kyung-Ho_%281980%29 ; https://www.namu.moe/w/%EC%9C%A4%EA%B2%BD%ED%98%B8
+- 161933 / kofic:20140703 / Salut d’Amour / Полицейский № 1 / https://asianwiki.com/Yoon_Kyung-Ho_%281980%29 ; https://www.namu.moe/w/%EC%9C%A4%EA%B2%BD%ED%98%B8
+- 161933 / kofic:20134804 / Tazza-The Hidden Card / Игрок в бильярдном зале / https://asianwiki.com/Yoon_Kyung-Ho_%281980%29 ; https://sports.khan.co.kr/article/202609220814003/
+- 161933 / kofic:20123501 / KUNDO : Age of the Rampant / Слуга Чо Юна № 2 / https://asianwiki.com/Yoon_Kyung-Ho_%281980%29 ; https://www.namu.moe/w/%EC%9C%A4%EA%B2%BD%ED%98%B8
+- 161933 / kofic:20126091 / The Face Reader / Им Ун / https://asianwiki.com/Yoon_Kyung-Ho_%281980%29 ; https://www.namu.moe/w/%EC%9C%A4%EA%B2%BD%ED%98%B8
+- 161933 / kofic:20124080 / I am the King / Кын Бэ / https://asianwiki.com/Yoon_Kyung-Ho_%281980%29 ; https://www.namu.moe/w/%EC%9C%A4%EA%B2%BD%ED%98%B8
+- 161955 / kofic:20200622 / The Boys / Ким Гён Ми / https://asianwiki.com/Yum_Hye-Ran ; https://cine21.com/db/person/info/?person_id=59720
+- 161955 / kofic:20223896 / COBWEB / Жена Кан Хо Сэ / https://asianwiki.com/Yum_Hye-Ran ; https://asianwiki.com/Cobweb_%28Korean_Movie%29
+- 161955 / kofic:20198317 / Life is Beautiful / Хён Джон / https://asianwiki.com/Yum_Hye-Ran ; https://asianwiki.com/Life_is_Beautiful_%282022%29
+- 161955 / kofic:20196702 / Baseball Girl / Мать Су Ин / https://asianwiki.com/Yum_Hye-Ran ; https://host.cine21.com/movie/info/?movie_id=55375
+- 161955 / kofic:20168250 / Golden Slumber / Женщина в магазине / https://asianwiki.com/Yum_Hye-Ran ; https://asianwiki.com/Golden_Slumber_%28Korean_Movie%29
+- 161955 / kofic:20140703 / Salut d’Amour / Молочница / https://asianwiki.com/Yum_Hye-Ran
+- 161955 / kofic:20030046 / Memories of Murder / Мать Со Хён / https://asianwiki.com/Yum_Hye-Ran ; https://cineticks.com/people/%EC%97%BC%ED%98%9C%EB%9E%80
+- 188286 / kofic:20154908 / Seven Years of Night / Хён Тхэ / https://asianwiki.com/Seven_Years_of_Night ; https://m.namu.moe/w/%EC%A0%84%EB%B0%B0%EC%88%98
+- 188286 / kofic:20177552 / Default / Ён Бом / https://asianwiki.com/Jeon_Bae-Su ; https://cine21.com/db/person/info/?person_id=57611
+- 188286 / kofic:20164424 / MAN OF WILL / Пак Дон Гу / https://cine21.com/db/person/info/?person_id=57611 ; https://asianwiki.com/Jeon_Bae-Su
+- 188286 / kofic:20145507 / A Violent Prosecutor / Начальник секции Кан Ён Соп / https://asianwiki.com/Jeon_Bae-Su ; https://m.namu.moe/w/%EC%A0%84%EB%B0%B0%EC%88%98
+- 188286 / kofic:20136888 / Gangnam Blues / Директор Ку / https://cine21.com/db/person/info/?person_id=57611 ; https://asianwiki.com/Jeon_Bae-Su
+- 188286 / kofic:20132482 / No Tears for the Dead / Детектив Чан / https://asianwiki.com/Jeon_Bae-Su ; https://cineticks.com/people/%EC%A0%84%EB%B0%B0%EC%88%98
+- 188286 / kofic:20136064 / The Pirates / Пэк Сон Ги / https://asianwiki.com/Jeon_Bae-Su ; https://cineticks.com/people/%EC%A0%84%EB%B0%B0%EC%88%98
+- 188286 / kofic:20124079 / Masquerade / Министр правосудия / https://cine21.com/db/person/info/?person_id=57611 ; https://asianwiki.com/Jeon_Bae-Su
+- 188286 / kofic:20072686 / Modern Boy / Коллега из бюро земельного учёта / https://asianwiki.com/Jeon_Bae-Su ; https://m.namu.moe/w/%EC%A0%84%EB%B0%B0%EC%88%98
+- 162342 / kofic:20243405 / Love Barista / Режиссёр Ли Вон Сок / https://news.sbs.co.kr/english/article.do?news_id=N1008309300 ; https://cine21.com/movie/info/?movie_id=62531
+- 162342 / kofic:20215315 / SWITCH / Тон Бэк / https://tv.apple.com/ca/movie/switch/umc.cmc.74wqlxusd79slz728cmdvw2km
+- 162342 / kofic:20211792 / HUNT / Председатель Чхве / https://asianwiki.com/Yoo_Jae-Myung ; https://cineticks.com/people/%EC%9C%A0%EC%9E%AC%EB%AA%85
+- 162342 / kofic:20196702 / Baseball Girl / Руководитель команды Ким / https://asianwiki.com/Yoo_Jae-Myung ; https://www.namu.moe/w/%EC%9C%A0%EC%9E%AC%EB%AA%85
+- 162342 / kofic:20182585 / The Beast / Хан Мин Тхэ / https://www.nocutnews.co.kr/news/5178179 ; https://cine21.com/db/person/info/?person_id=84938
+- 162342 / kofic:20168250 / Golden Slumber / Начальник Хван / https://cine21.com/db/person/info/?person_id=84938
+- 162342 / kofic:20164174 / V.I.P. / Сотрудник службы безопасности КНДР / https://cine21.com/db/person/info/?person_id=84938
+- 162342 / kofic:20166384 / A Day / Кан Сик / https://asianwiki.com/A_Day_%28Movie%29 ; https://watch.plex.tv/movie/a-day/credits
+- 162342 / kofic:20113557 / Nameless Gangster : Rules of the Time / Детектив Ким / https://cine21.com/news/view/?mag_id=91849 ; https://cineticks.com/people/%EC%9C%A0%EC%9E%AC%EB%AA%85
+- 115254 / kofic:20130362 / Do You Remember Me? 3D / Учёный / https://www.xportsnews.com/article/356777 ; https://www.filmmakers.co.kr/movies/en/20130362
+- 115254 / kofic:20050239 / You Are My Sunshine / Прокурор, выступающий с обвинением / https://madebykr.com/en/people/10881-oh-jung-se/
+- 115254 / kofic:20040771 / Red Eye / Мужчина тридцати с небольшим лет / https://madebykr.com/en/people/10881-oh-jung-se/
+- У Ю Джэ Мёна роль в The Face Reader не установлена: в интервью он говорил о возможном вырезанном эпизоде. Не присваиваем роль без подтверждения.
