@@ -276,3 +276,30 @@
 - tvmaze:71156 / The Legend of ShenLi / https://wetv.vip/en/album/6f706zu1k5dxg0n ; https://ssg.wetv.vip/en/album/6f706zu1k5dxg0n
 - tvmaze:45302 / Joy of Life / https://wetv.vip/zh-cn/play/e1028wfqyv7e32s/y00323k1int-%E3%80%8A%E6%85%B6%E9%A4%98%E5%B9%B4%E3%80%8B%E5%B0%8F%E8%8C%83%E9%96%91%E5%A5%BD%E8%BA%AB%E6%89%8B%E4%B8%80%E5%80%8B%E5%B7%B4%E6%8E%8C%E6%89%93%E6%8E%89%E4%B8%80%E9%A2%86%E7%89%99
 - Описания написаны самостоятельно по источникам, без изменения ролей. Даты производства и премьеры могут различаться; существующий точный год релиза сохранён.
+
+## 0.5.127
+- kofic:20213006 / Kingdom School: Shadow in the Darkness / https://www.tving.com/contents/M000365006 ; https://www.filmmakers.co.kr/movies/en/20213006 ; https://www.viki.com/movies/39912c-kingdom-school
+- kofic:20224006 / Dream Maker / https://cine21.com/movie/info/?movie_id=59020 ; https://www.cinefox.com/vod/view?isb=Y&product_seq=119742
+- tvmaze:59542 / Sword Snow Stride / https://wetv.vip/zh-cn/play/a1t5hqyqxr2u1v7-%E9%9B%AA%E4%B8%AD%E6%82%8D%E5%88%80%E8%A1%8C?appid=coop_direct_msite_WS%252522%25252C%252522name%252525
+- tvmaze:74226 / Judge Dee's Mystery / https://www.netflix.com/tw/title/81761553 ; https://www.youtube.com/watch?v=EfrOiNVMkvs
+- tvmaze:53368 / Weaving a Tale of Love / https://www.viki.com/tv/37658c-weaving-a-tale-of-love
+- tvmaze:51175 / Detective Dee / https://www.tvmaze.com/shows/51175/detective-dee
+- tvmaze:23580 / The Legend of Chusen / https://www.iq.com/album/%E9%9D%92%E4%BA%91%E5%BF%97-2016-ooaxgbc2kt?lang=zh_cn
+- tvmaze:63331 / Unicorn / https://www.coupangplay.com/content/6aa75233-b49c-498c-b0e7-02ede15b307f ; https://www.studiodragon.net/en/works/portfolio/unicorn/
+- tvmaze:38069 / Hide and Seek / https://content.mbc.co.kr/program/drama/3278682_64284.html ; https://content.mbc.co.kr/program/drama/3278682_64285.html
+- tvmaze:62673 / Hello My Shining Love / https://wetv.vip/zh-cn/play/0thhs8ch9gj40mp
+- tvmaze:44300 / Love Actually / https://www.viki.com/tv/34426c-love-actually?locale=zh ; https://www.iq.com/album/%E4%BA%BA%E9%96%93%E8%87%B3%E5%91%B3%E6%98%AF%E6%B8%85%E6%AD%A1-2017-19rrhd76rx?lang=zh_cn
+- tvmaze:23581 / Stay with Me / https://wetv.vip/zh-cn/play/opjq3kn5i60ussl-Stay-with-Me
+- tvmaze:40130 / Destined to Love You / https://www.iq.com/album/%E5%81%8F%E5%81%8F%E5%96%9C%E6%AC%A2%E4%BD%A0-2015-19rrhaxnc1?lang=zh_cn
+- tvmaze:21958 / Swordsman / https://www.iq.com/album/%E7%AC%91%E5%82%B2%E6%B1%9F%E6%B9%96-2013-19rrhaarih?lang=zh_tw
+- tvmaze:15466 / The Queen of SOP / https://www.iq.com/album/%E8%83%9C%E5%A5%B3%E7%9A%84%E4%BB%A3%E4%BB%B7-%E7%AC%AC28%E9%9B%86%E9%A2%84%E5%91%8A-2012-19rrk5vrfc?lang=zh_cn
+- tvmaze:11927 / Easy Fortune Happy Life / https://www.ttv.com.tw/drama09/happylife/cast.asp?unit=5 ; https://www.youtube.com/watch?v=_LDCpLdu-Bo
+- tvmaze:29260 / Ying Ye 3+1 / https://www.ttv.com.tw/drama/2007/inya/plot.asp?unit=1
+- tvmaze:41106 / The Prince Who Turns Into a Frog / https://www.ttv.com.tw/drama/2005/wawawa/p1.htm ; https://www.netflix.com/tw/title/80108846
+- tvmaze:63095 / Mental Coach Je Gal Gil / https://tvn.cjenm.com/ko/coachjegal/ ; https://tvn.cjenm.com/ko/coachjegal/about/
+- tvmaze:67 / Grey's Anatomy / https://abc.com/shows/greys-anatomy/about-the-show/1000 ; https://tv.apple.com/us/show/greys-anatomy/umc.cmc.2kau27si25o1mt2sah5dtjgr0
+- tvmaze:44391 / Walker / https://paramountglobalcontent.com/title/walker
+- tvmaze:49967 / Connecting... / https://www.youtube.com/watch?v=U-OMMH1TvvI ; https://tv.apple.com/us/show/connecting/umc.cmc.yzxeojwaem8j28fohkoilb8y
+- tvmaze:16082 / Over the Green Fields / https://cine21.com/tv/info/?tv_id=406 ; https://tv.apple.com/kr/show/%E1%84%8C%E1%85%A5-%E1%84%91%E1%85%AE%E1%84%85%E1%85%B3%E1%86%AB-%E1%84%8E%E1%85%A9%E1%84%8B%E1%85%AF%E1%86%AB-%E1%84%8B%E1%85%B1%E1%84%8B%E1%85%A6/umc.cmc.6m6xqxco02ieumvrwgyjlf9vz
+- tvmaze:16848 / Snowflakes / https://cine21.com/tv/info/?tv_id=1919 ; https://wiki.d-addicts.com/Snowflakes
+- Описания написаны самостоятельно по источникам, без изменения ролей. Даты производства и премьеры могут различаться; существующий точный год релиза сохранён.
