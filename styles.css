@@ -860,3 +860,9 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 .detail-hero:has([data-status-for="87661"]) .hero-art{object-position:65% 12%}
 .detail-hero:has([data-status-for="52863"]) .hero-art{object-position:65% 12%}
 }
+
+/* 0.5.122: let mobile detail backgrounds frame the title instead of stretching with the whole description. */
+@media(max-width:760px){
+.detail-hero .hero-art{height:clamp(210px,72vw,300px);bottom:auto;mask-image:linear-gradient(to bottom,#000 0%,#000 35%,transparent 100%);-webkit-mask-image:linear-gradient(to bottom,#000 0%,#000 35%,transparent 100%)}
+.detail-hero::before{background:linear-gradient(180deg,#15182080 0,#151820b0 175px,#151820 310px)}
+}
