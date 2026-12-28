@@ -1,11 +1,11 @@
 import {pilotActors} from './actor-data.js?v=0.5.39';
-import {actorDirectory,actorCatalogMembers} from './actor-index.js?v=0.5.116';
+import {actorDirectory,actorCatalogMembers} from './actor-index.js?v=0.5.117';
 export const actors=[...pilotActors,...actorDirectory.filter(a=>!pilotActors.some(p=>p.id===a.id))];
 const byId=new Map(actors.map(a=>[a.id,a]));
 const loaded=new Map(pilotActors.map(a=>[a.id,a]));
 const pending=new Map();
 let overlayPromise;
-function getCastOverlay(){return overlayPromise||=(import('./actor-cast-overlay.js?v=0a982f4d03fc').then(m=>m.default).catch(error=>{overlayPromise=undefined;throw error}));}
+function getCastOverlay(){return overlayPromise||=(import('./actor-cast-overlay-current.js?v=97dcb6187469').then(m=>m.default).catch(error=>{overlayPromise=undefined;throw error}));}
 function withSharedCasts(data,overlay){if(!data.creditCasts)return data;return {...data,creditCasts:Object.fromEntries(Object.entries(data.creditCasts).map(([key,entry])=>[key,Object.hasOwn(overlay,key)?overlay[key]:entry]))};}
 export const isActorId=id=>typeof id==='string'&&byId.has(id);
 export const actorSummary=id=>byId.get(id);

@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {pilotActors} from '../actor-data.js';
 import {exactCreditKey} from '../actor-favorites.js';
 import {catalog} from '../catalog.js';
-import sharedCasts from '../actor-cast-overlay.js';
+import sharedCasts from '../actor-cast-overlay-current.js';
 import {resolveRolePhoto,coveredReviewedAlias} from './role-photo-context.mjs';
 import {actorDirectory as existingDirectory,actorCatalogMembers as existingMembers,actorWorkAliases as existingAliases} from '../actor-index.js';
 const [crosswalkPath,profilesPath]=process.argv.slice(2);

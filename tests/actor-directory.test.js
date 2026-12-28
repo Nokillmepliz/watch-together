@@ -110,7 +110,7 @@ test('new cinema and TV supplemental memberships use exact identities and source
 
 test('expanded four profiles have exact identities, cast scope, and corrected broadcaster role',async()=>{
  const s=await loadActor('81862'),h=await loadActor('82141'),d=await loadActor('82146'),g=await loadActor('83498');
- assert.deepEqual([s.credits.length,h.credits.length,d.credits.length,g.credits.length],[21,20,18,22]);
+ assert.deepEqual([s.credits.length,h.credits.length,d.credits.length,g.credits.length],[21,20,19,22]);
  assert.deepEqual([s.koficPersonId,h.koficPersonId,d.koficPersonId,g.koficPersonId],['10037291','10090300','20111028','20172812']);
  assert.equal(s.creditDetails['tvmaze:2768'].roleName,'О Ён');
  assert.ok(s.creditCasts['tvmaze:2768'].cast.some(x=>x.tvmazeId==='81862'&&x.role==='О Ён'&&!x.characterId));

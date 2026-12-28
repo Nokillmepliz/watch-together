@@ -1,4 +1,4 @@
-import {newTrailers} from './catalog-added.js?v=0.5.97';
+import {newTrailers} from './catalog-added.js?v=0.5.117';
 // Official distribution channels. Each video returned a YouTube oEmbed iframe
 // on 2026-12-22; actual playback may vary by region or change over time.
 export const trailers = Object.freeze({
@@ -83,6 +83,7 @@ const iviTrailer=(path,season)=>({
   label:season?'Русский трейлер · сезон '+season:'Русский трейлер'
 });
 export const externalTrailers=Object.freeze({
+  "80048": [{language:"original",provider:"YouTube · Netflix Korea",url:"https://www.youtube.com/watch?v=4U9GOFSHK90",label:"Оригинальный трейлер"}],
   "93860": [{language:"original",provider:"SBS",url:"https://programs.sbs.co.kr/programTemplate/amp/vod/myaipartner/OC481125405",label:"Оригинальный тизер"},{language:"ru",provider:"Иви",url:"https://www.ivi.tv/watch/moj-ii-partner-strannaya-lyubov/trailers",label:"Русский трейлер · страница Иви (воспроизведение не подтверждено)"}],
   '75589': [{language:'ru',provider:'Telegram',url:'https://t.me/dorama_chinese/73',label:'Трейлер с русскими субтитрами'}], // Фильтр (2025), второй ролик в подборке — FSG Last Snow
  '46570': [{language:'ru',provider:'Кинопоиск',url:'https://www.kinopoisk.ru/film/1331277/video/171144/',label:'Трейлер · сезон 1 · русские субтитры'}], // exact Kinopoisk listing

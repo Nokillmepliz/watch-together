@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {catalog,catalogByNewestAddition} from '../catalog.js';
 const expected=new Map([['64231',5],['18630',5],['91455',2],['71197',0],['9615173',0]]);
 test('verified alternate images do not change film identity or primary TMDB originals',()=>{
- assert.equal(catalog.length,151);
- assert.deepEqual(catalogByNewestAddition.slice(0,8).map(f=>f.id),['93860','91309','64231','18630','46570','86342','91455','71197']);
+ assert.equal(catalog.length,152);
+ assert.deepEqual(catalogByNewestAddition.slice(0,8).map(f=>f.id),['80048','93860','91309','64231','18630','46570','86342','91455']);
  for(const [id,count] of expected){
   const film=catalog.find(f=>f.id===id);
   // The original five retain their verified TVmaze alternatives.

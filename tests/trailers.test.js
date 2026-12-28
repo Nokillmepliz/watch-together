@@ -57,8 +57,8 @@ test('localized Seobok trailer is a separate optional choice',()=>{
 });
 
 import {externalTrailerOptions} from '../trailers.js';
-test('all 151 titles have verified YouTube or external trailer options, with separate Russian alternative',()=>{
- assert.equal(catalog.length,151);assert.equal(catalog.filter(f=>trailerOptions(f.id).length).length,146);
+test('all 152 titles have verified YouTube or external trailer options, with separate Russian alternative',()=>{
+ assert.equal(catalog.length,152);assert.equal(catalog.filter(f=>trailerOptions(f.id).length).length,146);
  for(const film of catalog){const original=trailerOptions(film.id).filter(t=>t.language==='original').concat(externalTrailerOptions(film).filter(t=>t.language==='original'));assert.equal(original.length,1,film.title);for(const t of externalTrailerOptions(film))assert.equal(new URL(t.url).protocol,'https:')}
  assert.deepEqual(externalTrailerOptions(catalog.find(f=>f.id==='18853')).map(t=>[t.language,t.provider]),[['original','Viki'],['ru','Иви']]);
  assert.equal(externalTrailerOptions(catalog.find(f=>f.id==='1138111'))[0].provider,'Cine21');

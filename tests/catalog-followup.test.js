@@ -43,8 +43,9 @@ test('follow-up galleries use real distinct scenes, with local fallback files',(
   assert.equal(new Set(f.stills.map(s=>s.large||s.full)).size,count);
   for(const s of f.stills){assert.ok(s.nativeWidth>0);assert.ok(existsSync(new URL('../'+s.full.replace(/^\.\//,''),import.meta.url)))}
  }
- assert.equal(catalog.length,151);
+ assert.equal(catalog.length,152);
  for(const f of catalog){
+  if(f.id==='80048'){assert.equal(f.stills.length,0);assert.ok(f.galleryAlternativeLink.url.startsWith('https://www.netflix.com/'));assert.ok(existsSync(new URL('../'+f.backdrop,import.meta.url)));continue;}
   assert.equal(f.stills.length,5,f.title);
   if(f.id==='93860') {assert.equal(new URL(f.backdrop).hostname,'static.wixstatic.com');} else if(['206764','86342'].includes(f.id)) {
    assert.equal(new URL(f.backdrop).hostname,'1.vikiplatform.com');
