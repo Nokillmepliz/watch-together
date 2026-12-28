@@ -343,3 +343,34 @@
 - 115254 / kofic:20050239 / You Are My Sunshine / Прокурор, выступающий с обвинением / https://madebykr.com/en/people/10881-oh-jung-se/
 - 115254 / kofic:20040771 / Red Eye / Мужчина тридцати с небольшим лет / https://madebykr.com/en/people/10881-oh-jung-se/
 - У Ю Джэ Мёна роль в The Face Reader не установлена: в интервью он говорил о возможном вырезанном эпизоде. Не присваиваем роль без подтверждения.
+
+## 0.5.129
+- 177444 / kofic:20204641 / PORTRAIT OF A FAMILY / Хван Джи Сук / https://asianwiki.com/index.php?title=Kim_Sun-Young_%281976%29 ; https://asianwiki.com/Portrait_of_a_Family
+- 177444 / kofic:20228819 / Love Reset / Чу Сук Чон / https://asianwiki.com/index.php?title=Kim_Sun-Young_%281976%29
+- 177444 / kofic:20198317 / Life is Beautiful / Чон А / https://asianwiki.com/index.php?title=Kim_Sun-Young_%281976%29 ; https://asianwiki.com/Life_is_Beautiful_%282022%29
+- 177444 / kofic:20187981 / Juror 8 / Уборщица / https://asianwiki.com/index.php?title=Kim_Sun-Young_%281976%29 ; https://thekmeal.com/review-juror-8/
+- 145692 / kofic:20193879 / Ransomed / Жена О Джэ Сока / https://asianwiki.com/Jang_So-Yeon
+- 145692 / kofic:20148626 / My Dictator / Медсестра санатория / https://asianwiki.com/Jang_So-Yeon
+- 145692 / kofic:20081002 / My Dear Enemy / Ын Чон / https://asianwiki.com/Jang_So-Yeon ; https://asianwiki.com/index.php?title=My_Dear_Enemy
+- 83496 / tvmaze:15739 / The Birth of the Rich / Мать Кан У / https://asianwiki.com/Becoming_a_Billionaire ; https://watch.plex.tv/en-GB/show/the-birth-of-the-rich/credits
+- 83496 / tvmaze:36879 / Kokkiri / Мама / https://asianwiki.com/Elephant ; https://wiki.d-addicts.com/Kokkiri
+- 83496 / tvmaze:37342 / The Legend / Пасон (кузнец) / https://wiki.d-addicts.com/The_Legend
+- 83496 / kofic:20010013 / One Fine Spring Day / Руководитель школьного оркестра / https://www.koreafilm.or.kr/library/search/video/8106
+- 100652 / kofic:20176121 / Heung-boo: The Revolutionist / Сэттон / https://asianwiki.com/Kwak_Dong-Yeon ; https://asianwiki.com/Heung-Boo%3A_The_Revolutionist
+- 189979 / kofic:20239670 / I, THE EXECUTIONER / Диктор / https://asianwiki.com/Lee_Bong-Ryun ; https://asianwiki.com/I%2C_The_Executioner
+- 189979 / kofic:20179189 / Dark Figure of Crime / Кан Сук Ча / https://asianwiki.com/Lee_Bong-Ryun ; https://asianwiki.com/Dark_Figure_of_Crime
+- 125029 / kofic:20110290 / Quick / Глава группировки Тэман / https://asianwiki.com/Lee_Hee-Joon_%281979%29
+- 125029 / kofic:20090159 / The Pit And The Pendulum / Сон Ик / https://asianwiki.com/Lee_Hee-Joon_%281979%29
+- 162669 / kofic:20187981 / Juror 8 / Член комитета по реабилитации / https://madebykr.com/en/films/20021-juror-8/ ; https://asianwiki.com/Lee_Kyoo-Hyung_%281983%29
+- 124612 / kofic:20090803 / Paradise / Хва Ран / https://www.rottentomatoes.com/m/paradise_2009 ; https://asianwiki.com/Paradise_%282009-South_Korea%29
+- 188747 / kofic:20161725 / Master / Мужчина в бейсболке задом наперёд / https://asianwiki.com/Woo_Do-Hwan ; https://asianwiki.com/index.php?title=Master_%28Korean_Movie%29
+- 138537 / kofic:20129787 / Broken / Ян Тхэ Соп / https://asianwiki.com/Broken_%28Korean_Movie%29 ; https://watch.plex.tv/en-GB/movie/broken-2014/credits
+- 115255 / tvmaze:37148 / Land of Wine / Ли Сон Хи (в детстве) / https://wiki.d-addicts.com/Land_of_Wine ; https://en.wikipedia.org/wiki/Land_of_Wine
+- 82141 / tvmaze:15870 / East of Eden / Ким Со Чон / https://www.moviefone.com/tv-shows/east-of-eden/xFRNiDZxvrKGRSGEtVg3w5/ ; https://en.wikipedia.org/wiki/East_of_Eden_%28South_Korean_TV_series%29
+- 84385 / tvmaze:12527 / Summer Scent / Мать Мин У / https://wiki.d-addicts.com/Summer_Scent ; https://watch.plex.tv/en-GB/show/summer-scent/season/1/episode/1
+- 86010 / tvmaze:86292 / Say You Love Me / Со Ён Чхэ (в детстве) / https://www.moviefone.com/tv-shows/say-you-love-me/gPV9XZurJCb5dtqd7zyX3/ ; https://en.wikipedia.org/wiki/Nam_Ji-hyun
+- 237169 / tvmaze:60623 / The King of Pigs / Ту Ман Джэ / https://asianwiki.com/Park_Jin_%281991%29 ; https://juksun.com/the-king-of-pigs/
+- 124728 / kofic:20120106 / Behind the Camera / Сама себя / https://www.berlinale.de/en/2013/programme/20137725.html ; https://www.imdb.com/title/tt2704282
+- 224740 / kofic:20214823 / Phantom / Чан Хва / Хон Рён (героиня фильма в фильме) / https://namu.moe/w/%EC%9C%A0%EB%A0%B9%282023%29/%EB%93%B1%EC%9E%A5%EC%9D%B8%EB%AC%BC ; https://www.captainwatch.com/film/715253/phantom
+- 163524 / kofic:20211792 / HUNT / Агент токийского отделения № 2 / https://asianwiki.com/Jo_Woo-Jin
+- Неопределённые роли и совпадения имён не подменены догадками.
