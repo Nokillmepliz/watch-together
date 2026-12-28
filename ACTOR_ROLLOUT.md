@@ -374,3 +374,12 @@
 - 224740 / kofic:20214823 / Phantom / Чан Хва / Хон Рён (героиня фильма в фильме) / https://namu.moe/w/%EC%9C%A0%EB%A0%B9%282023%29/%EB%93%B1%EC%9E%A5%EC%9D%B8%EB%AC%BC ; https://www.captainwatch.com/film/715253/phantom
 - 163524 / kofic:20211792 / HUNT / Агент токийского отделения № 2 / https://asianwiki.com/Jo_Woo-Jin
 - Неопределённые роли и совпадения имён не подменены догадками.
+
+## 0.5.130
+- 180593 / kofic:20134804 / Tazza-The Hidden Card / Посетительница ресторана / https://ent.sbs.co.kr/news/article.do?article_id=E10005752914 ; https://www.tenasia.co.kr/article/2014091609814
+- 189979 / kofic:20124079 / Masquerade / Служанка дворцовой кухни №1 / https://www.koreafilm.or.kr/library/search/video/66325
+- 185944 / kofic:20153447 / What a Man Wants / Там Док / https://mobilityhumanities.org/text-db/%ED%9D%AC%EB%A7%9D%EC%97%90-%EB%B9%A0%EC%A7%84-%EB%82%A8%EC%9E%90%EB%93%A4muzi-v-nadeji/ ; https://cineticks.com/people/%EC%9E%A5%EC%98%81%EB%82%A8
+- 147889 / kofic:20070042 / Skeletons In The Closet / Ученица на берегу реки №1 / https://zoaing.com/?id=24315&redirect_local=info&redirect_page=&redirect_search=back&sort=info ; https://asianwiki.com/Kim_Bo-Ra
+- 88617 / kofic:20040649 / Ghost House / Сослуживец по морской пехоте / https://www.koreafilm.or.kr/library/search/video/00018434 ; https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20040649 ; https://zoaing.com/index.php?id=24375&sort=info
+- 125029 / kofic:20113557 / Nameless Gangster : Rules of the Time / Студент №1 (сцены вырезаны) / https://www.koreafilm.or.kr/library/search/video/59967 ; https://www.etoday.co.kr/news/view/1186529?trc=view_joinnews
+- Неопределённые роли и совпадения имён не подменены догадками.
