@@ -2925,6 +2925,18 @@ for(const f of catalog){
   f.castAliases=originals.filter((name,i)=>name!==f.cast[i]);
 }
 
+// Reviewed local backdrop replacements. Reuse existing verified gallery files and exact original references.
+const reviewedBackdrops={"26157":{"index":2,"full":"./assets/26157-still-3-full.webp","source":"https://static.tvmaze.com/uploads/images/original_untouched/117/293172.jpg","width":1920,"height":1090,"large":"https://static.tvmaze.com/uploads/images/original_untouched/117/293172.jpg","uhd":"","label":"TVmaze"},"38468":{"index":3,"full":"./assets/38468-still-4-full.webp","source":"https://static.tvmaze.com/uploads/images/original_untouched/170/427362.jpg","width":1280,"height":720,"large":"https://static.tvmaze.com/uploads/images/original_untouched/170/427362.jpg","uhd":"","label":"TVmaze"},"50469":{"index":1,"full":"./assets/50469-still-2-full.webp","source":"https://static.tvmaze.com/uploads/images/original_untouched/462/1156592.jpg","width":1920,"height":950,"large":"https://static.tvmaze.com/uploads/images/original_untouched/462/1156592.jpg","uhd":"","label":"TVmaze"},"55452":{"index":3,"full":"./assets/55452-still-4-full.webp","source":"https://static.tvmaze.com/uploads/images/original_untouched/347/867841.jpg","width":2281,"height":1158,"large":"https://static.tvmaze.com/uploads/images/original_untouched/347/867841.jpg","uhd":"","label":"TVmaze"},"64033":{"index":0,"full":"./assets/64033-still-1-full.webp","source":"https://static.tvmaze.com/uploads/images/original_untouched/565/1414458.jpg","width":1920,"height":1080,"large":"https://static.tvmaze.com/uploads/images/original_untouched/565/1414458.jpg","uhd":"","label":"TVmaze"},"68117":{"index":4,"full":"./assets/68117-still-5-full.webp","source":"https://image.tmdb.org/t/p/original/dP1ZM6ogVYiAYrwsYrC7gWkPlXc.jpg","width":1920,"height":1080,"large":"https://image.tmdb.org/t/p/original/dP1ZM6ogVYiAYrwsYrC7gWkPlXc.jpg","uhd":"","label":"TMDB"},"90035":{"index":3,"full":"./assets/90035-still-4-full.webp","source":"https://static.tvmaze.com/uploads/images/original_untouched/649/1624695.jpg","width":3840,"height":2160,"large":"https://static.tvmaze.com/uploads/images/original_untouched/649/1624695.jpg","uhd":"https://static.tvmaze.com/uploads/images/original_untouched/649/1624695.jpg","label":"TVmaze"}};
+for(const f of catalog){
+ const approved=reviewedBackdrops[f.id];if(!approved)continue;
+ const still=f.stills[approved.index];if(!still||still.full!==approved.full||still.nativeWidth!==approved.width||still.nativeHeight!==approved.height||(still.uhd||still.large)!==approved.source)throw Error('Reviewed backdrop source changed: '+f.id);
+ f.backdrop=still.full;
+ f.backdropLarge=approved.large;
+ if(approved.uhd&&approved.width>=3840&&approved.height>=2160)f.backdropUhd=approved.uhd;else delete f.backdropUhd;
+ f.imageSources={...f.imageSources,backdrop:approved.source,backdropLarge:approved.large};
+ if(f.backdropUhd)f.imageSources.backdropUhd=f.backdropUhd;else delete f.imageSources.backdropUhd;
+}
+
 // Verified publication order, newest first. Prepend only IDs of newly published
 // cards here; an old card edited in place keeps its original position.
 export const latestAddedIds=Object.freeze(['93860','91309','64231','18630','46570','86342','91455','71197','9615173','206764','89784','89480','75589','1138111']);

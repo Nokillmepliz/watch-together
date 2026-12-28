@@ -894,7 +894,14 @@ export const actorCreditCasts=Object.freeze({
       "width": 740,
       "height": 1070,
       "status": "verified_vertical"
-    }
+    },
+    "posterUrl": "https://static.tvmaze.com/uploads/images/medium_portrait/154/386474.jpg",
+    "posterSources": [
+      {
+        "url": "https://www.tvmaze.com/shows/36185/lawless-lawyer",
+        "label": "Ранее подтверждённая афиша этой же работы"
+      }
+    ]
   },
   "tvmaze:28689": {
     "cast": [],
@@ -1334,7 +1341,42 @@ export const actorCreditCasts=Object.freeze({
       "width": 680,
       "height": 1000,
       "status": "verified_vertical"
-    }
+    },
+    "titleRu": "Фестиваль драм",
+    "titleSources": [
+      {
+        "label": "MBC — точный выпуск Sleeping Witch",
+        "url": "https://m.imbc.com/vod/vodview?broadcastID=1002909100016100000&progCode=1002909100000100000&type=prevod"
+      },
+      {
+        "label": "MBC — исполнитель и сюжет",
+        "url": "https://enews.imbc.com/News/RetrieveNewsInfo/80821"
+      },
+      {
+        "url": "https://www.tvmaze.com/shows/28689/drama-festival",
+        "label": "Рабочий перевод / транслитерация оригинального названия; прокатный вариант не подтверждён"
+      },
+      {
+        "url": "https://cine21.com/db/person/info/?person_id=88921",
+        "label": "working-translation"
+      },
+      {
+        "url": "https://m.imbc.com/vod/vodview?broadcastID=1002909100037100000&progCode=1002909100000100000&type=Prevod",
+        "label": "working-translation"
+      },
+      {
+        "url": "https://www.tvmaze.com/episodes/1192202/drama-festival-1x10-me-dad-mom-grandma-and-anna",
+        "label": "working-translation"
+      },
+      {
+        "url": "https://wiki.d-addicts.com/Drama_Festival",
+        "label": "working-translation"
+      },
+      {
+        "url": "https://asianwiki.com/Drama_Festival_2014:_House,_Mate",
+        "label": "Русское название или перевод оригинала"
+      }
+    ]
   },
   "tvmaze:28708": {
     "cast": [],
@@ -5583,7 +5625,14 @@ export const actorCreditCasts=Object.freeze({
       "width": 350,
       "height": 481,
       "status": "verified_vertical"
-    }
+    },
+    "titleRu": "В самое сердце бури",
+    "titleSources": [
+      {
+        "label": "Рабочий перевод по оригиналу",
+        "url": "https://www.tvmaze.com/shows/35763/into-the-storm"
+      }
+    ]
   },
   "tvmaze:40495": {
     "cast": [
@@ -6022,6 +6071,13 @@ export const actorCreditCasts=Object.freeze({
         "caption": "Жажда мести",
         "width": 1080,
         "height": 1351
+      }
+    ],
+    "posterUrl": "https://static.tvmaze.com/uploads/images/medium_portrait/282/707225.jpg",
+    "posterSources": [
+      {
+        "url": "https://www.tvmaze.com/shows/50476/the-goddess-of-revenge",
+        "label": "Ранее подтверждённая афиша этой же работы"
       }
     ]
   },
@@ -7511,7 +7567,14 @@ export const actorCreditCasts=Object.freeze({
       "width": 1000,
       "height": 1445,
       "status": "verified_vertical"
-    }
+    },
+    "posterUrl": "https://static.tvmaze.com/uploads/images/medium_portrait/173/433822.jpg",
+    "posterSources": [
+      {
+        "url": "https://www.tvmaze.com/shows/38734/top-star-yoo-baek",
+        "label": "Ранее подтверждённая афиша этой же работы"
+      }
+    ]
   },
   "tvmaze:42431": {
     "cast": [
@@ -11970,6 +12033,13 @@ export const actorCreditCasts=Object.freeze({
         "label": "KOFIC — точная карточка фильма",
         "url": "https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20185249"
       }
+    ],
+    "posterUrl": "https://kobis.or.kr/common/mast/movie/2024/10/a0db06db062945b9a865b38c23338522.jpg",
+    "posterSources": [
+      {
+        "url": "https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20185249",
+        "label": "Ранее подтверждённая афиша этой же работы"
+      }
     ]
   },
   "kofic:20206946": {
@@ -12027,6 +12097,13 @@ export const actorCreditCasts=Object.freeze({
       {
         "label": "KOFIC — точная карточка фильма",
         "url": "https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20206946"
+      }
+    ],
+    "posterUrl": "https://kobis.or.kr/common/mast/movie/2024/01/80c017c3efeb4fce93f10d4da2dd57a0.jpeg",
+    "posterSources": [
+      {
+        "url": "https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20206946",
+        "label": "Ранее подтверждённая афиша этой же работы"
       }
     ]
   },
@@ -13946,6 +14023,13 @@ export const actorCreditCasts=Object.freeze({
       {
         "label": "KOFIC — точная карточка фильма",
         "url": "https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20185986"
+      }
+    ],
+    "posterUrl": "https://kobis.or.kr/common/mast/movie/2018/09/a2b2868fbef7451a82da32c58ede53cf.jpg",
+    "posterSources": [
+      {
+        "url": "https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20185986",
+        "label": "Ранее подтверждённая афиша этой же работы"
       }
     ]
   },

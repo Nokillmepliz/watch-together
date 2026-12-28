@@ -6,6 +6,8 @@ import {join} from 'node:path';
 import {pilotActors} from '../actor-data.js';
 import {exactCreditKey} from '../actor-favorites.js';
 import {catalog} from '../catalog.js';
+import sharedCasts from '../actor-cast-overlay.js';
+import {resolveRolePhoto,coveredReviewedAlias} from './role-photo-context.mjs';
 import {actorDirectory as existingDirectory,actorCatalogMembers as existingMembers,actorWorkAliases as existingAliases} from '../actor-index.js';
 const [crosswalkPath,profilesPath]=process.argv.slice(2);
 if(!crosswalkPath||!profilesPath)throw Error('Missing reviewed input');
@@ -54,12 +56,15 @@ for(const [id,work] of Object.entries(crosswalk.works)){
   if(confirmed&&seen.has(a.id))continue;
   const actorId=confirmed?a.id:null;
   if(actorId)seen.add(actorId);
-  rows.push(actorId?{name:a.name,actorId,role:raw.role||'',rolePhoto:raw.rolePhoto||'',...(raw.rolePhotoSourceLabel?{rolePhotoSourceLabel:raw.rolePhotoSourceLabel}:{}),source:raw.characterUrl||work.source}:{name:raw.name,actorId:null});
+  const role=raw.role||'';
+  const previous=(existingMembers[id]??[]).find(r=>r.actorId===actorId);
+  const photo=actorId?resolveRolePhoto({actorId,workKey:work.workKey,role,portrait:a.portrait,raw,prior:previous,sharedCasts,workSource:work.source}):null;
+  rows.push(actorId?{name:a.name,actorId,role,rolePhoto:photo?.rolePhoto||'',...(photo?.rolePhotoSourceLabel?{rolePhotoSourceLabel:photo.rolePhotoSourceLabel}:{}),source:photo?.source||raw.characterUrl||work.source,...(photo?.source&&photo.source!==(raw.characterUrl||work.source)?{roleSource:raw.characterUrl||work.source}:{})}:{name:raw.name,actorId:null});
  }
  // Preserve every original display name if crosswalk omits it, never silently
  // replace a previously verified cast with only the newly resolved subset.
  const covered=new Set(work.members.map(x=>x.name));
- for(const name of old)if(!covered.has(name))rows.push({name,actorId:null});
+ for(const name of old)if(!covered.has(name)&&!coveredReviewedAlias(id,name,rows))rows.push({name,actorId:null});
  if(!rows.some(x=>x.actorId))continue;
  members[id]=rows;
 }
