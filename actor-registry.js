@@ -1,9 +1,12 @@
 import {pilotActors} from './actor-data.js?v=0.5.39';
-import {actorDirectory,actorCatalogMembers} from './actor-index.js?v=0.5.103';
+import {actorDirectory,actorCatalogMembers} from './actor-index.js?v=0.5.104';
 export const actors=[...pilotActors,...actorDirectory.filter(a=>!pilotActors.some(p=>p.id===a.id))];
 const byId=new Map(actors.map(a=>[a.id,a]));
 const loaded=new Map(pilotActors.map(a=>[a.id,a]));
 const pending=new Map();
+let overlayPromise;
+function getCastOverlay(){return overlayPromise||=(import('./actor-cast-overlay.js?v=defb8cede720').then(m=>m.default).catch(error=>{overlayPromise=undefined;throw error}));}
+function withSharedCasts(data,overlay){if(!data.creditCasts)return data;return {...data,creditCasts:Object.fromEntries(Object.entries(data.creditCasts).map(([key,entry])=>[key,Object.hasOwn(overlay,key)?overlay[key]:entry]))};}
 export const isActorId=id=>typeof id==='string'&&byId.has(id);
 export const actorSummary=id=>byId.get(id);
 export const actorById=id=>loaded.get(id);
@@ -15,8 +18,8 @@ export async function loadActor(id){
  if(pending.has(id))return pending.get(id);
  const entry=byId.get(id);
  if(!/^(?:[0-9]{1,20}|kofic-[0-9]{1,20})$/.test(id))return null;
- const promise=import('./actor-profiles/'+id+'.js?v='+encodeURIComponent(entry.profileVersion||'1')).then(m=>{
-  const data=m.default;
+ const promise=Promise.all([import('./actor-profiles/'+id+'.js?v='+encodeURIComponent(entry.baseProfileVersion||entry.profileVersion||'1')),getCastOverlay()]).then(([m,overlay])=>{
+  const data=withSharedCasts(m.default,overlay);
   if(data?.id!==id||!Array.isArray(data.credits))throw Error('Профиль не подтверждён');
   loaded.set(id,data);return data;
  }).finally(()=>pending.delete(id));
