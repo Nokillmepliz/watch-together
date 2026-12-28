@@ -251,3 +251,28 @@
 - tvmaze:40202 / Flipped / https://wetv.vip/zh-cn/play/zhylednoufbjih3
 - tvmaze:60333 / Hello, the Sharpshooter / https://wetv.vip/zh-cn/play/76p97ty886pl91u-Hello-The-Sharpshooter
 - Описания написаны самостоятельно по источникам, без изменения ролей. Даты производства и премьеры могут различаться; существующий точный год релиза сохранён.
+
+## 0.5.126
+- tvmaze:27439 / Fighter of the Destiny / https://yule.sohu.com/20170407/n487003688.shtml ; https://www.tvmaze.com/shows/27439/fighter-of-the-destiny
+- tvmaze:48984 / Mr. Honesty / https://wetv.vip/zh-cn/play/ezzaesi9z7hmh7t/h003402bjaf-EP1%3A_Sr._Honestidad
+- tvmaze:42463 / Legend of the Phoenix / https://www.viki.com/tv/36625c-legend-of-the-phoenix
+- tvmaze:66955 / The Journey of Chongzi / https://ssg.wetv.vip/en/album/4etdc3jau4xdrpr
+- tvmaze:66415 / Ye Cheng / https://m.tv.sohu.com/album/s9790439.shtml ; https://m.bjnews.com.cn/detail/1672988388168860.html
+- tvmaze:71005 / The Third Marriage / https://content.mbc.co.kr/program/drama/3776827_64285.html
+- tvmaze:41824 / Home for Summer / https://kbsworld.kbs.co.kr/program/view.php?pg_seq=1329 ; https://program.kbs.co.kr/1tv/drama/homeforsummer/pc/index.html
+- tvmaze:89267 / The First Man / https://content.mbc.co.kr/program/drama/3899863_64285.html
+- tvmaze:41824 / Home for Summer / https://kbsworld.kbs.co.kr/program/view.php?pg_seq=1329 ; https://program.kbs.co.kr/1tv/drama/homeforsummer/pc/index.html
+- tvmaze:17538 / TV Novel: Love, My Love / https://www.kbsworld.co.jp/program/detail?prSn=478 ; https://cine21.com/tv/info/?tv_id=4186 ; https://www.starnewskorea.com/broadcast-drama/2012/05/03/2012050316275950871
+- tvmaze:23865 / Lunch Box / https://www.tvmaze.com/shows/23865/lunch-box ; https://hot.detik.com/kdrama/d-3043011/naksir-cewek-muslim-indonesia-ji-soo-masak-makanan-halal-di-drama-ini
+- tvmaze:14419 / God's Quiz / https://www.tvmaze.com/shows/14419/gods-quiz/seasons ; https://tv.apple.com/gb/show/gods-quiz/umc.cmc.23h9nj2fya8llcy604b3wm06t
+- tvmaze:14419 / God's Quiz / https://www.tvmaze.com/shows/14419/gods-quiz/seasons ; https://tv.apple.com/gb/show/gods-quiz/umc.cmc.23h9nj2fya8llcy604b3wm06t
+- tvmaze:29549 / Man Who Dies to Live / https://host.cine21.com/db/tv/info/?tv_id=9771 ; https://m.imbc.com/program/1003527100000100000
+- tvmaze:83924 / Second Shot at Love / https://www.cjenm.com/ko/featured-contents/%EA%B8%88%EC%A3%BC%EB%A5%BC-%EB%B6%80%ED%83%81%ED%95%B4/ ; https://tvn.cjenm.com/ko/secondshotatlove/
+- tvmaze:83924 / Second Shot at Love / https://www.cjenm.com/ko/featured-contents/%EA%B8%88%EC%A3%BC%EB%A5%BC-%EB%B6%80%ED%83%81%ED%95%B4/ ; https://tvn.cjenm.com/ko/secondshotatlove/
+- tvmaze:61681 / Who Rules the World / https://wetv.vip/zh-cn/play/uvwdajywre9oli9-%E4%B8%94%E8%AF%95%E5%A4%A9%E4%B8%8B ; https://www.netflix.com/tw/title/81605075
+- tvmaze:42806 / The Untamed / https://www.netflix.com/title/81200228/ ; https://wetv.vip/zh-cn/play/gnwjazjgmg997xg-%E9%99%88%E6%83%85%E4%BB%A4?appid=coop_direct_msite_WSA202
+- tvmaze:48635 / Well Dominated Love / https://www.viki.com/tv/41172c-well-dominated-love?locale=en
+- tvmaze:44747 / The Gravity of a Rainbow / https://wetv.vip/zh-cn/play/ev25w5r1xoro8m7/l0032l2axya-Behind_the_scenes_Ver.29_%7C_The_Gravity_of_A_Rainbow
+- tvmaze:71156 / The Legend of ShenLi / https://wetv.vip/en/album/6f706zu1k5dxg0n ; https://ssg.wetv.vip/en/album/6f706zu1k5dxg0n
+- tvmaze:45302 / Joy of Life / https://wetv.vip/zh-cn/play/e1028wfqyv7e32s/y00323k1int-%E3%80%8A%E6%85%B6%E9%A4%98%E5%B9%B4%E3%80%8B%E5%B0%8F%E8%8C%83%E9%96%91%E5%A5%BD%E8%BA%AB%E6%89%8B%E4%B8%80%E5%80%8B%E5%B7%B4%E6%8E%8C%E6%89%93%E6%8E%89%E4%B8%80%E9%A2%86%E7%89%99
+- Описания написаны самостоятельно по источникам, без изменения ролей. Даты производства и премьеры могут различаться; существующий точный год релиза сохранён.
