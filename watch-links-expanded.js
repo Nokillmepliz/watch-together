@@ -1,5 +1,5 @@
 import {watchLinks as existing} from './watch-links.js?v=0.5.14';
-import {newWatchLinks} from './catalog-added.js?v=0.5.117';
+import {newWatchLinks} from './catalog-added.js?v=0.5.118';
 
 // Public viewing options only. Members' bookmarks are loaded directly from their Google Sheet.
 export const watchLinks={...existing,...newWatchLinks};

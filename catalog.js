@@ -1,5 +1,5 @@
 import {showParticipants} from './participant-data.js?v=0.5.31';
-import {newCatalog} from './catalog-added.js?v=0.5.117';
+import {newCatalog} from './catalog-added.js?v=0.5.118';
 import {russianCastName} from './cast-names.js?v=0.5.45';
 import {extraStills} from './gallery-frames.js?v=0.5.117';
 import {cardDetails} from './catalog-details.js?v=0.5.45';

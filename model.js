@@ -38,12 +38,23 @@ export function addWish(state,text,id=crypto.randomUUID(),time=new Date().toISOS
   text=cleanText(text);if(!text)return false;state.wishes.unshift({id,user:state.profile,text,time,state:'pending',...(category==='feedback'?{category:'feedback'}:{})});return true;
 }
 export function removeOwn(state,collection,id){if(!['comments','wishes'].includes(collection))return false;let i=state[collection].findIndex(x=>x.id===id&&x.user===state.profile);if(i===-1)return false;state[collection].splice(i,1);return true}
-export function filterCatalog(catalog,state,{query='',status='all',genre='all',sort='default'}={}){
+export const catalogTypes=Object.freeze(['all','film','series','show']);
+let activeCatalogType='all';
+export const getCatalogType=()=>activeCatalogType;
+export function setCatalogType(type){activeCatalogType=catalogTypes.includes(type)?type:'all';return activeCatalogType}
+export function matchesCatalogType(film,type){
+  if(type==='film')return film.type==='Фильм';
+  if(type==='series')return film.type==='Сериал'||film.type==='Дорама';
+  if(type==='show')return film.type==='Шоу';
+  return true;
+}
+export function filterCatalog(catalog,state,{query='',status='all',genre='all',sort='default',type=activeCatalogType}={}){
   const normalize=text=>text.toLowerCase().replaceAll('ё','е');
   const words=normalize(query).trim().split(/\s+/).filter(Boolean);
   const partMatches=matchingPartIds(catalog,query);
   const phrase=words.some(w=>w.length===1)?words.join(' '):'';
   const result=catalog.filter(f=>{
+    if(!matchesCatalogType(f,type))return false;
     if(partMatches.size&&!partMatches.has(f.id))return false;
     if(words.length&&!partMatches.size){
       const tags=[f.year,f.country,f.type,...f.genres].map(v=>normalize(String(v)));
