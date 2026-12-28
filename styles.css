@@ -831,3 +831,32 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 @media(max-width:760px){
  .detail-hero:has([data-status-for="1138111"]) .hero-art{object-position:78% 40%}
 }
+/* 0.5.121 local source-backed composition review. */
+@media (min-width:761px){
+.detail-hero:has([data-status-for="54146"]) .hero-art{object-position:68% 0%}
+.detail-hero:has([data-status-for="18853"]) .hero-art{object-position:68% 0%}
+.detail-hero:has([data-status-for="45541"]) .hero-art{object-position:68% 0%}
+.detail-hero:has([data-status-for="70384"]) .hero-art{object-position:68% 0%}
+.detail-hero:has([data-status-for="61131"]) .hero-art{object-position:68% 0%}
+.detail-hero:has([data-status-for="84279"]) .hero-art{object-position:68% 0%}
+.detail-hero:has([data-status-for="74786"]) .hero-art{object-position:68% 0%}
+.detail-hero:has([data-status-for="84807"]) .hero-art{object-position:68% 0%}
+.detail-hero:has([data-status-for="72131"]) .hero-art{object-position:68% 0%}
+.detail-hero:has([data-status-for="87661"]) .hero-art{object-position:68% 0%}
+.detail-hero:has([data-status-for="52863"]) .hero-art{object-position:68% 0%}
+.detail-hero:has([data-status-for="52656"]) .hero-art{object-position:68% 0%}
+.detail-hero:has([data-status-for="9333713"]) .hero-art{object-position:68% 0%}
+}
+@media (max-width:760px){
+.detail-hero:has([data-status-for="54146"]) .hero-art{object-position:65% 12%}
+.detail-hero:has([data-status-for="18853"]) .hero-art{object-position:65% 12%}
+.detail-hero:has([data-status-for="45541"]) .hero-art{object-position:65% 12%}
+.detail-hero:has([data-status-for="70384"]) .hero-art{object-position:65% 12%}
+.detail-hero:has([data-status-for="61131"]) .hero-art{object-position:65% 12%}
+.detail-hero:has([data-status-for="84279"]) .hero-art{object-position:65% 12%}
+.detail-hero:has([data-status-for="74786"]) .hero-art{object-position:65% 12%}
+.detail-hero:has([data-status-for="84807"]) .hero-art{object-position:65% 12%}
+.detail-hero:has([data-status-for="72131"]) .hero-art{object-position:65% 12%}
+.detail-hero:has([data-status-for="87661"]) .hero-art{object-position:65% 12%}
+.detail-hero:has([data-status-for="52863"]) .hero-art{object-position:65% 12%}
+}

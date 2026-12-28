@@ -407,3 +407,18 @@ KOFIC: точная основная область карточки ul.rolling_
 ## 0.5.118 — Уточнение шапок
 - 42966 «Бриджертоны»: исходный кадр сохранён, вертикальное положение 40% → 20% на десктопе, больше воздуха над головой.
 - 1138111 «Салон красоты в Сеуле»: заменён фон на существующий проверенный кадр №3 Cine21, https://image.cine21.com/resize/cine21/still/2023/0612/60644_6486c3f09a1d6[S1000,1000].png; оригинальные чёрные поля удалены без увеличения разрешения, положение адаптировано для телефона. Галерея не перезаписывалась.
+
+## 0.5.121 — повторный визуальный аудит
+- 54146 «Разрушение вошло в дверь моего дома»: existing gallery #1, ./assets/54146-still-1-full.webp, original 1920×950, https://static.tvmaze.com/uploads/images/original_untouched/458/1146299.jpg
+- 18853 «Золушка и четыре рыцаря»: existing gallery #2, ./assets/18853-still-2-full.webp, original 1280×720, https://image.tmdb.org/t/p/original/wK4k67X6fwvZe1ndgRpNmAHU8SS.jpg
+- 45541 «Игра: стремление к нулю»: existing gallery #2, ./assets/45541-still-2-full.webp, original 1920×1080, https://static.tvmaze.com/uploads/images/original_untouched/239/597900.jpg
+- 70384 «И Джэ, скоро умрёшь»: existing gallery #3, ./assets/70384-still-3-full.webp, original 2160×1080, https://static.tvmaze.com/uploads/images/original_untouched/498/1245147.jpg
+- 61131 «Под кожей»: existing gallery #2, ./assets/61131-still-2-full.webp, original 1280×720, https://image.tmdb.org/t/p/original/wszrysE2rwZOTLoe9aLcPqejNTn.jpg
+- 84279 «Акула: Шторм»: existing gallery #3, ./assets/84279-still-3-full.webp, original 1920×1080, https://image.tmdb.org/t/p/original/rTLbRgVSvVgGiMVCtoHHY0pQOgE.jpg
+- 74786 «Двойник»: existing gallery #3, ./assets/74786-still-3-full.webp, original 1450×815, https://image.tmdb.org/t/p/original/3LLKcz3WrGraqPR167z60BwEjKY.jpg
+- 84807 «Слепленный город»: existing gallery #1, ./assets/84807-still-1-full.webp, original 3840×2160, https://static.tvmaze.com/uploads/images/original_untouched/599/1497979.jpg
+- 72131 «Любовь за гранью смерти»: existing gallery #5, ./assets/72131-still-5-full.webp, original 1785×1003, https://image.tmdb.org/t/p/original/uDSf1EPXawGIwmIqODT7qiODsSO.jpg
+- 87661 «Не стоило целоваться!»: existing gallery #1, ./assets/87661-still-1-full.webp, original 1920×1080, https://static.tvmaze.com/uploads/images/original_untouched/597/1494854.jpg
+- 52863 «Монстр»: existing gallery #2, ./assets/52863-still-2-full.webp, original 1920×874, https://static.tvmaze.com/uploads/images/original_untouched/298/745260.jpg
+- 52656 «Винченцо» и 9333713 «У бабули есть талант»: исходники сохранены, desktop object-position 68% 0%. Вновь проверено на локальных 1440/390 (26/26). Внешний источник оригинала не запрашивался; проверялся уже имеющийся локальный производный файл.
+- 62357,15495,26157,65269,90035: после просмотра локальной галереи не выявлено достаточно сильной замены; оригиналы сохранены. 91309/93860 — нет локального альтернативного кадра; 80048 — пока лишь нейтральная заглушка без подтверждённых кадров. Эти случаи остаются в аудите.
