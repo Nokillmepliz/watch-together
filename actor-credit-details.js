@@ -1003,6 +1003,27 @@ export const actorCreditDetails = {
         {
           "label": "Korean Film Council (KOFIC)",
           "url": "https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20080870"
+        },
+        {
+          "url": "https://www.marieclairekorea.com/tag/%EB%B0%95%EB%B3%91%EC%9D%80/",
+          "label": "Marie Claire Korea: фильмография"
+        },
+        {
+          "url": "https://www.filmmakers.co.kr/movies/dispKobisView?movieCd=20080870",
+          "label": "Подтверждённая роль в титрах"
+        }
+      ],
+      "roleName": "Джи Хо",
+      "roleOriginal": "지호",
+      "roleKind": "unknown",
+      "roleSources": [
+        {
+          "url": "https://www.marieclairekorea.com/tag/%EB%B0%95%EB%B3%91%EC%9D%80/",
+          "label": "Marie Claire Korea: фильмография"
+        },
+        {
+          "url": "https://www.filmmakers.co.kr/movies/dispKobisView?movieCd=20080870",
+          "label": "Подтверждённая роль в титрах"
         }
       ]
     },

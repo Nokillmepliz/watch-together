@@ -383,3 +383,21 @@
 - 88617 / kofic:20040649 / Ghost House / Сослуживец по морской пехоте / https://www.koreafilm.or.kr/library/search/video/00018434 ; https://www.koreanfilm.or.kr/eng/films/index/filmsView.jsp?movieCd=20040649 ; https://zoaing.com/index.php?id=24375&sort=info
 - 125029 / kofic:20113557 / Nameless Gangster : Rules of the Time / Студент №1 (сцены вырезаны) / https://www.koreafilm.or.kr/library/search/video/59967 ; https://www.etoday.co.kr/news/view/1186529?trc=view_joinnews
 - Неопределённые роли и совпадения имён не подменены догадками.
+
+## 0.5.131
+- 162892 / kofic:20216644 / Black out: Mafia game / M.A.X / https://www.filmmakers.co.kr/movie/20216644 ; https://www.filmmakers.co.kr/people/20234986
+- 115254 / kofic:20060027 / Way To Go, Rose / Директор кинокомпании / https://www.filmmakers.co.kr/movie/20060027
+- 145692 / kofic:20060027 / Way To Go, Rose / Ккот Сун И / https://www.filmmakers.co.kr/movie/20060027
+- 124085 / kofic:20186742 / The Nest / Джи Су / https://www.filmmakers.co.kr/movie/20186742 ; https://www.bifan.kr/eng/bifan/history_program_view.asp?pk_seq=2852&sc_category1=&sc_year=2018
+- 55572 / kofic:20231795 / Ugly Duckling Ms. Maeng / Солнцезащитные очки / https://www.filmmakers.co.kr/movie/20231795
+- 81262 / kofic:20060157 / Arang / Женщина в отеле / https://www.filmmakers.co.kr/movie/20060157 ; https://www.iq.com/actor-info/%EC%9C%A0%EC%9D%B8%EB%82%98-yoo-in-na-yoo-inna-yoo-in-na-215263705?lang=ko
+- 162342 / kofic:20126091 / The Face Reader / Чиновник-взяточник №2 (по словам актёра, сцена могла быть вырезана) / https://www.filmmakers.co.kr/movie/20126091 ; https://cine21.com/news/view/?mag_id=91849
+- 163524 / kofic:20130561 / Venus Talk / Продюсер Чхве / https://www.filmmakers.co.kr/movie/20130561 ; https://www.koreafilm.or.kr/library/search/video/00077681
+- 86254 / kofic:20149441 / My Ordinary Love Story / Инструктор-женщина / https://www.filmmakers.co.kr/movie/20149441 ; https://www.filmmakers.co.kr/people/10004212
+- 86254 / kofic:20090144 / Samtos and Dori with Braids / Пак Чхо Рон / https://www.filmmakers.co.kr/movie/20090144 ; https://www.filmmakers.co.kr/people/10004212
+- 236862 / kofic:20194005 / Wedding / Невеста / https://www.filmmakers.co.kr/movie/20194005 ; https://www.filmmakers.co.kr/people/20328236
+- 213019 / kofic:20159647 / REAL / Гангстер из Чайна-тауна / https://www.filmmakers.co.kr/movie/20159647 ; https://cineticks.com/people/%EC%9D%B4%EC%A0%95%ED%98%84
+- Неопределённые роли и совпадения имён не подменены догадками.
+
+- 107469 / kofic:20080870 / Marine Boy / Джи Хо: https://www.marieclairekorea.com/tag/%EB%B0%95%EB%B3%91%EC%9D%80/ ; https://www.filmmakers.co.kr/movies/dispKobisView?movieCd=20080870
+- 143669 / kofic:20203702: исключена ошибочная связь с фильмографией Хан Джи Ын. Полный состав фильма https://www.filmmakers.co.kr/movie/20203702 содержит одну запись 한지은; другая актриса 1976 г.р. указывает эту работу и роль 처자 в собственной профессиональной фильмографии https://www.filmmakers.co.kr/actorProfiles/4879370. Кредит и портрет другой Хан Джи Ын не подставляются; исправлен состав в общей таблице и пяти остальных профилях. Остальные работы сохранены; не выполнялась массовая очистка по совпадению имени.

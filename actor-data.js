@@ -723,7 +723,7 @@ export const pilotActors = [
         "title": "Marine Boy",
         "year": 2009,
         "kind": "movie",
-        "role": "",
+        "role": "Джи Хо",
         "roleKind": "unknown",
         "rating": null,
         "poster": "https://kobis.or.kr/common/mast/movie/2017/01/fb4b1ec7a606428480602ff1b78f850b.png",
