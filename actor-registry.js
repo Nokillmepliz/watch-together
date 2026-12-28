@@ -1,11 +1,11 @@
 import {pilotActors} from './actor-data.js?v=0.5.39';
-import {actorDirectory,actorCatalogMembers} from './actor-index.js?v=0.5.119';
+import {actorDirectory,actorCatalogMembers} from './actor-index.js?v=0.5.120';
 export const actors=[...pilotActors,...actorDirectory.filter(a=>!pilotActors.some(p=>p.id===a.id))];
 const byId=new Map(actors.map(a=>[a.id,a]));
 const loaded=new Map(pilotActors.map(a=>[a.id,a]));
 const pending=new Map();
 let overlayPromise;
-function getCastOverlay(){return overlayPromise||=(import('./actor-cast-overlay-current.js?v=c36442d40eaa').then(m=>m.default).catch(error=>{overlayPromise=undefined;throw error}));}
+function getCastOverlay(){return overlayPromise||=(import('./actor-cast-overlay-current.js?v=a967449e12e6').then(m=>m.default).catch(error=>{overlayPromise=undefined;throw error}));}
 function withSharedCasts(data,overlay){if(!data.creditCasts)return data;return {...data,creditCasts:Object.fromEntries(Object.entries(data.creditCasts).map(([key,entry])=>[key,Object.hasOwn(overlay,key)?overlay[key]:entry]))};}
 export const isActorId=id=>typeof id==='string'&&byId.has(id);
 export const actorSummary=id=>byId.get(id);
@@ -17,7 +17,7 @@ export async function loadActor(id){
  if(loaded.has(id))return loaded.get(id);
  if(pending.has(id))return pending.get(id);
  const entry=byId.get(id);
- if(!/^(?:[0-9]{1,20}|kofic-[0-9]{1,20})$/.test(id))return null;
+ if(!/^(?:[0-9]{1,20}|(?:kofic|cine21|wetv)-[0-9]{1,20}|asianwiki-[a-z0-9]+(?:-[a-z0-9]+){1,6})$/.test(id))return null;
  const promise=Promise.all([import('./actor-profiles/'+id+'.js?v='+encodeURIComponent(entry.baseProfileVersion||entry.profileVersion||'1')),getCastOverlay()]).then(([m,overlay])=>{
   const data=withSharedCasts(m.default,overlay);
   if(data?.id!==id||!Array.isArray(data.credits))throw Error('Профиль не подтверждён');
@@ -26,7 +26,7 @@ export async function loadActor(id){
  pending.set(id,promise);return promise;
 }
 export function parseActorRoute(hash){
- const m=/^actor\/([0-9]{1,20}|kofic-[0-9]{1,20})(?:\?from=([0-9]{1,20}))?$/.exec(hash);
+ const m=/^actor\/([0-9]{1,20}|(?:kofic|cine21|wetv)-[0-9]{1,20}|asianwiki-[a-z0-9]+(?:-[a-z0-9]+){1,6})(?:\?from=([0-9]{1,20}))?$/.exec(hash);
  return m?{view:'actor',id:m[1],from:m[2]||null}:null;
 }
 export function actorRoute(id,from){

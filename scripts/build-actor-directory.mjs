@@ -12,7 +12,7 @@ import {actorDirectory as existingDirectory,actorCatalogMembers as existingMembe
 const [crosswalkPath,profilesPath]=process.argv.slice(2);
 if(!crosswalkPath||!profilesPath)throw Error('Missing reviewed input');
 const crosswalk=JSON.parse(readFileSync(crosswalkPath,'utf8'));
-const validId=id=>typeof id==='string'&&/^(?:\d{1,20}|kofic-\d{1,20})$/.test(id);
+const validId=id=>typeof id==='string'&&/^(?:[0-9]{1,20}|(?:kofic|cine21|wetv)-[0-9]{1,20}|asianwiki-[a-z0-9]+(?:-[a-z0-9]+){1,6})$/.test(id);
 const profiles=new Map(pilotActors.map(p=>[p.id,p]));
 const directory=new Map(existingDirectory.map(a=>[a.id,a]));
 for(const entry of existingDirectory){const p=(await import('../actor-profiles/'+entry.id+'.js')).default;profiles.set(entry.id,p);}
