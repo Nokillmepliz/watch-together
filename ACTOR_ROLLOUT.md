@@ -406,3 +406,15 @@
 - 100654 — 2432×3388; K-POPIT 케이팝잇; CC BY 3.0; https://commons.wikimedia.org/wiki/File:Park_Jin-joo_in_April_2024.png
 - 332339 — 2904×4104; 티비텐 TV10; CC BY 3.0; https://commons.wikimedia.org/wiki/File:Lee_Yi-dam_in_July_2025.png — В источнике отмечено предварительное ретуширование; файл используется без дополнительных изменений.
 - Два оригинала получены и декодированы; на третьем запросе Wikimedia вернул 429, дальнейшие обращения к этому хосту остановлены. Другие профили не менялись.
+
+## 0.5.136
+- 100652 / tvmaze:85393 / The East Palace / Наследный принц / https://www.netflix.com/tudum/articles/the-east-palace-release-date-news?inapp=true-65 ; https://www.imdb.com/title/tt35051401/characters/nm6249492/
+- 131041 / kofic:20110205 / Maldives Express / Ын Сок / https://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A201604050345 ; https://www.indieground.kr/indie/movieLibraryView.do?seq=3455&type=D
+- 131041 / kofic:20110748 / They Live by Night / Син И Бён / https://www.wowtv.co.kr/NewsCenter/News/Read?articleId=A201604050345
+- 115254 / kofic:20090372 / The Dream of Cortazar / Учитель физкультуры / https://jiff.kr/film-archive/?bmode=view&idx=172788404&q=YToxOntzOjEyOiJrZXl3b3JkX3R5cGUiO3M6MzoiYWxsIjt9&t=board ; https://siff.kr/films/%EB%AA%A8%ED%89%81%EC%9D%B4%EC%9D%98-%EB%82%A8%EC%9E%90/
+- 84622 / kofic:20151108 / M.Boy / Ли Ын Су / https://www.latercera.com/finde/noticia/ciudad-maldita-tres-miradas-al-terror-coreano-reciente/?outputType=base-amp-type ; https://www.topstarnews.net/news/articleView.html?idxno=138343 ; https://www.starship-ent.com/actor/chaesoobin
+- 149057 / kofic:20136914 / Comfort / Ын Хе / https://watch.plex.tv/movie/comfort-2013/credits ; https://www.moviefone.com/movie/comfort/HRTb0vFTjPFnmSp6MBPgz2/main/ ; https://www.filmmakers.co.kr/people/20125838
+- 137148 / kofic:20137713 / No More No Less / Старшеклассница / https://cine21.com/news/view/?mag_id=78950 ; https://siff.kr/films/%EB%8D%94%EB%8F%84-%EB%A7%90%EA%B3%A0-%EB%8D%9C%EB%8F%84-%EB%A7%90%EA%B3%A0/
+- 55572 / tvmaze:16152 / Precious Family / Хун Соб, студент / https://www.starnewskorea.com/broadcast-drama/2005/04/18/2005041813280298980 ; https://www.maniadb.com/artist/134498?o=l
+- 107221 / kofic:19970028 / Hallelujah / Кван Ги, проблемный школьник / https://www.daeyoungpanda.com/m/product.html?branduid=7755 ; https://zetawiki.com/wiki/%ED%95%A0%EB%A0%90%EB%A3%A8%EC%95%BC_%28%EC%98%81%ED%99%94%29 ; https://www.koreafilm.or.kr/library/search/video/00003345
+- Неопределённые роли и совпадения имён не подменены догадками.
