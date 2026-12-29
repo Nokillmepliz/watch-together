@@ -418,3 +418,7 @@
 - 55572 / tvmaze:16152 / Precious Family / Хун Соб, студент / https://www.starnewskorea.com/broadcast-drama/2005/04/18/2005041813280298980 ; https://www.maniadb.com/artist/134498?o=l
 - 107221 / kofic:19970028 / Hallelujah / Кван Ги, проблемный школьник / https://www.daeyoungpanda.com/m/product.html?branduid=7755 ; https://zetawiki.com/wiki/%ED%95%A0%EB%A0%90%EB%A3%A8%EC%95%BC_%28%EC%98%81%ED%99%94%29 ; https://www.koreafilm.or.kr/library/search/video/00003345
 - Неопределённые роли и совпадения имён не подменены догадками.
+
+## 0.5.137
+- 180782 — 1000×725; PARKJAEHWAN.2019; CC BY-SA 4.0; https://commons.wikimedia.org/wiki/File:Sung_Yu-bin.2019.jpg
+- Оригинал 1000×725 получен и декодирован; авторская фотография 5 ноября 2019 года, без новых изменений. Другие профили не менялись.
