@@ -422,3 +422,16 @@
 ## 0.5.137
 - 180782 — 1000×725; PARKJAEHWAN.2019; CC BY-SA 4.0; https://commons.wikimedia.org/wiki/File:Sung_Yu-bin.2019.jpg
 - Оригинал 1000×725 получен и декодирован; авторская фотография 5 ноября 2019 года, без новых изменений. Другие профили не менялись.
+
+## 0.5.138
+- 162342 / kofic:20204641 / PORTRAIT OF A FAMILY / Квак Чхан Ги / https://www.cineplay.co.kr/ko-kr/articles/29381 ; https://host.cine21.com/news/view/?idx=0&mag_id=98651 ; https://isplus.com/article/view/isp202608250110
+- 302553 / kofic:20213006 / Kingdom School: Shadow in the Darkness / Сок Хо / https://tv.apple.com/us/movie/kingdom-school/umc.cmc.fp7f1x5l9j46t0773ggk2uw ; https://www.filmmakers.co.kr/movies/en/20213006
+- 275316 / kofic:20124082 / Mr. Go / Репортёр / https://mydramadb.com/people/han-joon-woo ; https://d.namu.moe/w/%ED%95%9C%EC%A4%80%EC%9A%B0
+- 211005 / kofic:20225529 / Re-LOVE / Чон Вон (новелла «История Ханы») / https://madebykr.com/en/films/27010-hana/ ; https://www.tving.com/contents/M000368223 ; https://nol.yanolja.com/ticket/meta/artist/%EA%B9%80%EC%A4%80%ED%95%9C-fpRlAIplePVLMd7H
+- 83496 / kofic:20040514 / Dance with the Wind / Продавщица ттокпокки / https://www.namu.moe/w/%EA%B9%80%EB%AF%B8%EA%B2%BD%281963%29 ; https://www.namu.moe/w/%EB%B0%94%EB%9E%8C%EC%9D%98%20%EC%A0%84%EC%84%A4 ; https://www.filmmakers.co.kr/movie/20040514
+- 88335 / kofic:20120106 / Behind the Camera / В роли себя / https://www.thetvdb.com/movies/behind-the-camera ; https://cine21.com/movie/info/?movie_id=37297 ; https://www.koreafilm.co.kr/movie/behind/behind_4.htm
+- 84223 / tvmaze:42556 / Live in Style / Директор На, бывший возлюбленный На Но Ра / https://www.namu.moe/w/%ED%8F%BC%EB%82%98%EA%B2%8C%20%EC%82%B4%EA%B1%B0%EC%95%BC ; https://zetawiki.com/wiki/%ED%8F%BC%EB%82%98%EA%B2%8C_%EC%82%B4%EA%B1%B0%EC%95%BC
+- 157968 / kofic:20155445 / Wake Up / Мин Хи / https://www.indieground.kr/indie/movieLibraryView.do?seq=1924&type=D ; https://namu.moe/w/%EA%B0%95%ED%95%9C%EB%82%98 ; https://www.gncine.kr/25/?bmode=view&idx=170025732
+- 86254 / tvmaze:17603 / Wedding Dress / Джейн / https://namu.moe/w/%EA%B9%80%EB%AF%BC%EC%A0%95 ; https://m.namu.moe/w/%EC%9B%A8%EB%94%A9%EB%93%9C%EB%A0%88%EC%8A%A4%28%EB%93%9C%EB%9D%BC%EB%A7%88%29 ; https://cine21.com/db/person/info/?person_id=12375
+- 86254 / tvmaze:30733 / Flowers That Never Wilt / Ху Я (в детстве) / https://d.namu.moe/w/%EB%B0%94%EB%9E%8C%EA%BD%83%EC%9D%80%20%EC%8B%9C%EB%93%A4%EC%A7%80%20%EC%95%8A%EB%8A%94%EB%8B%A4 ; https://www.seoul.co.kr/news/1993/01/16/19930116011001 ; https://zetawiki.com/wiki/%EA%B9%80%EB%AF%BC%EC%A0%95_%28%EB%B0%B0%EC%9A%B0%29
+- Неопределённые роли и совпадения имён не подменены догадками.
