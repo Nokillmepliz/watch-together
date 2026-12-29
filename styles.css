@@ -904,3 +904,7 @@ body{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
 
 @media(min-width:761px){.detail-hero:has([data-status-for="206764"]) .hero-art{object-fit:contain;object-position:right center;width:auto;max-width:100%;left:auto;right:0;mask-image:linear-gradient(to right,transparent 0%,#000 24%);-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 24%)}}
 @media(max-width:760px){.detail-hero:has([data-status-for="206764"]) .hero-art{object-position:68% 12%}}
+
+/* 0.5.133: full three-lead composition on desktop. */
+@media(min-width:761px){.detail-hero:has([data-status-for="80048"]) .hero-art{object-fit:contain;object-position:right center;width:auto;max-width:100%;left:auto;right:0;mask-image:linear-gradient(to right,transparent 0%,#000 24%);-webkit-mask-image:linear-gradient(to right,transparent 0%,#000 24%)}}
+@media(max-width:760px){.detail-hero:has([data-status-for="80048"]) .hero-art{object-position:72% 8%}}

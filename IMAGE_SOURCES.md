@@ -433,3 +433,18 @@ KOFIC: точная основная область карточки ul.rolling_
 - Удалённый кадр без локального оригинала не заменяется неподтверждённым; Доктор Икс — исключение владельца.
 
 - 206764 Хороший партнёр 2: кадр 3 серии из уже существующей галереи TMDB/Plex, фактическое разрешение 1920×1080, HTTP 200 и визуальная проверка; сохранён независимо подтверждённый Viki промо-вариант как запасной (960×540 / 1600×900). Без скачивания новых фото в публичный репозиторий.
+
+## 0.5.133 — Мистер Планктон (80048)
+- Точная идентификация: Netflix https://www.netflix.com/title/81506124, официальный материал https://about.netflix.com/ko/news/mr-plankton-to-warm-hearts-on-nov-8; сезон и ссылки источников https://watch.plex.tv/show/mr-plankton-1/season/1.
+- Фон https://image.tmdb.org/t/p/original/7LmwKWqnd0sYLQvz0VvjdW5J8sN.jpg (2048×1152), постер https://image.tmdb.org/t/p/original/1xcprsk2zshrXWZzWSIxtm9bf2a.jpg (1500×2222), миниатюра https://image.tmdb.org/t/p/w500/1xcprsk2zshrXWZzWSIxtm9bf2a.jpg (500×741). 10 разных FHD кадров из списка сезона, фактическое разрешение 1920×1080; номера в подписях — порядок галереи, не выдуманные номера серий.
+- https://image.tmdb.org/t/p/w300/mN8sJeLV6NNpyQYFnhd03xe95ay.jpg → https://image.tmdb.org/t/p/original/mN8sJeLV6NNpyQYFnhd03xe95ay.jpg
+- https://image.tmdb.org/t/p/w300/zgGFE5KFXYx2MeIvB55hJ6YB9Ca.jpg → https://image.tmdb.org/t/p/original/zgGFE5KFXYx2MeIvB55hJ6YB9Ca.jpg
+- https://image.tmdb.org/t/p/w300/s1RDs3Ju9Bayi7chm7krAp4Jqmj.jpg → https://image.tmdb.org/t/p/original/s1RDs3Ju9Bayi7chm7krAp4Jqmj.jpg
+- https://image.tmdb.org/t/p/w300/1Knazzsqottr9SrlCGHoBhPD8aQ.jpg → https://image.tmdb.org/t/p/original/1Knazzsqottr9SrlCGHoBhPD8aQ.jpg
+- https://image.tmdb.org/t/p/w300/gkfEU5MQQ82QtWoQjKEjh63e0Cr.jpg → https://image.tmdb.org/t/p/original/gkfEU5MQQ82QtWoQjKEjh63e0Cr.jpg
+- https://image.tmdb.org/t/p/w300/uXnbBk349vGBJhF8AJf1TuvfdO1.jpg → https://image.tmdb.org/t/p/original/uXnbBk349vGBJhF8AJf1TuvfdO1.jpg
+- https://image.tmdb.org/t/p/w300/resHbrMELYwiucX08AGV66UdQpT.jpg → https://image.tmdb.org/t/p/original/resHbrMELYwiucX08AGV66UdQpT.jpg
+- https://image.tmdb.org/t/p/w300/zAXZMt11wguV1n54ZfcwzdMT08B.jpg → https://image.tmdb.org/t/p/original/zAXZMt11wguV1n54ZfcwzdMT08B.jpg
+- https://image.tmdb.org/t/p/w300/4SGVJdlgrVEdvTRgEXbMXfRZ4oz.jpg → https://image.tmdb.org/t/p/original/4SGVJdlgrVEdvTRgEXbMXfRZ4oz.jpg
+- https://image.tmdb.org/t/p/w300/cAxOuJid4GamrTE2t8ohUtksgdB.jpg → https://image.tmdb.org/t/p/original/cAxOuJid4GamrTE2t8ohUtksgdB.jpg
+- Все 12 оригиналов, 10 превью и постер 500 проверены с HTTP 200 и декодированием. Нативный 4K для этого комплекта не найден; искусственное увеличение отсутствует. Файлы не копируются в публичный репозиторий; фигурирует существующее правило атрибуции TMDB. Старый локальный фон — явно обозначенный запасной нейтральный вариант.

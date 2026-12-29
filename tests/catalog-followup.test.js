@@ -45,7 +45,7 @@ test('follow-up galleries use real distinct scenes, with local fallback files',(
  }
  assert.equal(catalog.length,152);
  for(const f of catalog){
-  if(f.id==='80048'){assert.equal(f.stills.length,0);assert.ok(f.galleryAlternativeLink.url.startsWith('https://www.netflix.com/'));assert.ok(existsSync(new URL('../'+f.backdrop,import.meta.url)));continue;}
+  if(f.id==='80048'){assert.equal(f.stills.length,5);assert.ok(f.galleryAlternativeLink.url.startsWith('https://www.netflix.com/'));assert.equal(new URL(f.backdrop).hostname,'image.tmdb.org');assert.ok(existsSync(new URL('../'+f.backdropFallbacks[0].url,import.meta.url)));continue;}
   assert.equal(f.stills.length,5,f.title);
   if(f.id==='93860') {assert.equal(new URL(f.backdrop).hostname,'static.wixstatic.com');} else if(f.id==='86342') {
    assert.equal(new URL(f.backdrop).hostname,'1.vikiplatform.com');
@@ -176,7 +176,7 @@ test('Crash Course in Romance has one exact 16-episode catalogue card and five d
  assert.equal(trailers[f.id],'M0roNIisQ5w');assert.deepEqual(confirmedWatchLinks(f.id).map(x=>x.label),['Netflix']);
 });
 
-test('only the two reported source-hosted posters receive one alternate TMDB retry',()=>{
- assert.deepEqual(catalog.filter(f=>f.posterFallback).map(f=>f.id).sort(),['46570','91309','9615173']);
- for(const f of catalog.filter(f=>f.posterFallback&&f.id!=='91309')){assert.notEqual(new URL(f.poster).hostname,new URL(f.posterFallback).hostname);assert.match(f.posterFallback,/^https:\/\/image\.tmdb\.org\/t\/p\/w500\//);assert.match(f.imageSources.posterFallback,/^https:\/\/image\.tmdb\.org\/t\/p\/original\//)}
+test('reported source-hosted posters retain verified distinct alternatives',()=>{
+ assert.deepEqual(catalog.filter(f=>f.posterFallback).map(f=>f.id).sort(),['46570','80048','91309','9615173']);
+ for(const f of catalog.filter(f=>f.posterFallback&&f.id!=='91309'&&f.id!=='80048')){assert.notEqual(new URL(f.poster).hostname,new URL(f.posterFallback).hostname);assert.match(f.posterFallback,/^https:\/\/image\.tmdb\.org\/t\/p\/w500\//);assert.match(f.imageSources.posterFallback,/^https:\/\/image\.tmdb\.org\/t\/p\/original\//)}
 });

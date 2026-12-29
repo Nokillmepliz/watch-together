@@ -11,10 +11,18 @@ function imageId(url){
 
 test('each additional gallery belongs to its card and follows the original five',()=>{
   assert.deepEqual(Object.keys(extraStills).sort(),catalog.map(f=>f.id).sort());
-  const shorterGalleries={'80048':0,'93860':11,'9333713':14,'9801604':13,'1138111':8};
+  const shorterGalleries={'80048':10,'93860':11,'9333713':14,'9801604':13,'1138111':8};
   for(const film of catalog){
     const added=extraStills[film.id];
     assert.equal(film.stills.length,shorterGalleries[film.id]??15,film.title);
+    if(film.id==='80048'){
+      assert.equal(added.length,0);
+      assert.equal(film.stills.length,10);
+      assert.equal(new Set(film.stills.map(x=>x.full)).size,10);
+      for(const shot of film.stills){assert.ok(shot.sourceLabel==='TMDB · Plex');assert.equal(shot.sourceUrl,'https://watch.plex.tv/show/mr-plankton-1/season/1');assert.equal(shot.full,shot.url.replace('/w300/','/original/'));assert.equal(shot.nativeWidth,1920);assert.equal(shot.nativeHeight,1080);}
+      assert.deepEqual(film.stills.map(x=>x.full),film.imageSources.stills);
+      continue;
+    }
     assert.deepEqual(film.stills.slice(5),added,film.title);
     assert.equal(new Set(film.stills.map(s=>s.full)).size,film.stills.length,film.title);
     const used=new Set([
