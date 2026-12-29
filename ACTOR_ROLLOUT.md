@@ -435,3 +435,10 @@
 - 86254 / tvmaze:17603 / Wedding Dress / Джейн / https://namu.moe/w/%EA%B9%80%EB%AF%BC%EC%A0%95 ; https://m.namu.moe/w/%EC%9B%A8%EB%94%A9%EB%93%9C%EB%A0%88%EC%8A%A4%28%EB%93%9C%EB%9D%BC%EB%A7%88%29 ; https://cine21.com/db/person/info/?person_id=12375
 - 86254 / tvmaze:30733 / Flowers That Never Wilt / Ху Я (в детстве) / https://d.namu.moe/w/%EB%B0%94%EB%9E%8C%EA%BD%83%EC%9D%80%20%EC%8B%9C%EB%93%A4%EC%A7%80%20%EC%95%8A%EB%8A%94%EB%8B%A4 ; https://www.seoul.co.kr/news/1993/01/16/19930116011001 ; https://zetawiki.com/wiki/%EA%B9%80%EB%AF%BC%EC%A0%95_%28%EB%B0%B0%EC%9A%B0%29
 - Неопределённые роли и совпадения имён не подменены догадками.
+
+## 0.5.139
+- 84223 / kofic:20261707 / The Purgatory: The Kill Zone / Син Сан Хён, государственный администратор / https://www.hankookilbo.com/news/article/amp/A2026082816110001484 ; https://news.tf.co.kr/read/entertain/2344636.htm
+- 88461 / kofic:20198434 / Day Dreaming / Молодой человек (главный герой) / https://www.newdaily.co.kr/site/data/html/2014/10/19/2014101900059.html
+- 149057 / kofic:20246081 / Bak Hyunjin Show: End of Civilization / Участница сценического перформанса (отдельный персонаж не указан) / https://host.cine21.com/news/view/?idx=2&mag_id=106563 ; https://siff.kr/films/%EB%B0%B1%ED%98%84%EC%A7%84%EC%91%88-%EB%AC%B8%EB%AA%85%EC%9D%98-%EB%81%9D/ ; https://www.newspim.com/news/view/20230904000610
+- 113858 / kofic:20243405 / Love Barista / Директор агентства Сон / https://www.koreafilm.co.kr/movie/lovebarista/lovebarista_4.htm ; https://www.mediapen.com/news/view/1056639 ; https://www.koreafilm.co.kr/movie/lovebarista/lovebarista_5.htm
+- Неопределённые роли и совпадения имён не подменены догадками.

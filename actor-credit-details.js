@@ -1740,6 +1740,18 @@ export const actorCreditDetails = {
         {
           "label": "Cine21 — актёрский состав",
           "url": "https://cine21.com/movie/info/?movie_id=62531"
+        },
+        {
+          "url": "https://www.koreafilm.co.kr/movie/lovebarista/lovebarista_4.htm",
+          "label": "Подтверждённая роль актёра"
+        },
+        {
+          "url": "https://www.mediapen.com/news/view/1056639",
+          "label": "Подтверждённая роль актёра"
+        },
+        {
+          "url": "https://www.koreafilm.co.kr/movie/lovebarista/lovebarista_5.htm",
+          "label": "Подтверждённая роль актёра"
         }
       ],
       "roleKind": "guest",
@@ -1747,8 +1759,22 @@ export const actorCreditDetails = {
         {
           "label": "Cine21 — специальное появление",
           "url": "https://cine21.com/movie/info/?movie_id=62531"
+        },
+        {
+          "url": "https://www.koreafilm.co.kr/movie/lovebarista/lovebarista_4.htm",
+          "label": "Подтверждённая роль актёра"
+        },
+        {
+          "url": "https://www.mediapen.com/news/view/1056639",
+          "label": "Подтверждённая роль актёра"
+        },
+        {
+          "url": "https://www.koreafilm.co.kr/movie/lovebarista/lovebarista_5.htm",
+          "label": "Подтверждённая роль актёра"
         }
-      ]
+      ],
+      "roleName": "Директор агентства Сон",
+      "roleOriginal": "송대표"
     },
     "kofic:20217334": {
       "synopsis": "Старшеклассница Су Ми выросла в приюте и чувствует, что ей не на кого опереться. В тяжёлый момент её замечает медицинская сестра Со Чжин, работающая в хосписе. Она знакомит девушку с людьми, чей жизненный путь близится к завершению, но которые по-прежнему умеют радоваться и поддерживать других. Постепенно Су Ми начинает открывать для себя человеческое тепло и по-другому смотреть на собственное будущее.",
