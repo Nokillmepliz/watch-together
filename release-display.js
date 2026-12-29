@@ -15,6 +15,10 @@
 // Public release timing only; historic entries were verified against GitHub release commits.
 // For future releases add UTC timestamp at packaging; replace it with exact commit time once known.
 const releaseTimes = Object.freeze({
+  "0.5.135": {
+    "timestamp": "2026-12-29T01:37:36Z",
+    "kind": "build"
+  },
   "0.5.134": {
     "timestamp": "2026-12-29T01:14:23Z",
     "kind": "build"
