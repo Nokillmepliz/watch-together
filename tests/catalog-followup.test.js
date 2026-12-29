@@ -47,9 +47,9 @@ test('follow-up galleries use real distinct scenes, with local fallback files',(
  for(const f of catalog){
   if(f.id==='80048'){assert.equal(f.stills.length,0);assert.ok(f.galleryAlternativeLink.url.startsWith('https://www.netflix.com/'));assert.ok(existsSync(new URL('../'+f.backdrop,import.meta.url)));continue;}
   assert.equal(f.stills.length,5,f.title);
-  if(f.id==='93860') {assert.equal(new URL(f.backdrop).hostname,'static.wixstatic.com');} else if(['206764','86342'].includes(f.id)) {
+  if(f.id==='93860') {assert.equal(new URL(f.backdrop).hostname,'static.wixstatic.com');} else if(f.id==='86342') {
    assert.equal(new URL(f.backdrop).hostname,'1.vikiplatform.com');
-  } else if(['9615173','71197','91455','46570','18630','64231','91309'].includes(f.id)) {
+  } else if(['206764','9615173','71197','91455','46570','18630','64231','91309'].includes(f.id)) {
    assert.equal(new URL(f.backdrop).hostname,'image.tmdb.org');
   } else assert.ok(f.backdrop.startsWith('./assets/') && existsSync(new URL('../'+f.backdrop,import.meta.url)),f.title);
   assert.equal(new Set(f.stills.map(s=>s.full)).size,5,f.title);
@@ -85,7 +85,7 @@ test('Good Partner seasons retain independent IDs and verified source-hosted sec
  assert.equal(second.title,'Хороший партнёр 2');assert.equal(second.episodes,16);assert.equal(second.year,2026);
  assert.equal(second.source,'https://www.tvmaze.com/seasons/206764/good-partner-season-2');
  assert.equal(second.poster,'https://img.sbs.co.kr/newsnet/etv/upload/2026/10/30/30001096783_1280.jpg');
- assert.equal(second.backdropUhd,'https://1.vikiplatform.com/c/41620c/c3bca3907b.jpg');
+ assert.equal(second.backdrop,'https://image.tmdb.org/t/p/original/eZzIiwtlkuw9a4BhqzXEN9QAx1d.jpg');assert.equal(second.backdropUhd,undefined);assert.equal(second.backdropFallbacks[0].url,'https://1.vikiplatform.com/c/41620c/c3bca3907b.jpg?x=b&s=960x540&e=t&q=g');assert.equal(second.backdropFallbacks[0].large,'https://1.vikiplatform.com/c/41620c/c3bca3907b.jpg?x=b&s=1600x900&e=t&q=g');
  const photos=second.stills.map(s=>s.full);
  assert.deepEqual(photos,[
   'https://1.vikiplatform.com/v/1274160v/d82ccb6fd1.jpg',
